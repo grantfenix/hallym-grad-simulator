@@ -11887,6 +11887,839 @@ const HALLYM_TRACKS = {
         "subMajorNote": "융합전공 이수 기준(졸업기준_인문콘텐츠융합전공.txt): 본 융합전공 33학점 이상(필수과목 없음). 제1전공 최대 9학점 + 제1전공 외 참여학과(국문·사학·철학·영문·중국·일본·러시아·디지털인문예술) 최대 9학점 = 총 18학점 대체인정 가능."
       }
     }
+  },
+  "일본어학과": {
+    "department": "일본어학과",
+    "college": "인문대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "한림대학교 인문대학 일본학과(일본어학과) 공식 전공역량 트랙 2개(일본지역전문가, 일본어 소통·교육 / 선택제)입니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.77-82], information/학과별_졸업기준/졸업기준_일본어학과.txt",
+    "sourceQuote": "3. 전공역량 트랙별 교과과정 및 이수 기준(*선택제) — 트랙1: 일본지역전문가, 트랙2: 일본어 소통·교육 / 트랙이수 기준(교과+비교과): JLPT N1급~N2급 이상(혹은 JPT 600점 이상, 상세내용은 졸업기준 필독)",
+    "unconfirmedNote": "① 학과 리플릿 '인문_일본_1천_0717.pdf'는 이미지 기반 스캔 PDF(OCR 미적용)이므로 본 트랙은 2026학년도 대학안내책자 p.77-82 본문 기준으로 반영했습니다. ② p.78 트랙이수 기준에는 공인어학(JLPT N1~N2 / JPT 600+)만 기재되어 있으며 별도 트랙 교과 최소학점·이수증 발급 기준은 미명시('미확인')이고, 공인어학 취득 여부는 성적표로 판정할 수 없어 본인 확인이 필요합니다.",
+    "tracks": {
+      "일본지역전문가": {
+        "id": "일본지역전문가",
+        "title": "일본지역전문가 트랙",
+        "dept": "일본어학과",
+        "model": "modular",
+        "desc": "어학 기본 능력을 전제로 일본의 정치·경제·역사·사회·문화·기업 전략 전반을 학습하는 지역전문가 트랙",
+        "careers": "일본학 유학·대학원, 지방행정·공공기관, 일본 통상·비즈니스, 방송언론·관광·문화·항공·출판·IT",
+        "recommendedDoubleMajors": "국제무역·경영·관광 관련 전공(미확인: 책자 미명시)",
+        "certifications": "JLPT, JPT, BJT, SJPT, 관광통역안내사, 국제무역사",
+        "requirementSummary": "트랙 교과목(23과목) 선택 이수 + JLPT N1~N2(140점+) 또는 JPT 600점+ 취득(비교과 본인 확인 필요; 별도 트랙 최소학점 미확인)",
+        "nonCurricularNote": "JLPT N1~N2(140점+) 또는 JPT 600점+ 취득 여부는 시뮬레이터에서 판정 불가(본인 확인 필요).",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.77-81]",
+        "sourceQuote": "일본지역전문가 | 트랙이수 기준(교과+비교과): JLPT N1급~N2급 이상 (혹은 JPT 600점 이상)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "기초·공통 일본어 및 독해",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "104101",
+                "title": "기초일본어Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104102",
+                "title": "기초일본어Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104116",
+                "title": "일본학입문Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104117",
+                "title": "일본학입문Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104105",
+                "title": "초급일본어회화Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104106",
+                "title": "초급일본어회화Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104305",
+                "title": "중급일본어회화Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104306",
+                "title": "중급일본어회화Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104404",
+                "title": "일본문화독해Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104405",
+                "title": "일본문화독해Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104507",
+                "title": "일본문예독해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104402",
+                "title": "일본역사독해Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104403",
+                "title": "일본역사독해Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104430",
+                "title": "일본문예론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104427",
+                "title": "일본문학의이해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105012",
+                "title": "영상매체로본현대일본",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "일본지역·사회·경제 심화",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "105019",
+                "title": "일본지역의이해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104325",
+                "title": "한일교류의역사와쟁점",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104424",
+                "title": "근대일본의모습",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104217",
+                "title": "일본문화론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104425",
+                "title": "일본인과일본사회",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104513",
+                "title": "일본경제와동아시아",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105004",
+                "title": "일본기업문화와전략",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "졸업 기준(p.81-82, 18학번~ 주·복수전공): JLPT N2 140점+ 또는 JPT 600점+ 최저기준 및 점수대별 Ⅲ단계 수업 2~8과목 이수 (IT자격증 취득자는 JLPT N2 합격 인정, 일본어 모국어 학생은 20학번~ 졸업발표 또는 TOPIK 5급)."
+      },
+      "일본어소통교육": {
+        "id": "일본어소통교육",
+        "title": "일본어 소통·교육 트랙",
+        "dept": "일본어학과",
+        "model": "modular",
+        "desc": "일본어 회화·문법·작문·어학·통번역·비즈니스 일본어 역량을 집중 양성하는 소통·교육 트랙",
+        "careers": "일본어학 유학·대학원, 통·번역사, 각종 어학교육 관련 직종",
+        "recommendedDoubleMajors": "국어국문학전공, 영어영문학과(미확인: 책자 미명시)",
+        "certifications": "JLPT, JPT, BJT, SJPT, 일본어검정시험, 국가공인한자시험, 관광통역안내사",
+        "requirementSummary": "트랙 교과목(25과목) 선택 이수 + JLPT N1~N2(140점+) 또는 JPT 600점+ 취득(비교과 본인 확인 필요; 별도 트랙 최소학점 미확인)",
+        "nonCurricularNote": "JLPT N1~N2(140점+) 또는 JPT 600점+ 취득 여부는 시뮬레이터에서 판정 불가(본인 확인 필요).",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.77-81]",
+        "sourceQuote": "일본어 소통·교육 | 트랙이수 기준(교과+비교과): JLPT N1급~N2급 이상 (혹은 JPT 600점 이상)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "기초·공통 일본어 및 독해",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "104101",
+                "title": "기초일본어Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104102",
+                "title": "기초일본어Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104116",
+                "title": "일본학입문Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104117",
+                "title": "일본학입문Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104105",
+                "title": "초급일본어회화Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104106",
+                "title": "초급일본어회화Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104305",
+                "title": "중급일본어회화Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104306",
+                "title": "중급일본어회화Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104404",
+                "title": "일본문화독해Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104405",
+                "title": "일본문화독해Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104507",
+                "title": "일본문예독해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104402",
+                "title": "일본역사독해Ⅰ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104403",
+                "title": "일본역사독해Ⅱ",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104430",
+                "title": "일본문예론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104427",
+                "title": "일본문학의이해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105012",
+                "title": "영상매체로본현대일본",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "일본어 소통·통번역·교육 심화",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "104512",
+                "title": "비즈니스일본어",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104331",
+                "title": "일본어강독",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104211",
+                "title": "일본어문법",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104212",
+                "title": "일본어작문",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104332",
+                "title": "일본어학의이해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "104509",
+                "title": "일어통번역기초",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "104510",
+                "title": "일본통번역심화",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105018",
+                "title": "시사일어와미디어리터러시",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "010056",
+                "title": "일본어논술",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "졸업 기준(p.81-82, 18학번~ 주·복수전공): JLPT N2 140점+ 또는 JPT 600점+ 최저기준 및 점수대별 Ⅲ단계 수업 2~8과목 이수 (IT자격증 취득자는 JLPT N2 합격 인정, 일본어 모국어 학생은 20학번~ 졸업발표 또는 TOPIK 5급)."
+      }
+    }
+  },
+  "러시아어학과": {
+    "department": "러시아어학과",
+    "college": "인문대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "한림대학교 인문대학 러시아학과(러시아어학과) 공식 모듈형 전공트랙 3개(러시아 의료·통상, 러시아 문화·콘텐츠, 중앙아시아 전문가 / 선택제·이수증 발급)입니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.83-85], information/학과별_졸업기준/졸업기준_러시아어학과.txt",
+    "sourceQuote": "3. 모듈형 전공트랙 (이수증 발급) — A.러시아 의료·통상 트랙(a+b+c: 각 3과목), B.러시아 문화·콘텐츠 트랙(a+b+d: 각 3과목), C.중앙아시아 전문가 트랙(a+d+e: 각 3과목)",
+    "unconfirmedNote": "학과 리플릿 '인문_러시아_1천_0717.pdf'는 이미지 기반 스캔 PDF(OCR 미적용)이므로 본 3개 트랙은 2026학년도 대학안내책자 p.83-85 본문 기준으로 반영했습니다.",
+    "tracks": {
+      "러시아의료통상": {
+        "id": "러시아의료통상",
+        "title": "러시아 의료·통상 트랙",
+        "dept": "러시아어학과",
+        "model": "modular",
+        "desc": "기초·심화·실무 러시아어(비즈니스·의료관광)를 결합하여 러시아 지역 국제통상 및 의료관광 전문가를 양성하는 트랙",
+        "careers": "러시아 지역 국제통상전문가, 수출입 담당, 주재원, 물류·유통·마케팅 전문가, 의료관광 코디네이터",
+        "recommendedDoubleMajors": "경영학과, 글로벌비즈니스전공(미확인: 책자 미명시)",
+        "certifications": "토르플(TORFL) 1급, 스널트(SNULT) 2급, 플렉스(FLEX) 1C, 무역관리사, 국제의료관광코디네이터",
+        "requirementSummary": "모듈 a·b·c 각 3과목 이수 (총 9과목)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.83-85]",
+        "sourceQuote": "A.러시아 의료·통상 트랙 | a + b + c | 이수 요건(이수증 발급): a, b, c 모듈 각 3과목 이수",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 기초러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105442",
+                "title": "초급러시아어실습I",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105443",
+                "title": "초급러시아어실습II",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105109",
+                "title": "초급러시아어회화I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 심화러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105444",
+                "title": "중급러시아어실습I",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105445",
+                "title": "중급러시아어실습II",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105205",
+                "title": "중급러시아어회화I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "c",
+            "name": "모듈 c: 실무러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105431",
+                "title": "러시아어청해",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105433",
+                "title": "비즈니스러시아어",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105430",
+                "title": "의료관광러시아어",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105330",
+                "title": "러시아어작문I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "졸업 기준(p.85): 전필 오디세이세미나3(14학번~, 복수·부전공 제외) + ① 토르플(TORFL) 1급 이상 ② 지정 4과목(중급러시아어회화1·2, 러시아어작문1·2) 중 2과목 B+ 이상(졸업시험 대체) ③ 졸업시험 중 택 1 (미충족 시 졸업논문)."
+      },
+      "러시아문화콘텐츠": {
+        "id": "러시아문화콘텐츠",
+        "title": "러시아 문화·콘텐츠 트랙",
+        "dept": "러시아어학과",
+        "model": "modular",
+        "desc": "러시아어 구사력과 러시아 역사·문학·문화 지식을 융합하여 문화콘텐츠 및 교육 전문가를 양성하는 트랙",
+        "careers": "작가, 비평가, 영화제작자, 애니메이터, 크리에이터, 교사, 여행가·가이드, 한국어교사",
+        "recommendedDoubleMajors": "인문콘텐츠융합전공, 미디어스쿨(미확인: 책자 미명시)",
+        "certifications": "토르플(TORFL) 1급, 스널트(SNULT) 2급, 플렉스(FLEX) 1C, 관광통역안내사",
+        "requirementSummary": "모듈 a·b·d 각 3과목 이수 (총 9과목)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.83-85]",
+        "sourceQuote": "B.러시아 문화·콘텐츠 트랙 | a + b + d | 이수 요건(이수증 발급): a, b, d 모듈 각 3과목 이수",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 기초러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105442",
+                "title": "초급러시아어실습I",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105443",
+                "title": "초급러시아어실습II",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105109",
+                "title": "초급러시아어회화I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 심화러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105444",
+                "title": "중급러시아어실습I",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105445",
+                "title": "중급러시아어실습II",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105205",
+                "title": "중급러시아어회화I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "d",
+            "name": "모듈 d: 러시아역사문화",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105111",
+                "title": "러시아문화",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105221",
+                "title": "러시아사입문",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105439",
+                "title": "러시아근현대사",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105411",
+                "title": "러시아문학개론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "졸업 기준(p.85): 전필 오디세이세미나3(14학번~, 복수·부전공 제외) + ① 토르플(TORFL) 1급 이상 ② 지정 4과목(중급러시아어회화1·2, 러시아어작문1·2) 중 2과목 B+ 이상(졸업시험 대체) ③ 졸업시험 중 택 1 (미충족 시 졸업논문)."
+      },
+      "중앙아시아전문가": {
+        "id": "중앙아시아전문가",
+        "title": "중앙아시아 전문가 트랙",
+        "dept": "러시아어학과",
+        "model": "modular",
+        "desc": "기초 러시아어·러시아 역사문화·유라시아학(중앙아시아 사회문화·유라시아 이슬람)을 결합한 지역전문가 트랙",
+        "careers": "중앙아시아 지역 국제통상전문가, 주재원, 현지 업체 직원, 물류·유통 전문가, 한국어교사",
+        "recommendedDoubleMajors": "글로벌비즈니스전공, 정치행정학과(미확인: 책자 미명시)",
+        "certifications": "토르플(TORFL) 1급, 스널트(SNULT) 2급, 플렉스(FLEX) 1C, 무역관리사, 국제의료관광코디네이터, 관광통역안내사",
+        "requirementSummary": "모듈 a·d·e 각 3과목 이수 (총 9과목)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.83-85]",
+        "sourceQuote": "C.중앙아시아 전문가 트랙 | a + d + e | 이수 요건(이수증 발급): a, d, e 모듈 각 3과목 이수",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 기초러시아어",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105442",
+                "title": "초급러시아어실습I",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105443",
+                "title": "초급러시아어실습II",
+                "credits": 4,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105109",
+                "title": "초급러시아어회화I",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "d",
+            "name": "모듈 d: 러시아역사문화",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105111",
+                "title": "러시아문화",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105221",
+                "title": "러시아사입문",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105439",
+                "title": "러시아근현대사",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105411",
+                "title": "러시아문학개론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          },
+          {
+            "code": "e",
+            "name": "모듈 e: 유라시아학",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "105441",
+                "title": "러시아와동양",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "105447",
+                "title": "중앙아시아사회와문화",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "2학기"
+              },
+              {
+                "code": "105446",
+                "title": "유라시아이슬람의역사",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "졸업 기준(p.85): 전필 오디세이세미나3(14학번~, 복수·부전공 제외) + ① 토르플(TORFL) 1급 이상 ② 지정 4과목(중급러시아어회화1·2, 러시아어작문1·2) 중 2과목 B+ 이상(졸업시험 대체) ③ 졸업시험 중 택 1 (미충족 시 졸업논문)."
+      }
+    }
+  },
+  "일송자유교양대학 자유교양전공": {
+    "department": "일송자유교양대학 자유교양전공",
+    "college": "일송자유교양대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "일송자유교양대학 자유교양전공은 [명저] 9학점 + [첨단기초] 9학점 + 학생설계 9학점 기반의 33학점 융합전공(복수전공)입니다. 별도 모듈형 전공트랙은 운영되지 않거나 미명시('미확인')입니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.316-317], information/학과별_졸업기준/졸업기준_일송자유교양대학 자유교양전공.txt",
+    "sourceQuote": "3. 이수기준: 자유교양전공 33학점 이상 — [명저] 최소 9학점 이상 + [첨단기초] 최소 9학점 이상 + '학생설계' 인정 교과목 최소 9학점 이상 / 졸업논문·시험 없음",
+    "unconfirmedNote": "① 2026학년도 대학안내책자 p.316-317 및 졸업기준 TXT에 별도 모듈형 전공트랙이 수록되어 있지 않아 트랙 운영 여부는 '미확인'(융합전공 이수 구조로 운영)입니다. ② p.316-317의 [명저]·[첨단기초] 개별 교양 교과목은 책자 표에 6자리 교과목번호가 미기재되어 '미확인'이며, 코드가 명시된 [첨단기초] 코드쉐어링 4과목만 아래에 연동했습니다(문의: 일송자유교양대학 교학팀 033-248-2755).",
+    "tracks": {
+      "자유교양전공이수안내": {
+        "id": "자유교양전공이수안내",
+        "title": "자유교양전공 이수 안내 (트랙 미확인)",
+        "dept": "일송자유교양대학 자유교양전공",
+        "model": "modular",
+        "desc": "풍부한 인간성과 창조적 지성을 함양하는 자유교양 융합전공([명저] 9학점 + [첨단기초] 9학점 + 학생설계 9학점, 총 33학점) 이수 기준 안내",
+        "careers": "전공 융합형 진로(주전공과 연계한 자율 진로 설계)",
+        "recommendedDoubleMajors": "전 학과(복수전공 33학점 / 부전공 21학점)",
+        "certifications": "해당 없음(졸업논문·시험 없음)",
+        "requirementSummary": "복수전공 33학점([명저] 9+ / [첨단기초] 9+ / 학생설계 9+) · 부전공 21학점([명저] 9+ / [첨단기초] 9+ / 학생설계 3+) / 별도 트랙 미확인",
+        "nonCurricularNote": "[명저]·[첨단기초]·학생설계 영역별 학점 충족 여부는 통합정보시스템 졸업자가진단에서 최종 확인이 필요합니다(미확인).",
+        "minTotalCredits": 33,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.316-317], information/학과별_졸업기준/졸업기준_일송자유교양대학 자유교양전공.txt",
+        "sourceQuote": "필수1.[명저] 최소 9학점 이상, 필수2.[첨단기초] 최소 9학점 이상, 필수3.타 복수전공(부전공 포함) 및 일반선택 과목 내에서 9학점 이상(부전공 3학점+)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "[첨단기초] 인정 공식 코드쉐어링 교과목 (p.317)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "769007",
+                "title": "기후적응과지속가능한발전",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "미확인"
+              },
+              {
+                "code": "713014",
+                "title": "UX디자인",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "1학기"
+              },
+              {
+                "code": "603119",
+                "title": "소프트웨어개론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "미확인"
+              },
+              {
+                "code": "601102",
+                "title": "멀티미디어개론",
+                "credits": 3,
+                "cat": "전선",
+                "semester": "미확인"
+              }
+            ]
+          }
+        ],
+        "subMajorNote": "자유교양전공 이수 기준(p.317): 복수전공 33학점(부전공 21학점), 졸업논문·시험 없음. [명저] 최소 9학점 + [첨단기초] 최소 9학점 + 학생설계(주전공·[명저]·[첨단기초] 제외) 복수 9학점+/부전공 3학점+."
+      }
+    }
   }
 };
 if (typeof window !== 'undefined') window.HALLYM_TRACKS = HALLYM_TRACKS;

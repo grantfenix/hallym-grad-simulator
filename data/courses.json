@@ -13892,5 +13892,269 @@
     "cat": "전선",
     "dept": "인문콘텐츠융합전공",
     "semester": "미확인"
+  },
+  {
+    "code": "104101",
+    "title": "기초일본어Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104116",
+    "title": "일본학입문Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104105",
+    "title": "초급일본어회화Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104305",
+    "title": "중급일본어회화Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104404",
+    "title": "일본문화독해Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104507",
+    "title": "일본문예독해",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104402",
+    "title": "일본역사독해Ⅰ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104403",
+    "title": "일본역사독해Ⅱ",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "2학기"
+  },
+  {
+    "code": "105019",
+    "title": "일본지역의이해",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "2학기"
+  },
+  {
+    "code": "104424",
+    "title": "근대일본의모습",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104217",
+    "title": "일본문화론",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104427",
+    "title": "일본문학의이해",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104425",
+    "title": "일본인과일본사회",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "2학기"
+  },
+  {
+    "code": "104513",
+    "title": "일본경제와동아시아",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105012",
+    "title": "영상매체로본현대일본",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "2학기"
+  },
+  {
+    "code": "104512",
+    "title": "비즈니스일본어",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104211",
+    "title": "일본어문법",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "104509",
+    "title": "일어통번역기초",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105018",
+    "title": "시사일어와미디어리터러시",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일본어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105442",
+    "title": "초급러시아어실습I",
+    "credits": 4,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105109",
+    "title": "초급러시아어회화I",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105444",
+    "title": "중급러시아어실습I",
+    "credits": 4,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105205",
+    "title": "중급러시아어회화I",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105433",
+    "title": "비즈니스러시아어",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105430",
+    "title": "의료관광러시아어",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "2학기"
+  },
+  {
+    "code": "105330",
+    "title": "러시아어작문I",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105111",
+    "title": "러시아문화",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105221",
+    "title": "러시아사입문",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105411",
+    "title": "러시아문학개론",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105441",
+    "title": "러시아와동양",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "105446",
+    "title": "유라시아이슬람의역사",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "러시아어학과",
+    "semester": "1학기"
+  },
+  {
+    "code": "769007",
+    "title": "기후적응과지속가능한발전",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일송자유교양대학 자유교양전공",
+    "semester": "미확인"
+  },
+  {
+    "code": "603119",
+    "title": "소프트웨어개론",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "일송자유교양대학 자유교양전공",
+    "semester": "미확인"
   }
 ]
