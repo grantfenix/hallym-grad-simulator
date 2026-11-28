@@ -1,6 +1,8 @@
-// Hallym University Course Database (1,577 Courses)
-// Auto-generated for offline and local file:// access
-(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this)).HALLYM_COURSES = [
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) { module.exports = factory(); }
+  else { root.HALLYM_COURSES = factory(); }
+})(typeof self !== 'undefined' ? self : this, function () {
+  return [
   {
     "code": "904608",
     "id": "904608",
@@ -14158,8 +14160,303 @@
     "cat": "전선",
     "dept": "일송자유교양대학 자유교양전공",
     "semester": "미확인"
+  },
+  {
+    "code": "540002",
+    "title": "청각학개론",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "540003",
+    "title": "청각해부생리학",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 1,
+    "sem": 2
+  },
+  {
+    "code": "544333",
+    "title": "행동청능평가",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "544332",
+    "title": "인공와우평가및적합실습",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "540073",
+    "title": "아동청각학",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "544302",
+    "title": "노인청각학",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 2
+  },
+  {
+    "code": "544330",
+    "title": "Capstone Design in Audiology",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "544316",
+    "title": "Hearing Pathology",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "544331",
+    "title": "중추청각처리장애평가및재활",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "544319",
+    "title": "장애아동의이해",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 4,
+    "sem": 2
+  },
+  {
+    "code": "540081",
+    "title": "신경과학개론",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "544326",
+    "title": "Auditory Phonetics",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "544327",
+    "title": "수화",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "540071",
+    "title": "심리음향학",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "540077",
+    "title": "산업청각학",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 3,
+    "sem": 2
+  },
+  {
+    "code": "544329",
+    "title": "이명평가및재활",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "청각학전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "690013",
+    "title": "한국의생활문화",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "650001",
+    "title": "B전공언어Ⅰ",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "650009",
+    "title": "B언어숙달Ⅰ",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "650003",
+    "title": "문장구역Ⅰ",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "690001",
+    "title": "비즈니스커뮤니케이션Ⅰ",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "690030",
+    "title": "통번역개론",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 2,
+    "sem": 2
+  },
+  {
+    "code": "650019",
+    "title": "노트테이킹Ⅰ",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "690035",
+    "title": "전문통번역세미나1",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "690036",
+    "title": "전문통번역세미나2",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 4,
+    "sem": 2
+  },
+  {
+    "code": "650037",
+    "title": "영어실무번역",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "한중통번역전공",
+    "year": 4,
+    "sem": 2
+  },
+  {
+    "code": "660014",
+    "title": "CULTURE AND GLOBALIZATION 1",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "660008",
+    "title": "CULTURE AND GLOBALIZATION 2",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 2,
+    "sem": 2
+  },
+  {
+    "code": "680200",
+    "title": "문화산업입문",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "660001",
+    "title": "문화산업서비스경영론",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "660020",
+    "title": "문화콘텐츠전략기획(캡스톤디자인)",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "680206",
+    "title": "문화산업데이터분석",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "660013",
+    "title": "현장체험학습",
+    "credits": 3,
+    "cat": "타과_전선",
+    "dept": "문화산업전공",
+    "year": 4,
+    "sem": 2
   }
 ];
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = (typeof window !== 'undefined' && window.HALLYM_COURSES) ? window.HALLYM_COURSES : (typeof HALLYM_COURSES !== 'undefined' ? HALLYM_COURSES : []);
-}
+});

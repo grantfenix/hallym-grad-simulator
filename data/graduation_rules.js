@@ -1,4 +1,8 @@
-const HALLYM_GRADUATION_RULES = {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) { module.exports = factory(); }
+  else { root.HALLYM_GRADUATION_RULES = factory(); }
+})(typeof self !== 'undefined' ? self : this, function () {
+  return {
   "경영학과": {
     "department": "경영학과",
     "college": "경영대학",
@@ -1309,8 +1313,91 @@ const HALLYM_GRADUATION_RULES = {
       "nano_degree": "UX 디자인(9학점, 4중 3), AI 디자인(9학점, 4중 3), AI와 길 정보 구축(9학점, 3과목+).",
       "source_ref": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.262-266]"
     }
+  },
+  "청각학전공": {
+    "department": "청각학전공",
+    "official_name": "언어청각학부 청각학전공",
+    "college": "자연과학대학",
+    "total_credits": 130,
+    "major_credits": {
+      "single": 60,
+      "double": 33,
+      "minor": 21
+    },
+    "ge_credits": 26,
+    "mandatory_courses": {
+      "since_2021": [
+        {
+          "title": "오디세이세미나3",
+          "code": "006175",
+          "credits": 1,
+          "note": "전공필수 (기타 전공교과목 이수기준 없음 — 2021년 2월 졸업부터 적용)"
+        }
+      ],
+      "before_2021": [
+        {
+          "title": "오디세이세미나3",
+          "code": "006175",
+          "credits": 1,
+          "note": "전공필수 (2021년 2월 졸업부터 기타 전공교과목 이수기준 없음 적용)"
+        }
+      ]
+    },
+    "special_conditions": {
+      "graduation_exam": "졸업시험 합격자. 단, 청능사 자격증 취득 또는 외국어시험(공인 TOEIC 700점, TOEFL 80점, TEPS 560점 이상) 통과 시 대체 가능. 복수전공생의 졸업시험 적용·면제 여부는 2026 대학안내책자 p.184 미명시(미확인).",
+      "practice_prerequisite": "모든 실습교과목은 해당 이론교과목 수강 후 수강 가능 (p.184).",
+      "national_license_req": "청능사 자격증(p.183): 기초·평가·보청기·재활 각 필수 6학점 + 실습 필수 9학점(240시간) 등 필수 33학점 포함 총 36학점 이수(3학년 수료 후 응시). 발달재활사(보건복지부 고시 167호): 공통필수 2과목+(장애아동의이해 필수) + 전공 14과목 42학점+(필수 4과목: 아동청각학·청성유발전위평가·청능재활·청능재활실습).",
+      "nano_degree": "첨단청각시스템 나노디그리(9학점 필수, p.185): 청각해부생리학(p.184 코드 540003 / p.185 표기 540004), 보청기평가및적합(544328), ASSISTIVE LISTENING DEVICES(540025).",
+      "source_ref": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.180-185]"
+    }
+  },
+  "한중통번역전공": {
+    "department": "한중통번역전공",
+    "official_name": "한중통번역전공(Korean-Chinese Translation & Interpretation)",
+    "college": "글로벌융합대학",
+    "total_credits": 130,
+    "major_credits": {
+      "single": 60,
+      "double": 33,
+      "minor": 21
+    },
+    "ge_credits": 26,
+    "mandatory_courses": {
+      "since_2021": [],
+      "before_2021": []
+    },
+    "special_conditions": {
+      "major_mandatory_note": "전공필수: 없음 (2026 대학안내책자 p.238).",
+      "odyssey_ge_note": "오디세이세미나1,2 필수이수. 필수기초 및 선택기초 영역은 필수로 이수하지 않아도 됨(p.238).",
+      "korean_cert": "한국어 졸업인증(아래 조건 중 택 1 필수, p.238): ① 한국어능력시험(TOPIK) 4급 이상 ② 사회통합프로그램 4단계 이상 이수 또는 사전평가 81점 이상 취득, 세종학당 한국어 과정 중급2 이상 이수 ③ 한국어 졸업인증 특별 프로그램(90시간) 이수.",
+      "cross_recognition": "문화산업전공 지정 교과목(※ 표시: CULTURE AND GLOBALIZATION 1[660014], CULTURE AND GLOBALIZATION 2[660008], 문화산업입문[680200])은 한중통번역전공 교과목으로 인정(p.240).",
+      "minor_and_cohort_note": "부전공 이수 기준 및 학번별 경과조치 세부사항은 2026 대학안내책자 p.238 미명시(미확인).",
+      "source_ref": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.236-238, p.240]"
+    }
+  },
+  "문화산업전공": {
+    "department": "문화산업전공",
+    "official_name": "문화산업전공(Culture Industry Management)",
+    "college": "글로벌융합대학",
+    "total_credits": 130,
+    "major_credits": {
+      "single": 60,
+      "double": 33,
+      "minor": 21
+    },
+    "ge_credits": 26,
+    "mandatory_courses": {
+      "since_2021": [],
+      "before_2021": []
+    },
+    "special_conditions": {
+      "major_mandatory_note": "전공필수: 없음 (2026 대학안내책자 p.240).",
+      "odyssey_ge_note": "오디세이세미나1,2 필수이수. 필수기초 및 선택기초 영역은 필수로 이수하지 않아도 됨(p.241).",
+      "korean_cert": "한국어 졸업인증(아래 조건 중 택 1 필수, p.241): ① 한국어능력시험(TOPIK) 4급 이상 ② 사회통합프로그램 4단계 이상 이수 또는 사전평가 81점 이상 취득, 세종학당 한국어 과정 중급2 이상 이수 ③ 한국어 졸업인증 특별 프로그램(90시간) 이수.",
+      "cross_recognition": "한중통번역전공 지정 교과목(* 표시: 한국의생활문화[690013], 한국의언어문화[690018], AB지역문화교류[650002], 한국시사입문[690025], B전공언어Ⅰ·Ⅱ[650001/650005], 영어통번역기초1·2[650004/650007], 통번역영어/한국어프레젠테이션[650024/690026], MICE통번역1·2[690028/690029], 비즈니스통상B언어작문[650016])은 문화산업전공 교과목으로 인정(p.240).",
+      "minor_and_cohort_note": "부전공 이수 기준 및 학번별 경과조치 세부사항은 2026 대학안내책자 p.241 미명시(미확인).",
+      "source_ref": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.239-241]"
+    }
   }
 };
-if (typeof window !== 'undefined') window.HALLYM_GRADUATION_RULES = HALLYM_GRADUATION_RULES;
-if (typeof globalThis !== 'undefined') globalThis.HALLYM_GRADUATION_RULES = HALLYM_GRADUATION_RULES;
-if (typeof module !== 'undefined' && module.exports) module.exports = HALLYM_GRADUATION_RULES;
+});

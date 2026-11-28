@@ -12719,5 +12719,720 @@
         "subMajorNote": "자유교양전공 이수 기준(p.317): 복수전공 33학점(부전공 21학점), 졸업논문·시험 없음. [명저] 최소 9학점 + [첨단기초] 최소 9학점 + 학생설계(주전공·[명저]·[첨단기초] 제외) 복수 9학점+/부전공 3학점+."
       }
     }
+  },
+  "청각학전공": {
+    "department": "청각학전공",
+    "college": "자연과학대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "한림대학교 자연과학대학 언어청각학부 청각학전공 공식 모듈형 전공트랙 4개(청능임상·청능공학·청능재활·청능관리 트랙 / 선택제·이수증 발급)입니다. 졸업 시 오디세이세미나3 및 졸업시험(청능사 자격증 또는 TOEIC 700+·TOEFL 80+·TEPS 560+ 대체 가능) 통과가 필수입니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.180-185]",
+    "sourceQuote": "3. 모듈형 전공트랙 (이수증 발급): 청능임상트랙(a+b+d+e), 청능공학트랙(a+b+c), 청능재활트랙(a+b+d+f), 청능관리트랙(a+b+g) — 각 조합 모듈 전체이수 (※ 트랙 이수는 필수가 아닌 선택임.)",
+    "unconfirmedNote": "① 2026 대학안내책자 p.180·p.182에 안내된 '진학 트랙(국내외 대학원)'은 p.181 모듈형 트랙 이수표에 별도 모듈 조합 및 이수 학점 기준이 기재되어 있지 않아 '미확인'입니다. ② 복수전공생의 졸업시험 적용·면제 여부는 p.184에 미명시되어 '미확인'입니다. ③ '청각해부생리학'은 p.184 교과과정표에서 540003, p.185 나노디그리 표에서 540004로 상이 표기되어 교과과정표 기준(540003)으로 연동했습니다.",
+    "tracks": {
+      "청능임상트랙": {
+        "id": "청능임상트랙",
+        "title": "청능임상트랙 (a+b+d+e)",
+        "dept": "청각학전공",
+        "model": "modular",
+        "desc": "신생아·유소아에서 노인까지 청각 및 평형기관의 선별·진단평가 종합 역량을 갖춘 임상 청능사 양성 트랙",
+        "careers": "병원(대학병원/개인병원) 청능사",
+        "recommendedDoubleMajors": "심리학과, 언어병리학전공, 바이오헬스케어융합전공",
+        "certifications": "청능사 (필수 33학점 포함 총 36학점, 실습 9학점 240시간)",
+        "requirementSummary": "모듈 a(4) + 모듈 b(4) + 모듈 d(3) + 모듈 e(3) 총 14과목 전체 이수 (이수증 발급)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.181-184]",
+        "sourceQuote": "청능임상트랙 | a+b+d+e | a,b,d,e 모듈 전체이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 청각언어입문",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "540002",
+                "title": "청각학개론",
+                "credits": 3
+              },
+              {
+                "code": "543014",
+                "title": "의사소통장애개론",
+                "credits": 3
+              },
+              {
+                "code": "540003",
+                "title": "청각해부생리학",
+                "credits": 3
+              },
+              {
+                "code": "540024",
+                "title": "언어기관해부생리",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 청각평가와 재활",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544333",
+                "title": "행동청능평가",
+                "credits": 3
+              },
+              {
+                "code": "544335",
+                "title": "행동청능평가실습",
+                "credits": 3
+              },
+              {
+                "code": "544340",
+                "title": "청성유발전위평가",
+                "credits": 3
+              },
+              {
+                "code": "544338",
+                "title": "청성유발전위평가실습",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "d",
+            "name": "모듈 d: 청각생애주기",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "540073",
+                "title": "아동청각학",
+                "credits": 3
+              },
+              {
+                "code": "544302",
+                "title": "노인청각학",
+                "credits": 3
+              },
+              {
+                "code": "544330",
+                "title": "Capstone Design in Audiology",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "e",
+            "name": "모듈 e: 청각질환이해",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "544316",
+                "title": "Hearing Pathology",
+                "credits": 3
+              },
+              {
+                "code": "544301",
+                "title": "전정기능평가및재활",
+                "credits": 3
+              },
+              {
+                "code": "544331",
+                "title": "중추청각처리장애평가및재활",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      },
+      "청능공학트랙": {
+        "id": "청능공학트랙",
+        "title": "청능공학트랙 (a+b+c)",
+        "dept": "청각학전공",
+        "model": "modular",
+        "desc": "보청기·인공와우 등 청각이식기기 및 청각보조기기 최신 기술 습득과 평가·적합·관리 역량 양성 트랙",
+        "careers": "보청기제조사, 인공와우제조사, 청각기기업체, 청각관련산업체 전문 청능사",
+        "recommendedDoubleMajors": "콘텐츠IT전공, 스마트IoT전공, AI의료융합전공",
+        "certifications": "청능사, 첨단청각시스템 나노디그리(9학점)",
+        "requirementSummary": "모듈 a(4) + 모듈 b(4) + 모듈 c(4) 총 12과목 전체 이수 (이수증 발급)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.181-184]",
+        "sourceQuote": "청능공학트랙 | a+b+c | a,b,c 모듈 전체이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 청각언어입문",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "540002",
+                "title": "청각학개론",
+                "credits": 3
+              },
+              {
+                "code": "543014",
+                "title": "의사소통장애개론",
+                "credits": 3
+              },
+              {
+                "code": "540003",
+                "title": "청각해부생리학",
+                "credits": 3
+              },
+              {
+                "code": "540024",
+                "title": "언어기관해부생리",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 청각평가와 재활",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544333",
+                "title": "행동청능평가",
+                "credits": 3
+              },
+              {
+                "code": "544335",
+                "title": "행동청능평가실습",
+                "credits": 3
+              },
+              {
+                "code": "544340",
+                "title": "청성유발전위평가",
+                "credits": 3
+              },
+              {
+                "code": "544338",
+                "title": "청성유발전위평가실습",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "c",
+            "name": "모듈 c: 청각보조기기",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544328",
+                "title": "보청기평가및적합",
+                "credits": 3
+              },
+              {
+                "code": "544341",
+                "title": "보청기평가및적합실습",
+                "credits": 3
+              },
+              {
+                "code": "544306",
+                "title": "인공와우평가및적합",
+                "credits": 3
+              },
+              {
+                "code": "544332",
+                "title": "인공와우평가및적합실습",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      },
+      "청능재활트랙": {
+        "id": "청능재활트랙",
+        "title": "청능재활트랙 (a+b+d+f)",
+        "dept": "청각학전공",
+        "model": "modular",
+        "desc": "청각평가·보장구 착용을 바탕으로 청능 및 의사소통훈련·상담 등 사례 관리 재활 역량 양성 트랙",
+        "careers": "보청기센터, 청각언어재활센터, 특수교육지원센터, 복지관 청각재활 전문 청능사",
+        "recommendedDoubleMajors": "언어병리학전공, 사회복지학부, 스타트업비즈니스융합전공, 바이오헬스케어융합전공",
+        "certifications": "청능사, 발달재활사(보건복지부 고시 167호)",
+        "requirementSummary": "모듈 a(4) + 모듈 b(4) + 모듈 d(3) + 모듈 f(4) 총 15과목 전체 이수 (이수증 발급)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.181-184]",
+        "sourceQuote": "청능재활트랙 | a+b+d+f | a,b,d,f 모듈 전체이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 청각언어입문",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "540002",
+                "title": "청각학개론",
+                "credits": 3
+              },
+              {
+                "code": "543014",
+                "title": "의사소통장애개론",
+                "credits": 3
+              },
+              {
+                "code": "540003",
+                "title": "청각해부생리학",
+                "credits": 3
+              },
+              {
+                "code": "540024",
+                "title": "언어기관해부생리",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 청각평가와 재활",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544333",
+                "title": "행동청능평가",
+                "credits": 3
+              },
+              {
+                "code": "544335",
+                "title": "행동청능평가실습",
+                "credits": 3
+              },
+              {
+                "code": "544340",
+                "title": "청성유발전위평가",
+                "credits": 3
+              },
+              {
+                "code": "544338",
+                "title": "청성유발전위평가실습",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "d",
+            "name": "모듈 d: 청각생애주기",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "540073",
+                "title": "아동청각학",
+                "credits": 3
+              },
+              {
+                "code": "544302",
+                "title": "노인청각학",
+                "credits": 3
+              },
+              {
+                "code": "544330",
+                "title": "Capstone Design in Audiology",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "f",
+            "name": "모듈 f: 장애기초",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544319",
+                "title": "장애아동의이해",
+                "credits": 3
+              },
+              {
+                "code": "540081",
+                "title": "신경과학개론",
+                "credits": 3
+              },
+              {
+                "code": "544326",
+                "title": "Auditory Phonetics",
+                "credits": 3
+              },
+              {
+                "code": "544327",
+                "title": "수화",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      },
+      "청능관리트랙": {
+        "id": "청능관리트랙",
+        "title": "청능관리트랙 (a+b+g)",
+        "dept": "청각학전공",
+        "model": "modular",
+        "desc": "청각·소음·이명 등에 원격관리시스템·빅데이터·IoT 최신 기술을 적용해 관리하는 융복합 인재 양성 트랙",
+        "careers": "이명·소음·빅데이터 관련 연구소 및 산업체 청각 전문가",
+        "recommendedDoubleMajors": "콘텐츠IT전공, 스마트IoT전공, 빅데이터전공, AI의료융합전공",
+        "certifications": "청능사",
+        "requirementSummary": "모듈 a(4) + 모듈 b(4) + 모듈 g(3) 총 11과목 전체 이수 (이수증 발급)",
+        "minTotalCredits": 0,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.181-184]",
+        "sourceQuote": "청능관리트랙 | a+b+g | a,b,g 모듈 전체이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 청각언어입문",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "540002",
+                "title": "청각학개론",
+                "credits": 3
+              },
+              {
+                "code": "543014",
+                "title": "의사소통장애개론",
+                "credits": 3
+              },
+              {
+                "code": "540003",
+                "title": "청각해부생리학",
+                "credits": 3
+              },
+              {
+                "code": "540024",
+                "title": "언어기관해부생리",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 청각평가와 재활",
+            "minCredits": 0,
+            "minCourses": 4,
+            "courses": [
+              {
+                "code": "544333",
+                "title": "행동청능평가",
+                "credits": 3
+              },
+              {
+                "code": "544335",
+                "title": "행동청능평가실습",
+                "credits": 3
+              },
+              {
+                "code": "544340",
+                "title": "청성유발전위평가",
+                "credits": 3
+              },
+              {
+                "code": "544338",
+                "title": "청성유발전위평가실습",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "g",
+            "name": "모듈 g: 소음과 이명",
+            "minCredits": 0,
+            "minCourses": 3,
+            "courses": [
+              {
+                "code": "540071",
+                "title": "심리음향학",
+                "credits": 3
+              },
+              {
+                "code": "540077",
+                "title": "산업청각학",
+                "credits": 3
+              },
+              {
+                "code": "544329",
+                "title": "이명평가및재활",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "한중통번역전공": {
+    "department": "한중통번역전공",
+    "college": "글로벌융합대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "글로벌융합대학 한중통번역전공은 2026학년도 현재 별도 세부전공트랙이 구분되어 있지 않습니다(추후 필요시 개발 예정). 전공필수 없이 3단계 교과과정과 한국어 졸업인증(TOPIK 4급+ 등) 충족으로 졸업합니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.236-238, p.240]",
+    "sourceQuote": "전공역량(전공트랙): 현재는 구분되어 있지않음(추후 필요시 세부전공트랙 개발) / [전공교과목 이수기준] 전공필수: 없음 / [기타 졸업기준] 한국어능력시험(TOPIK) 4급 이상 등 택 1",
+    "unconfirmedNote": "① 2026 대학안내책자 p.236 기준 세부전공트랙은 현재 미구분('미운영/미확인') 상태입니다. ② 부전공 세부 기준 및 학번별 경과조치는 p.238에 미명시되어 '미확인'입니다. ③ 아래 과목 목록은 p.236-237 3단계 핵심 교과목 및 p.240 문화산업전공 상호인정(※) 3과목 기준 이수 안내입니다.",
+    "tracks": {
+      "한중통번역전공이수안내": {
+        "id": "한중통번역전공이수안내",
+        "title": "한중통번역전공 이수 안내 (트랙 미운영)",
+        "dept": "한중통번역전공",
+        "model": "modular",
+        "desc": "1단계(한국어 숙달·한국 지역학) → 2단계(실무 중심 한중·중한 번역·통역) → 3단계(정치·경제·문화 전문번역 및 동시통역 준비) 3단계 이수 안내",
+        "careers": "한중 전문통역사·번역사, 무역·글로벌기업 직무, 통번역 연구원, 한국어/중국어 교육강사",
+        "recommendedDoubleMajors": "문화산업전공(지정 교과목 상호인정), 경영학과, 미디어스쿨",
+        "certifications": "ITT 전문/비즈니스 통역·번역 1·2급, 대외중국어 교사자격증",
+        "requirementSummary": "단일전공 60학점 / 복수전공 33학점(전공필수 없음) · 오디세이세미나1·2 필수 · 한국어 졸업인증(TOPIK 4급+ 등 택 1)",
+        "nonCurricularNote": "한국어 졸업인증(TOPIK 4급 이상 / 사회통합 4단계·사전평가 81점+·세종학당 중급2+ / 한국어 졸업인증 특별 프로그램 90시간 중 택 1) 충족 여부는 별도 제출·확인이 필요합니다.",
+        "minTotalCredits": 33,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.236-238, p.240]",
+        "sourceQuote": "1단계: 한국어 숙달 및 한국 지역학 입문 / 2단계: 실무 중심 한중 중한 번역·통역 / 3단계: 전문번역 및 동시통역 준비과정 / ※은 한중통번역전공과목으로 인정되는 문화산업전공 교과목임.",
+        "modules": [
+          {
+            "code": "stage1",
+            "name": "1단계: 한국어 숙달 및 한국 지역학 입문 (대표)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "690013",
+                "title": "한국의생활문화",
+                "credits": 3
+              },
+              {
+                "code": "690018",
+                "title": "한국의언어문화",
+                "credits": 3
+              },
+              {
+                "code": "690025",
+                "title": "한국시사입문",
+                "credits": 3
+              },
+              {
+                "code": "650001",
+                "title": "B전공언어Ⅰ",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "stage2",
+            "name": "2단계: 실무 중심 한중·중한 번역·통역 (대표)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "650009",
+                "title": "B언어숙달Ⅰ",
+                "credits": 3
+              },
+              {
+                "code": "650003",
+                "title": "문장구역Ⅰ",
+                "credits": 3
+              },
+              {
+                "code": "690001",
+                "title": "비즈니스커뮤니케이션Ⅰ",
+                "credits": 3
+              },
+              {
+                "code": "690030",
+                "title": "통번역개론",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "stage3",
+            "name": "3단계: 전문번역·동시통역 준비 및 상호인정(※)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "650019",
+                "title": "노트테이킹Ⅰ",
+                "credits": 3
+              },
+              {
+                "code": "690035",
+                "title": "전문통번역세미나1",
+                "credits": 3
+              },
+              {
+                "code": "690036",
+                "title": "전문통번역세미나2",
+                "credits": 3
+              },
+              {
+                "code": "650037",
+                "title": "영어실무번역",
+                "credits": 3
+              },
+              {
+                "code": "660014",
+                "title": "CULTURE AND GLOBALIZATION 1",
+                "credits": 3
+              },
+              {
+                "code": "660008",
+                "title": "CULTURE AND GLOBALIZATION 2",
+                "credits": 3
+              },
+              {
+                "code": "680200",
+                "title": "문화산업입문",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "문화산업전공": {
+    "department": "문화산업전공",
+    "college": "글로벌융합대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "글로벌융합대학 문화산업전공은 2026학년도 현재 별도 세부전공트랙이 구분되어 있지 않습니다(추후 세부전공트랙 개발 예정). 전공필수 없이 3단계 교과과정과 한국어 졸업인증(TOPIK 4급+ 등) 충족으로 졸업합니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.239-241]",
+    "sourceQuote": "전공역량(전공트랙): 현재는 구분되어 있지 않음(추후 세부전공트랙 개발예정) / [전공교과목 이수기준] 전공필수: 없음 / [기타 졸업기준] 한국어능력시험(TOPIK) 4급 이상 등 택 1",
+    "unconfirmedNote": "① 2026 대학안내책자 p.239 기준 세부전공트랙은 현재 미구분('미운영/미확인') 상태입니다. ② 부전공 세부 기준 및 학번별 경과조치는 p.241에 미명시되어 '미확인'입니다. ③ 아래 과목 목록은 p.239-240 3단계 핵심 교과목(캡스톤·현장체험학습 및 한중통번역 상호인정 * 과목 포함) 기준 이수 안내입니다.",
+    "tracks": {
+      "문화산업전공이수안내": {
+        "id": "문화산업전공이수안내",
+        "title": "문화산업전공 이수 안내 (트랙 미운영)",
+        "dept": "문화산업전공",
+        "model": "modular",
+        "desc": "1단계(글로벌 언어역량) → 2단계(문화·콘텐츠산업 및 비즈니스 역량) → 3단계(캡스톤디자인·현장실습 연계 글로벌 실무) 3단계 이수 안내",
+        "careers": "출판·방송·콘텐츠 기획사, 한류 엔터테인먼트, 여행·호텔·컨벤션, 글로벌 비즈니스 기업 및 대학원 진학",
+        "recommendedDoubleMajors": "한중통번역전공(지정 교과목 상호인정), 경영학과, 광고홍보학과, 미디어스쿨",
+        "certifications": "별도 필수 자격증 없음 (한국어 졸업인증 필수)",
+        "requirementSummary": "단일전공 60학점 / 복수전공 33학점(전공필수 없음) · 오디세이세미나1·2 필수 · 한국어 졸업인증(TOPIK 4급+ 등 택 1)",
+        "nonCurricularNote": "한국어 졸업인증(TOPIK 4급 이상 / 사회통합 4단계·사전평가 81점+·세종학당 중급2+ / 한국어 졸업인증 특별 프로그램 90시간 중 택 1) 충족 여부는 별도 제출·확인이 필요합니다.",
+        "minTotalCredits": 33,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.239-241]",
+        "sourceQuote": "1단계: 글로벌 언어역량 습득 / 2단계: 문화·콘텐츠산업 및 비즈니스 역량 / 3단계: 캡스톤디자인, 현장실습 연계 글로벌 실무 / *은 문화산업전공과목으로 인정되는 한중통번역전공 교과목임.",
+        "modules": [
+          {
+            "code": "stage1",
+            "name": "1단계: 글로벌 언어·문화 기초 (상호인정 * 포함)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "690013",
+                "title": "한국의생활문화",
+                "credits": 3
+              },
+              {
+                "code": "690018",
+                "title": "한국의언어문화",
+                "credits": 3
+              },
+              {
+                "code": "690025",
+                "title": "한국시사입문",
+                "credits": 3
+              },
+              {
+                "code": "650001",
+                "title": "B전공언어Ⅰ",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "stage2",
+            "name": "2단계: 문화·콘텐츠산업 및 비즈니스 역량 (대표)",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "660014",
+                "title": "CULTURE AND GLOBALIZATION 1",
+                "credits": 3
+              },
+              {
+                "code": "660008",
+                "title": "CULTURE AND GLOBALIZATION 2",
+                "credits": 3
+              },
+              {
+                "code": "680200",
+                "title": "문화산업입문",
+                "credits": 3
+              },
+              {
+                "code": "660005",
+                "title": "문화콘텐츠마케팅",
+                "credits": 3
+              },
+              {
+                "code": "660001",
+                "title": "문화산업서비스경영론",
+                "credits": 3
+              },
+              {
+                "code": "660018",
+                "title": "문화콘텐츠와소비자행동",
+                "credits": 3
+              },
+              {
+                "code": "660021",
+                "title": "문화콘텐츠비즈니스기획",
+                "credits": 3
+              }
+            ]
+          },
+          {
+            "code": "stage3",
+            "name": "3단계: 캡스톤디자인·데이터·현장실습 실무",
+            "minCredits": 0,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "660020",
+                "title": "문화콘텐츠전략기획(캡스톤디자인)",
+                "credits": 3
+              },
+              {
+                "code": "680202",
+                "title": "문화산업빅데이터관리",
+                "credits": 3
+              },
+              {
+                "code": "680206",
+                "title": "문화산업데이터분석",
+                "credits": 3
+              },
+              {
+                "code": "660013",
+                "title": "현장체험학습",
+                "credits": 3
+              },
+              {
+                "code": "680201",
+                "title": "문화콘텐츠비즈니스조사기획(종합설계)",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 }
