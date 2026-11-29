@@ -482,6 +482,7 @@
       justify-content: center;
       z-index: 2000;
       padding: 1rem;
+      overscroll-behavior: contain;
     }
     .modal-window {
       background: #ffffff;
@@ -492,7 +493,9 @@
       padding: 1.75rem;
       animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       border: 1px solid var(--border);
     }
     @keyframes modalFadeIn {
@@ -1686,7 +1689,7 @@
     }
     @media (max-width: 640px) {
       .floating-basket-bar {
-        bottom: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
         width: 95%;
         padding: 0.55rem 0.85rem;
         border-radius: 18px;
@@ -2356,19 +2359,26 @@
       }
       .rag-fab-btn {
         right: 0.75rem;
-        bottom: 4.85rem;
+        bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
         padding: 0.55rem 0.82rem;
         font-size: 0.78rem;
       }
       .rag-modal-window {
         width: 96%;
         max-height: 92vh;
+        max-height: 92dvh;
       }
       .rag-modal-header {
         padding: 0.8rem 0.9rem;
       }
       .rag-modal-body {
         padding: 0.8rem 0.9rem 1rem;
+        overscroll-behavior: contain;
+      }
+      .diag-summary-actions .btn,
+      .diag-summary-actions label {
+        min-height: 44px;
+        touch-action: manipulation;
       }
       .rag-input-form {
         flex-direction: column;
@@ -2795,6 +2805,7 @@
             class="input"
             placeholder="한국어·EN·RU·ZH 자유롭게 질문하세요"
             autocomplete="off"
+            enterkeyhint="send"
             aria-label="학사 규정 질문 입력"
           />
           <button id="rag-submit-btn" type="submit" class="btn btn-primary">질문</button>
@@ -10835,7 +10846,7 @@ ${rawText}`;
         document.body.appendChild(a);
         a.click();
         if (a.parentNode) a.parentNode.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
       if (typeof showToast === 'function') {
         showToast(`${filename} 파일이 로컬로 저장되었습니다.`, 'success');

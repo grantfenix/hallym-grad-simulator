@@ -53,6 +53,7 @@ const domMock = {
 
 let blobCreated = null;
 let revokedUrl = null;
+const scheduledTimers = [];
 const sandbox = {
   window: {
     addEventListener: () => {},
@@ -73,7 +74,7 @@ const sandbox = {
     revokeObjectURL: (u) => { revokedUrl = u; }
   },
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {}, clear: () => {} },
-  setTimeout,
+  setTimeout: (fn, ms) => { scheduledTimers.push({ fn, ms }); return scheduledTimers.length; },
   clearTimeout,
   fetch: () => { fetchCalledCount++; return Promise.resolve({ ok: true, json: () => Promise.resolve([]) }); },
   encodeURIComponent
@@ -152,14 +153,27 @@ assert.strictEqual(snapUnmasked.profile.studentId, '20251234');
 assert.strictEqual(snapUnmasked.profile.name, '홍길동');
 console.log('[PASS] 4. 사용자 선택 시 마스킹 해제 동작 확인');
 
-// 5. Local-only Blob download trigger (0 external network calls)
+// 5. Local-only Blob download trigger (0 external network calls) + Android Chrome 1.5s deferred revokeObjectURL
 const fetchBefore = fetchCalledCount;
 const dlRes = exportGraduationData('csv');
 assert(dlRes.filename.startsWith('hallym_grad_경영학과_') && dlRes.filename.endsWith('.csv'));
 assert(blobCreated && blobCreated.type === 'text/csv;charset=utf-8');
 assert(clickedDownload && clickedDownload.download === dlRes.filename);
+assert.strictEqual(revokedUrl, null, 'URL.revokeObjectURL must NOT run synchronously before Android Chrome reads Blob');
+const revokeTimer = scheduledTimers.find((t) => t.ms === 1500);
+assert(revokeTimer, 'URL.revokeObjectURL must be deferred by 1500ms');
+revokeTimer.fn();
 assert.strictEqual(revokedUrl, 'blob:local-mock-url');
 assert.strictEqual(fetchCalledCount, fetchBefore, 'Export must NEVER send data to any external server');
-console.log('[PASS] 5. 로컬 브라우저 Blob 다운로드 동작 및 외부 서버 전송 0건 확인');
+console.log('[PASS] 5. 로컬 브라우저 Blob 다운로드(1.5초 지연 해제) 및 외부 서버 전송 0건 확인');
 
-console.log('\nALL PHASE 3-7a LOCAL EXPORT TESTS PASSED!');
+// 6. Phase 3-7c Android Chrome CSS/HTML compatibility checks
+assert(html.includes('max-height: 90dvh;'), 'Modal window must include 90dvh fallback');
+assert(html.includes('max-height: 92dvh;'), 'RAG modal window must include 92dvh fallback');
+assert(html.includes('overscroll-behavior: contain;'), 'Modals must include overscroll-behavior: contain');
+assert(html.includes('.diag-summary-actions .btn,') && html.includes('min-height: 44px;'), 'Mobile export buttons/label must enforce 44px tap target');
+assert(html.includes('enterkeyhint="send"'), 'RAG input must set enterkeyhint="send"');
+assert(html.includes('env(safe-area-inset-bottom, 0px)'), 'Floating bar & FAB must apply safe-area-inset-bottom');
+console.log('[PASS] 6. Phase 3-7c Android Chrome 호환성(dvh·overscroll·44px 터치·enterkeyhint·safe-area) 확인');
+
+console.log('\nALL PHASE 3-7a/3-7c LOCAL EXPORT & ANDROID COMPAT TESTS PASSED!');
