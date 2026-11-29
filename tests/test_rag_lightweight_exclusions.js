@@ -98,4 +98,27 @@ assert(
 );
 console.log('[PASS] 4. 공식 학사규정 9종 인덱싱 및 경량화 RAG 근거 질의·중복 출처 미노출 확인');
 
-console.log('\nALL PHASE 3-5f LIGHTWEIGHT RAG EXCLUSION TESTS PASSED!');
+// 5. Phase 3-6d regression tests: 휴학·복학, 자퇴·제적, 재입학, 장애학생지원 & cache-busting check
+const regressionQueries = [
+  { q: '휴학·복학', expectedSource: 'information/휴학 및 복학.pdf' },
+  { q: '휴학', expectedSource: 'information/휴학 및 복학.pdf' },
+  { q: '자퇴·제적', expectedSource: 'information/자퇴 및 제적.pdf' },
+  { q: '재입학', expectedSource: 'information/재입학.pdf' },
+  { q: '장애학생지원', expectedSource: 'information/장애학생지원.pdf' }
+];
+regressionQueries.forEach(({ q, expectedSource }) => {
+  const res = engine.ask(q, { user: { major: '경영학과', admissionYear: 2025 }, courses: [] });
+  assert.strictEqual(res.grounded, true, `Regression query "${q}" must be grounded`);
+  assert(
+    res.sources && res.sources.some((s) => String(s.source || s) === expectedSource),
+    `Regression query "${q}" must cite ${expectedSource}, got ${JSON.stringify((res.sources || []).map((s) => s.source || s))}`
+  );
+});
+const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+assert(
+  indexHtml.includes('data/rag_index.js?v=20261130a') && indexHtml.includes('js/rag_engine.js?v=20261130a'),
+  'index.html must include updated cache-busting query for RAG v1.2.0'
+);
+console.log('[PASS] 5. 회귀 테스트 — 휴학·복학/자퇴·제적/재입학/장애학생지원 근거·출처 및 캐시 버스팅 검증 완료');
+
+console.log('\nALL PHASE 3-5f/3-6d LIGHTWEIGHT RAG EXCLUSION & REGRESSION TESTS PASSED!');
