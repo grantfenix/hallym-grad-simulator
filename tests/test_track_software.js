@@ -154,4 +154,45 @@ expectedTracks.forEach(tKey => {
 });
 console.log('[PASS] 6. RAG 소프트웨어학부 트랙 질의 응답 및 출처 검증 완료');
 
+// 7. Phase 3-6c Option A: 2027 재학생 컴퓨터공학전공 전환 안내·미확인 표시·드롭다운 미편입·도움말/RAG 확인
+const gradRules = require('../data/graduation_rules.json');
+const gradJs = require('../data/graduation_rules.js');
+assert.deepStrictEqual(gradJs, gradRules, 'graduation_rules.js must match graduation_rules.json');
+const swRule = gradRules['소프트웨어학부'];
+assert.strictEqual(swRule.total_credits, 130);
+assert.strictEqual(swRule.major_credits.single, 60);
+assert.strictEqual(swRule.major_credits.double, 33);
+assert.strictEqual(swRule.major_credits.minor, 21);
+assert(
+  swRule.special_conditions &&
+  swRule.special_conditions.major_transition_2027 &&
+  swRule.special_conditions.major_transition_2027.includes('컴퓨터공학전공') &&
+  swRule.special_conditions.major_transition_2027.includes('미확인'),
+  '소프트웨어학부 graduation_rules에 2027 컴퓨터공학전공 전환 안내 및 미확인 표시 필수'
+);
+assert(swMeta.bannerNote.includes('2027 재학생 전공 전환 안내') && swMeta.bannerNote.includes('컴퓨터공학전공'));
+assert(swMeta.unconfirmedNote && swMeta.unconfirmedNote.includes('컴퓨터공학전공') && swMeta.unconfirmedNote.includes('미확인'));
+assert(!htmlContent.includes('<option value="컴퓨터공학전공">'), '컴퓨터공학전공은 전공 드롭다운에 편입하지 않아야 함');
+assert(!htmlContent.includes('<option value="컴퓨터공학과">'), '컴퓨터공학과는 전공 드롭다운에 편입하지 않아야 함');
+assert(!gradRules['컴퓨터공학전공'] && !gradRules['컴퓨터공학과'], '컴퓨터공학전공/과는 graduation_rules.json에 미편입 유지');
+
+// Verify Help Tab renders 2027 transition note for 소프트웨어학부
+mockElements['help-rules-list'] = { innerHTML: '', textContent: '', style: {} };
+sandbox.window.HALLYM_GRADUATION_RULES = gradRules;
+sandbox.HALLYM_GRADUATION_RULES = gradRules;
+vm.runInContext('GRADUATION_RULES = HALLYM_GRADUATION_RULES; currentUser = { studentId: "20251001", major: "소프트웨어학부", admissionYear: 2025, majorType: "single" };', sandbox);
+vm.runInContext('renderHelpTab()', sandbox);
+assert(
+  mockElements['help-rules-list'].innerHTML.includes('2027 학제개편 전공 전환 안내') &&
+  mockElements['help-rules-list'].innerHTML.includes('컴퓨터공학전공') &&
+  mockElements['help-rules-list'].innerHTML.includes('미확인'),
+  '도움말 탭에 소프트웨어학부 2027 컴퓨터공학전공 전환 및 미확인 안내 표시 필수'
+);
+
+// Verify RAG answers 컴퓨터공학전공 query from official leaflet
+const ceRag = engine.ask('인공지능컴퓨팅학부 컴퓨터공학전공 트랙과 전공 변경 안내 알려줘', { user: swUser, courses: [] });
+assert.strictEqual(ceRag.grounded, true, '컴퓨터공학전공 RAG 질의는 공식 근거 기반이어야 함');
+assert(ceRag.sources && ceRag.sources.length > 0, '컴퓨터공학전공 RAG 질의 출처 필수');
+console.log('[PASS] 7. Phase 3-6c 옵션 A — 2027 컴퓨터공학전공 전환·미확인 안내, 드롭다운 미편입, 도움말·RAG 검증 완료');
+
 console.log('\nALL 소프트웨어학부 TRACK TESTS PASSED!');
