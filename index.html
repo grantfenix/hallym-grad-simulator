@@ -3839,7 +3839,7 @@
                 <li>한림대학교 학칙 기준 130학점 달성도 계산</li>
                 <li>학과별 규정에 따른 전공학점 및 전공필수 점검</li>
                 <li>교양 6대 영역 매핑 및 잔여 학점 계산</li>
-                <li>동일과목 재이수 감지 및 학기당 18학점 초과 경고</li>
+                <li>동일과목 재이수 감지 및 학기당 수강 한도(일반 18학점·의학과 26학점) 초과 경고</li>
               </ul>
             </div>
           </div>
@@ -10328,15 +10328,19 @@ ${rawText}`;
         });
       }
 
-      // Check 18 Credit Limit Warning
+      // Semester Credit Limit Helper (Phase 3-6b: 의학과 정규학기 26학점 / 일반 18학점)
+      const semLimit = getSemesterMaxCredits(currentUser);
       const rawBasketSum = basketCourses.reduce((sum, b) => sum + b.credits, 0);
-      if (rawBasketSum > 18) {
+      if (rawBasketSum > semLimit.max) {
+        const limitDetailHtml = semLimit.isMedical
+          ? `의과대학 의학과 정규학기 기준은 최저 ${semLimit.min}학점·최대 ${semLimit.max}학점이며, 직전학기 평점 3.75 이상 시 최대 ${semLimit.honorMax}학점(+3학점)까지 초과 이수 가능합니다.<span style="display:block; font-size:0.78rem; margin-top:0.2rem; opacity:0.9;">※ ${semLimit.exemptNote} (출처: ${semLimit.sourceRef} / 계절학기·학사경고·학년별 차등 한도 미확인)</span>`
+          : `(직전학기 평점 3.75 이상 시에만 ${semLimit.honorMax}학점 승인 가능)<span style="display:block; font-size:0.78rem; margin-top:0.2rem; opacity:0.9;">※ ${semLimit.exemptNote}</span>`;
         warnContainer.innerHTML += `
           <div class="alert alert-warning">
             <span>⚠️</span>
             <div>
-              <strong>학기당 수강 한도(18학점) 초과:</strong> 현재 바구니에 총 <strong>${rawBasketSum}학점</strong>이 담겨 있습니다.
-              (직전학기 평점 3.75 이상 시에만 21학점 승인 가능)
+              <strong>학기당 수강 한도(${semLimit.max}학점) 초과:</strong> 현재 바구니에 총 <strong>${rawBasketSum}학점</strong>이 담겨 있습니다.
+              ${limitDetailHtml}
             </div>
           </div>
         `;
@@ -10561,6 +10565,39 @@ ${rawText}`;
     }
 
     /* =========================================================================
+       SEMESTER CREDIT LIMIT HELPER (Phase 3-6b: 의학과 26학점 / 일반 18학점)
+       ========================================================================= */
+    function getSemesterMaxCredits(majorOrUser) {
+      const major = typeof majorOrUser === 'string'
+        ? majorOrUser
+        : ((majorOrUser && majorOrUser.major) || (currentUser && currentUser.major) || '');
+      const rule = (typeof GRADUATION_RULES !== 'undefined' && GRADUATION_RULES && GRADUATION_RULES[major])
+        || (typeof window !== 'undefined' && window.HALLYM_GRADUATION_RULES && window.HALLYM_GRADUATION_RULES[major])
+        || null;
+      const exemptNote = '오디세이세미나1·2·3·4, 단기산학현장실습, 사회봉사, R.O.T.C., 대학원 연계 교과목, 커리어디자인I·II, 글로벌멘토링인증, 창업실습 등은 한도 산정 제외';
+      if (major === '의학과' || (rule && Number(rule.total_credits) === 200)) {
+        return {
+          major: major || '의학과',
+          isMedical: true,
+          min: 15,
+          max: 26,
+          honorMax: 29,
+          exemptNote,
+          sourceRef: '2026 대학안내책자 p.11, 수강신청.txt L40-L42'
+        };
+      }
+      return {
+        major: major || '일반',
+        isMedical: false,
+        min: 12,
+        max: 18,
+        honorMax: 21,
+        exemptNote,
+        sourceRef: '2026 대학안내책자 p.11, 수강신청.txt L39-L42'
+      };
+    }
+
+    /* =========================================================================
        FLOATING BASKET MINI-BAR LOGIC & NAVIGATION
        ========================================================================= */
     function updateFloatingBasketBar(targetTab) {
@@ -10575,14 +10612,15 @@ ${rawText}`;
       const badge = document.getElementById('floating-basket-badge');
       const warn = document.getElementById('floating-basket-limit-warn');
 
+      const semLimit = getSemesterMaxCredits(currentUser);
       const totalCredits = basketCourses.filter(b => !b.isDuplicate).reduce((sum, b) => sum + (Number(b.credits) || 0), 0);
       const count = basketCourses.length;
 
       if (badge) {
         badge.textContent = `${totalCredits}학점 (${count}과목)`;
-        if (totalCredits > 18) {
+        if (totalCredits > semLimit.max) {
           badge.className = 'badge badge-danger';
-        } else if (totalCredits >= 15) {
+        } else if (totalCredits >= semLimit.min) {
           badge.className = 'badge badge-success';
         } else {
           badge.className = 'badge badge-primary';
@@ -10590,7 +10628,8 @@ ${rawText}`;
       }
 
       if (warn) {
-        warn.style.display = (totalCredits > 18) ? 'inline-block' : 'none';
+        warn.textContent = `⚠️ ${semLimit.max}학점 초과`;
+        warn.style.display = (totalCredits > semLimit.max) ? 'inline-block' : 'none';
       }
 
       bar.style.display = 'block';
@@ -10659,7 +10698,7 @@ ${rawText}`;
           <li>한림대학교 학칙 기준 <strong>${reqTotal}학점</strong> 달성도 계산</li>
           <li><strong>${curMajor} ${isDoubleMajor ? '복수전공' : '단일전공'} ${reqMajor}학점</strong> 및 <strong>${mandSummary}</strong> 점검</li>
           <li>교양 6대 영역(<strong>${reqGE}학점</strong>) 매핑 및 잔여 학점 계산</li>
-          <li>동일과목 재이수 감지 및 학기당 18학점 초과 경고</li>
+          <li>동일과목 재이수 감지 및 학기당 ${getSemesterMaxCredits(user).max}학점 초과 경고</li>
         `;
       }
 
@@ -10767,7 +10806,7 @@ ${rawText}`;
               </ul>
             </div>
           </li>
-          <li><strong>정규학기 수강 한도:</strong> 최대 18학점 (직전학기 평점 3.75 이상 시 21학점 승인 가능)</li>
+          <li><strong>정규학기 수강 한도${getSemesterMaxCredits(user).isMedical ? ' (의과대학 의학과)' : ''}:</strong> ${getSemesterMaxCredits(user).isMedical ? `최저 15학점 · 최대 26학점 (직전학기 평점 3.75 이상 시 최대 29학점 초과 이수 가능 · ${getSemesterMaxCredits(user).exemptNote} / 출처: ${getSemesterMaxCredits(user).sourceRef} · 계절학기·학사경고·학년별 차등 한도 미확인)` : `최대 18학점 (직전학기 평점 3.75 이상 시 21학점 승인 가능 · ${getSemesterMaxCredits(user).exemptNote})`}</li>
           <li><strong>동일과목 재이수 규정:</strong> 이미 이수한 과목을 재수강할 경우 이전 성적이 무효화되며 신규 졸업 학점 0점 가산, 성적은 최대 A0로 제한됨</li>
           <li><strong>과목 DB 구조:</strong> <code>data/courses.json</code>에 한림대학교 전체 1,098개 개설 과목(과목코드, 학점, 이수구분, 개설학과, 학기)이 내장되어 있으며, 없는 과목 직접 추가 시 브라우저 <code>localStorage</code>에 영구 보관됩니다.</li>
         `;
