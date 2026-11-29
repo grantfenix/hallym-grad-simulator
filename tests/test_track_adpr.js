@@ -56,7 +56,13 @@ assert(adprMeta && adprMeta.tracks, 'Missing 광고홍보학과 in data/tracks.j
 assert.strictEqual(adprMeta.model, 'credit_threshold');
 assert.strictEqual(adprMeta.isMandatory, false);
 assert(adprMeta.sourceRef.includes('2026학년도 대학안내책자.pdf'));
-assert(adprMeta.unconfirmedNote && adprMeta.unconfirmedNote.includes('광고촉진론') && adprMeta.unconfirmedNote.includes('미확인'));
+assert(
+  adprMeta.unconfirmedNote &&
+  adprMeta.unconfirmedNote.includes('광고촉진론') &&
+  adprMeta.unconfirmedNote.includes('표준전공트랙') &&
+  adprMeta.unconfirmedNote.includes('4개 트랙') &&
+  adprMeta.unconfirmedNote.includes('미확인')
+);
 
 const expectedTracks = ['표준트랙', '전략커뮤니케이션', '콘텐츠마케팅'];
 assert.deepStrictEqual(Object.keys(adprMeta.tracks), expectedTracks);

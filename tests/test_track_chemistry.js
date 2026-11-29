@@ -55,7 +55,8 @@ const populateModalTrackSelect = vm.runInContext('populateModalTrackSelect', san
 const chemRule = gradRules['화학과'];
 assert(chemRule, '화학과 must exist in graduation_rules.json');
 assert.strictEqual(chemRule.college, '자연과학대학');
-assert.strictEqual(chemRule.major_credits.single, 60);
+assert.strictEqual(chemRule.major_credits.single, 70);
+assert.strictEqual(chemRule.major_credits.minor, 25);
 assert.strictEqual(chemRule.mandatory_courses.since_2021.length, 1);
 assert.strictEqual(chemRule.mandatory_courses.since_2021[0].title, '오디세이세미나3');
 assert(chemRule.special_conditions.source_ref.includes('2026학년도 대학안내책자.pdf'));

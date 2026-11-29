@@ -97,6 +97,7 @@ const mRule = gradRules['의학과'];
 assert(mRule, '의학과 must exist in graduation_rules.json');
 assert.strictEqual(mRule.college, '의과대학');
 assert.strictEqual(mRule.total_credits, 200);
+assert.strictEqual(mRule.major_credits.single, 170, '의학과 단일전공 최소 학점은 공식 170학점이어야 합니다 (p.333, 졸업.txt L96)');
 assert(mRule.academic_system.includes('예과') && mRule.academic_system.includes('본과') && mRule.academic_system.includes('6년제'));
 assert(mRule.special_conditions.graduation_exam.includes('임상의학종합평가'));
 assert(mRule.special_conditions.unconfirmed_note.includes('미확인'));

@@ -15,8 +15,9 @@ console.log(`  [PASS] graduation_rules.json & .js parity (${Object.keys(gradJson
 const chem = gradJson['화학과'];
 assert.strictEqual(chem.mandatory_courses.since_2021.length, 1);
 assert.strictEqual(chem.mandatory_courses.since_2021[0].title, '오디세이세미나3');
-assert.strictEqual(chem.major_credits.single, 60);
-console.log('  [PASS] 화학과: 전필=오디세이세미나3만, 단일 60학점');
+assert.strictEqual(chem.major_credits.single, 70);
+assert.strictEqual(chem.major_credits.minor, 25);
+console.log('  [PASS] 화학과: 전필=오디세이세미나3만, 자연과학대학 공식 단일 70·부전공 25학점');
 
 // 3. 융합과학수사학과: 글로벌융합대학 소속, 오디세이세미나3만 전필, 졸업논문/시험 없음
 const forensic = gradJson['융합과학수사학과'];

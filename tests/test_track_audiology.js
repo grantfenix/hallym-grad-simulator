@@ -55,7 +55,8 @@ const populateModalTrackSelect = vm.runInContext('populateModalTrackSelect', san
 const audRule = gradRules['청각학전공'];
 assert(audRule, '청각학전공 must exist in graduation_rules.json');
 assert.strictEqual(audRule.college, '자연과학대학');
-assert.strictEqual(audRule.major_credits.single, 60);
+assert.strictEqual(audRule.major_credits.single, 70);
+assert.strictEqual(audRule.major_credits.minor, 25);
 assert.strictEqual(audRule.mandatory_courses.since_2021[0].title, '오디세이세미나3');
 assert(audRule.special_conditions.graduation_exam.includes('TOEIC 700'));
 assert(audRule.special_conditions.graduation_exam.includes('청능사'));
