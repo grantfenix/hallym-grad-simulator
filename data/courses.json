@@ -3373,7 +3373,7 @@
     "code": "802507",
     "id": "802507",
     "title": "정신건강의학실습",
-    "credits": 3,
+    "credits": 2,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3382,7 +3382,7 @@
     "code": "802515",
     "id": "802515",
     "title": "응급의학실습",
-    "credits": 3,
+    "credits": 2,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3418,7 +3418,7 @@
     "code": "802559",
     "id": "802559",
     "title": "인체와질병I",
-    "credits": 3,
+    "credits": 10,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3427,7 +3427,7 @@
     "code": "802560",
     "id": "802560",
     "title": "인체와질병II",
-    "credits": 3,
+    "credits": 10,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3463,7 +3463,7 @@
     "code": "802571",
     "id": "802571",
     "title": "기초의학종합평가",
-    "credits": 3,
+    "credits": 1,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3508,7 +3508,7 @@
     "code": "802580",
     "id": "802580",
     "title": "통합교육종합평가",
-    "credits": 3,
+    "credits": 1,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3517,7 +3517,7 @@
     "code": "802581",
     "id": "802581",
     "title": "의학연구입문",
-    "credits": 3,
+    "credits": 1,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -3526,7 +3526,7 @@
     "code": "802583",
     "id": "802583",
     "title": "연구멘토링2",
-    "credits": 3,
+    "credits": 1,
     "cat": "전필",
     "dept": "의학과",
     "semester": "1학기"
@@ -15154,6 +15154,168 @@
     "cat": "타과_전선",
     "dept": "간호학과",
     "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "801215",
+    "title": "인체생물학",
+    "credits": 2,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "801231",
+    "title": "화학",
+    "credits": 4,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "802587",
+    "title": "융합의과학총론",
+    "credits": 2,
+    "cat": "전선",
+    "dept": "의학과",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "802588",
+    "title": "융합의과학연구순환실습",
+    "credits": 1,
+    "cat": "전선",
+    "dept": "의학과",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "802589",
+    "title": "융합의과학실험방법론",
+    "credits": 2,
+    "cat": "전선",
+    "dept": "의학과",
+    "year": 1,
+    "sem": 1
+  },
+  {
+    "code": "903082",
+    "title": "의료AI활용",
+    "credits": 3,
+    "cat": "전선",
+    "dept": "의학과",
+    "year": 2,
+    "sem": 1
+  },
+  {
+    "code": "802561",
+    "title": "인체의구조",
+    "credits": 12,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "802562",
+    "title": "대사와유전",
+    "credits": 5,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "802563",
+    "title": "인체의기능",
+    "credits": 5,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 3,
+    "sem": 1
+  },
+  {
+    "code": "802206",
+    "title": "진단학",
+    "credits": 2,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "802547",
+    "title": "역학의기초",
+    "credits": 2,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 4,
+    "sem": 1
+  },
+  {
+    "code": "802541",
+    "title": "임상의학입문",
+    "credits": 3,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 5,
+    "sem": 1
+  },
+  {
+    "code": "802316",
+    "title": "내과학실습I",
+    "credits": 8,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 5,
+    "sem": 1
+  },
+  {
+    "code": "802537",
+    "title": "외과학실습",
+    "credits": 4,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 5,
+    "sem": 1
+  },
+  {
+    "code": "802319",
+    "title": "소아청소년과학실습",
+    "credits": 4,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 5,
+    "sem": 1
+  },
+  {
+    "code": "802582",
+    "title": "연구멘토링1",
+    "credits": 1,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 5,
+    "sem": 1
+  },
+  {
+    "code": "802584",
+    "title": "심화연구멘토링",
+    "credits": 1,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 6,
+    "sem": 1
+  },
+  {
+    "code": "802558",
+    "title": "사회의학",
+    "credits": 5,
+    "cat": "전필",
+    "dept": "의학과",
+    "year": 6,
     "sem": 1
   }
 ]

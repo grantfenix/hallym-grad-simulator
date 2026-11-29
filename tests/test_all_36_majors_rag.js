@@ -6,7 +6,7 @@ console.log('Testing Phase 3-4c: All 36 Majors RAG Quality Audit (Track + Gradua
 
 const engine = ragEngineFactory.createEngine();
 const deptKeys = Object.keys(gradJson);
-assert.strictEqual(deptKeys.length, 37, `Expected 37 departments, got ${deptKeys.length}`);
+assert.strictEqual(deptKeys.length, 38, `Expected 38 departments, got ${deptKeys.length}`);
 
 let trackQueriesPassed = 0;
 let gradQueriesPassed = 0;

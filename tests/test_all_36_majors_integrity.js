@@ -18,14 +18,14 @@ assert.deepStrictEqual(tracksJs, tracksJson, 'tracks.js parity fail');
 assert.deepStrictEqual(coursesJs, coursesJson, 'courses.js parity fail');
 console.log('[PASS] 1. graduation_rules / tracks / courses JSON-JS 래퍼 100% 정합성 확인');
 
-// 2. Registered departments count (37 including Phase 3-5a 간호학과) & exclusion guard (no 의학과/인공지능컴퓨팅학부/글로컬MICE학과)
+// 2. Registered departments count (38 including Phase 3-5b 의학과) & exclusion guard (no 인공지능컴퓨팅학부/글로컬MICE학과)
 const deptKeys = Object.keys(gradJson);
-assert.strictEqual(deptKeys.length, 37, `Expected 37 departments, got ${deptKeys.length}`);
-['의학과', '인공지능컴퓨팅학부', '글로컬MICE학과'].forEach((excluded) => {
-  assert(!gradJson[excluded], `${excluded} must NOT be registered in Phase 3-5a`);
-  assert(!tracksJson[excluded], `${excluded} must NOT be in tracks.json in Phase 3-5a`);
+assert.strictEqual(deptKeys.length, 38, `Expected 38 departments, got ${deptKeys.length}`);
+['인공지능컴퓨팅학부', '글로컬MICE학과'].forEach((excluded) => {
+  assert(!gradJson[excluded], `${excluded} must NOT be registered in Phase 3-5b`);
+  assert(!tracksJson[excluded], `${excluded} must NOT be in tracks.json in Phase 3-5b`);
 });
-console.log('[PASS] 2. 37개 등록 전공 수량 및 보류 학과(의학·신설) 미포함 가드 확인');
+console.log('[PASS] 2. 38개 등록 전공 수량 및 보류 신설 학과 미포함 가드 확인');
 
 // 3. 100% source_ref coverage in graduation_rules.json & 100% track coverage + sourceRef/sourceQuote in tracks.json
 const courseByCode = new Map(coursesJson.map((c) => [String(c.code), c]));
@@ -36,7 +36,8 @@ let unconfirmedDeptsCount = 0;
 deptKeys.forEach((dept) => {
   const rule = gradJson[dept];
   assert(rule.college, `${dept}: missing college`);
-  assert.strictEqual(rule.total_credits, 130, `${dept}: total_credits must be 130`);
+  const expectedTotal = dept === '의학과' ? 200 : 130;
+  assert.strictEqual(rule.total_credits, expectedTotal, `${dept}: total_credits must be ${expectedTotal}`);
   assert(rule.special_conditions && rule.special_conditions.source_ref, `${dept}: missing graduation_rules source_ref`);
 
   if (dept === '경영학과') return;
@@ -73,22 +74,22 @@ deptKeys.forEach((dept) => {
   });
 });
 
-assert.strictEqual(totalTracks, 128, `Expected 128 total tracks/guides, got ${totalTracks}`);
+assert.strictEqual(totalTracks, 130, `Expected 130 total tracks/guides, got ${totalTracks}`);
 console.log(
-  `[PASS] 3. 37개 전 학과 출처(source_ref/sourceRef/sourceQuote) 100% 및 128개 트랙(${totalTrackCourseRefs} 과목 참조) 정합성 확인 (미확인 안내 보유: ${unconfirmedDeptsCount}/36)`
+  `[PASS] 3. 38개 전 학과 출처(source_ref/sourceRef/sourceQuote) 100% 및 130개 트랙(${totalTrackCourseRefs} 과목 참조) 정합성 확인 (미확인 안내 보유: ${unconfirmedDeptsCount}/37)`
 );
 
-// 4. Verify index.html has 12 college <optgroup> blocks in both major dropdowns and all 37 <option>s x 2
+// 4. Verify index.html has 13 college <optgroup> blocks in both major dropdowns and all 38 <option>s x 2
 ['reg-major', 'modal-major-select'].forEach((selectId) => {
   const m = htmlContent.match(new RegExp(`<select id="${selectId}"[\\s\\S]*?<\\/select>`));
   assert(m, `Missing <select id="${selectId}">`);
   const block = m[0];
   const blockGroups = block.match(/<optgroup label="[^"]+">/g) || [];
-  assert.strictEqual(blockGroups.length, 12, `${selectId} must have 12 college <optgroup>s`);
+  assert.strictEqual(blockGroups.length, 13, `${selectId} must have 13 college <optgroup>s`);
   deptKeys.forEach((dept) => {
     assert(block.includes(`value="${dept}"`), `${selectId} missing <option value="${dept}">`);
   });
 });
-console.log('[PASS] 4. index.html 2개 주전공 드롭다운의 12개 단과대 <optgroup> 및 37개 <option> 완비 확인');
+console.log('[PASS] 4. index.html 2개 주전공 드롭다운의 13개 단과대 <optgroup> 및 38개 <option> 완비 확인');
 
 console.log('\nALL 36 MAJORS UNIFIED INTEGRITY TESTS PASSED!');

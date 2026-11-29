@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>한림 수강 바구니 + 졸업 시뮬레이터</title>
   <!-- Databases for offline & local file:// support -->
-  <script src="data/courses.js?v=20261129f"></script>
-  <script src="data/graduation_rules.js?v=20261129f"></script>
-  <script src="data/gyoyang_rules.js?v=20261129f"></script>
-  <script src="data/tracks.js?v=20261129f"></script>
+  <script src="data/courses.js?v=20261129g"></script>
+  <script src="data/graduation_rules.js?v=20261129g"></script>
+  <script src="data/gyoyang_rules.js?v=20261129g"></script>
+  <script src="data/tracks.js?v=20261129g"></script>
   <!-- Local Hybrid RAG Index & Engine (Zero external API) -->
-  <script src="data/rag_index.js?v=20261129f" defer></script>
-  <script src="js/rag_engine.js?v=20261129f" defer></script>
+  <script src="data/rag_index.js?v=20261129g" defer></script>
+  <script src="js/rag_engine.js?v=20261129g" defer></script>
   <!-- PDF.js Engine for offline & local PDF text layer extraction -->
   <script src="lib/pdf.min.js?v=20261122"></script>
   <!-- Tesseract.js OCR Engine for scanned PDF optical character recognition -->
@@ -2696,6 +2696,9 @@
             <optgroup label="간호대학">
               <option value="간호학과">간호학과</option>
             </optgroup>
+            <optgroup label="의과대학">
+              <option value="의학과">의학과</option>
+            </optgroup>
             <optgroup label="일송자유교양대학">
               <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
             </optgroup>
@@ -2971,6 +2974,9 @@
               </optgroup>
               <optgroup label="간호대학">
                 <option value="간호학과">간호학과</option>
+              </optgroup>
+              <optgroup label="의과대학">
+                <option value="의학과">의학과</option>
               </optgroup>
               <optgroup label="일송자유교양대학">
                 <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
@@ -5701,6 +5707,9 @@
       const gr = (gyoyangRules && Object.keys(gyoyangRules).length > 0) ? gyoyangRules : (window.HALLYM_GYOYANG_RULES || {});
       if ((majorOrCollege === '간호학과' || majorOrCollege === '간호대학') && gr['nursing_college']) {
         return gr['nursing_college'];
+      }
+      if ((majorOrCollege === '의학과' || majorOrCollege === '의과대학') && gr['medical_college']) {
+        return gr['medical_college'];
       }
       if (year >= 2023) {
         return gr['since_2023'] || null;
@@ -8509,11 +8518,39 @@ ${rawText}`;
       const codeInProg = codeMatches.filter(isInProg).reduce((s, c) => s + Number(c.credits), 0);
       const codeStatus = getStatus(codeConf, codeInProg, 3);
 
-      const infoConf = compConf + codeConf;
-      const infoInProg = compInProg + codeInProg;
-      const infoReq = 5;
-      const infoStatus = (compStatus === 'PASSED' && codeStatus === 'PASSED') ? 'PASSED' :
-                         ((compStatus !== 'MISSING' && codeStatus !== 'MISSING') ? 'IN_PROGRESS' : 'MISSING');
+      const infoReq = (geRule && geRule.areas && geRule.areas['정보소통'] && geRule.areas['정보소통'].required_credits) ? geRule.areas['정보소통'].required_credits : 5;
+      const codeRequired = infoReq >= 5;
+      const infoConf = codeRequired ? (compConf + codeConf) : compConf;
+      const infoInProg = codeRequired ? (compInProg + codeInProg) : compInProg;
+      const infoStatus = codeRequired
+        ? ((compStatus === 'PASSED' && codeStatus === 'PASSED') ? 'PASSED' :
+           ((compStatus !== 'MISSING' && codeStatus !== 'MISSING') ? 'IN_PROGRESS' : 'MISSING'))
+        : compStatus;
+
+      const infoSubItems = [
+        {
+          name: '컴퓨팅사고 (2학점)',
+          required_credits: 2,
+          confirmed_credits: compConf,
+          in_prog_credits: compInProg,
+          status: compStatus,
+          candidates: ['컴퓨팅사고와문제해결', '컴퓨팅사고-AI', '컴퓨팅사고-데이터기초', '컴퓨팅사고-융합', '컴퓨팅사고-창의'],
+          substitutions: [],
+          matched: compMatches
+        }
+      ];
+      if (codeRequired) {
+        infoSubItems.push({
+          name: '창의코딩 (3학점)',
+          required_credits: 3,
+          confirmed_credits: codeConf,
+          in_prog_credits: codeInProg,
+          status: codeStatus,
+          candidates: ['AI프로젝트입문', '기초창의코딩', '창의코딩', '파이썬프로그래밍기초', '데이터과학기초', '웹프로그래밍기초'],
+          substitutions: ['소프트웨어/AI/데이터사이언스 기초코딩 대체'],
+          matched: codeMatches
+        });
+      }
 
       const areaInfo = {
         area: '정보소통',
@@ -8522,28 +8559,7 @@ ${rawText}`;
         in_prog_credits: infoInProg,
         exp_credits: infoConf + infoInProg,
         status: infoStatus,
-        sub_items: [
-          {
-            name: '컴퓨팅사고 (2학점)',
-            required_credits: 2,
-            confirmed_credits: compConf,
-            in_prog_credits: compInProg,
-            status: compStatus,
-            candidates: ['컴퓨팅사고와문제해결', '컴퓨팅사고-AI', '컴퓨팅사고-데이터기초', '컴퓨팅사고-융합', '컴퓨팅사고-창의'],
-            substitutions: [],
-            matched: compMatches
-          },
-          {
-            name: '창의코딩 (3학점)',
-            required_credits: 3,
-            confirmed_credits: codeConf,
-            in_prog_credits: codeInProg,
-            status: codeStatus,
-            candidates: ['AI프로젝트입문', '기초창의코딩', '창의코딩', '파이썬프로그래밍기초', '데이터과학기초', '웹프로그래밍기초'],
-            substitutions: ['소프트웨어/AI/데이터사이언스 기초코딩 대체'],
-            matched: codeMatches
-          }
-        ]
+        sub_items: infoSubItems
       };
 
       // 2. 생애설계 (오디세이세미나1 1학점 + 오디세이세미나2 1학점)
@@ -8714,21 +8730,22 @@ ${rawText}`;
       ));
       sportMatches.forEach(c => assigned.add(c.id));
 
+      const sportReq = (geRule && geRule.areas && geRule.areas['스포츠웰니스'] && geRule.areas['스포츠웰니스'].required_credits) ? geRule.areas['스포츠웰니스'].required_credits : 1;
       const sportConf = sportMatches.filter(isConfirmed).reduce((s, c) => s + Number(c.credits), 0);
       const sportInProg = sportMatches.filter(isInProg).reduce((s, c) => s + Number(c.credits), 0);
-      const sportStatus = getStatus(sportConf, sportInProg, 1);
+      const sportStatus = getStatus(sportConf, sportInProg, sportReq);
 
       const areaSport = {
         area: '스포츠웰니스',
-        required_credits: 1,
+        required_credits: sportReq,
         confirmed_credits: sportConf,
         in_prog_credits: sportInProg,
         exp_credits: sportConf + sportInProg,
         status: sportStatus,
         sub_items: [
           {
-            name: '체육 실기 교과목 (1학점)',
-            required_credits: 1,
+            name: `체육 실기 교과목 (${sportReq}학점)`,
+            required_credits: sportReq,
             confirmed_credits: sportConf,
             in_prog_credits: sportInProg,
             status: sportStatus,
