@@ -567,41 +567,45 @@
       padding: 0 1rem;
     }
 
-    /* Tabs (Top Navigation - Modern Pill Segmented Control) */
+    /* Tabs (Phase 3-8c: 4-Column Equal Grid + Bottom Underline Indicator) */
     .nav-tabs {
-      display: flex;
-      gap: 0.35rem;
-      background: #f1f5f9;
-      padding: 0.35rem;
-      border-radius: var(--radius-xl);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      margin-bottom: 1.75rem;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      background: #ffffff;
+      padding: 0 0.25rem;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .tab-btn {
-      flex: 1;
-      padding: 0.72rem 1.15rem;
+      position: relative;
+      padding: 0.78rem 0.5rem;
       border: none;
+      border-bottom: 2.5px solid transparent;
       background: transparent;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: var(--gray-600);
-      border-radius: var(--radius-lg);
+      color: #64748b;
+      border-radius: 0;
       cursor: pointer;
       transition: var(--transition-base);
       text-align: center;
       letter-spacing: -0.015em;
       user-select: none;
+      touch-action: manipulation;
     }
     .tab-btn:hover {
-      color: var(--gray-900);
-      background: rgba(255, 255, 255, 0.55);
+      color: #0f172a;
+      background: #f8fafc;
     }
     .tab-btn.active {
-      background: #ffffff;
-      color: #0284c7;
+      background: transparent;
+      color: #0369a1;
       font-weight: 800;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      border-bottom-color: #0369a1;
+      box-shadow: none;
     }
 
     /* Tab Pane Animation */
@@ -674,17 +678,28 @@
       margin-bottom: 14px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
+    /* Phase 3-8c: Tab 1 1-row horizontal summary bar */
     .stat-pill-group {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.4rem;
       align-items: center;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+    .stat-pill-group::-webkit-scrollbar {
+      display: none;
     }
     .stat-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
       background: #f8fafc;
-      padding: 0.4rem 0.85rem;
+      padding: 0.34rem 0.72rem;
       border-radius: var(--radius-full);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: #475569;
       font-weight: 500;
       border: 1px solid #e5e7eb;
@@ -692,6 +707,92 @@
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
+    }
+    /* Phase 3-8c: Tab 2 Unified Warning Summary Banner & Accordions */
+    .diag-unified-warning-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #fffdf5;
+      border: 1px solid #fde68a;
+      border-left: 3px solid #d97706;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: #854d0e;
+      line-height: 1.45;
+    }
+    .diag-unified-warning-banner.banner-ok {
+      background: #f7fef9;
+      border-color: #bbf7d0;
+      border-left-color: #059669;
+      color: #065f46;
+    }
+    .ui-accordion {
+      border: none;
+    }
+    .ui-accordion > summary,
+    .help-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .ui-accordion > summary::-webkit-details-marker,
+    .help-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    .ui-accordion-summary {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0369a1;
+      background: #f8fbff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      margin-top: 0.35rem;
+    }
+    .help-accordion-summary {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 0.1rem 0;
+    }
+    .ui-accordion-chevron {
+      font-size: 0.78rem;
+      color: #64748b;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ui-accordion[open] .ui-accordion-chevron,
+    .help-accordion[open] .ui-accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .help-accordion-body {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e5e7eb;
+    }
+    /* Phase 3-8c: Tab 3 simplified search & filter layout */
+    .sim-search-box {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .sim-add-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
     }
     .stat-pill:hover {
       background: #f1f5f9;
@@ -1474,17 +1575,17 @@
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
       }
       .header-inner {
-        gap: 0.4rem !important;
+        gap: 0.3rem !important;
         width: 100% !important;
       }
       .brand {
-        gap: 0.35rem !important;
+        gap: 0.3rem !important;
         min-width: 0 !important;
         flex: 1 1 auto !important;
       }
       .brand-badge {
-        font-size: 0.68rem !important;
-        padding: 0.15rem 0.4rem !important;
+        font-size: 0.66rem !important;
+        padding: 0.14rem 0.38rem !important;
         white-space: nowrap !important;
       }
       #biz-exam-waiver-card,
@@ -1509,13 +1610,13 @@
         flex-shrink: 0 !important;
       }
       .header-controls .student-badge-btn {
-        padding: 0.35rem 0.6rem !important;
-        font-size: 0.78rem !important;
-        max-width: 135px !important;
+        padding: 0.28rem 0.52rem !important;
+        font-size: 0.74rem !important;
+        max-width: 112px !important;
         white-space: nowrap !important;
       }
       #profile-display-text {
-        max-width: 90px !important;
+        max-width: 72px !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
@@ -1547,21 +1648,34 @@
         padding-bottom: 0.75rem !important;
       }
       .nav-tabs {
-        gap: 0.2rem !important;
-        padding: 0.25rem !important;
-        margin-bottom: 1.25rem !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0 !important;
+        padding: 0 0.15rem !important;
+        margin-bottom: 12px !important;
       }
       .tab-btn {
         min-height: 44px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 0.55rem 0.35rem !important;
-        font-size: 0.8rem !important;
+        padding: 0.5rem 0.2rem !important;
+        font-size: 0.78rem !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         touch-action: manipulation;
+      }
+      .sim-add-row {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .sim-add-row > div:last-child {
+        grid-column: 1 / -1;
+      }
+      .sim-add-row > div:last-child .btn {
+        width: 100%;
+      }
+      .help-roles-grid {
+        grid-template-columns: 1fr !important;
       }
       .btn-danger-sm, .btn-edit-sm, .btn-direct-add {
         min-height: 38px !important;
@@ -3498,6 +3612,9 @@
             </div>
           </div>
 
+          <!-- Phase 3-8c: Unified Warning Summary Banner -->
+          <div id="diag-unified-warning-banner" class="diag-unified-warning-banner" style="display: none;"></div>
+
           <!-- Two-Column Problem & Action Grid -->
           <div class="diag-action-grid">
             <!-- Left: Top 3 Problems / Deficiencies -->
@@ -3651,9 +3768,15 @@
               </div>
               <span style="font-size: 0.8rem; font-weight: 700;" id="biz-exam-waiver-summary-badge"></span>
             </div>
-            <div id="biz-exam-waiver-container" style="padding-top: 0.65rem;">
-              <!-- Dynamically populated via renderBizExamWaiver -->
-            </div>
+            <details id="biz-exam-waiver-accordion" class="ui-accordion" open>
+              <summary class="ui-accordion-summary">
+                <span>📋 졸업시험 면제 세부 분야 펼쳐보기</span>
+                <span class="ui-accordion-chevron">▾</span>
+              </summary>
+              <div id="biz-exam-waiver-container" style="padding-top: 0.65rem;">
+                <!-- Dynamically populated via renderBizExamWaiver -->
+              </div>
+            </details>
           </div>
 
           <!-- 경영학과 공식 진로 트랙 로드맵 카드 (트랙 선택 시 표시) -->
@@ -3665,9 +3788,15 @@
               </div>
               <span style="font-size: 0.8rem; font-weight: 700;" id="major-track-summary-badge"></span>
             </div>
-            <div id="major-track-container" style="padding-top: 0.65rem;">
-              <!-- Dynamically populated via renderTrackDiagnosis -->
-            </div>
+            <details id="major-track-accordion" class="ui-accordion" open>
+              <summary class="ui-accordion-summary">
+                <span>🎯 트랙 세부 과목 · 공식 출처 · 미확인 안내 펼쳐보기</span>
+                <span class="ui-accordion-chevron">▾</span>
+              </summary>
+              <div id="major-track-container" style="padding-top: 0.65rem;">
+                <!-- Dynamically populated via renderTrackDiagnosis -->
+              </div>
+            </details>
           </div>
 
           <!-- Common GE 26 Credits 6-Area Progress Grid -->
@@ -3717,8 +3846,8 @@
                 </button>
               </div>
 
-              <!-- Course Search & Add Form -->
-              <div style="margin-bottom: 1rem;">
+              <!-- Course Search & Add Form (Phase 3-8c simplified) -->
+              <div class="sim-search-box">
                 <div class="autocomplete-wrap">
                   <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0.35rem;">
                     🔍 과목 검색 (내장 DB <span id="course-count-badge">1,098</span>개 과목 지원 / 오타·영문 허용 자동완성)
@@ -3734,7 +3863,7 @@
                   </button>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.5rem; margin-top: 0.6rem;">
+                <div class="sim-add-row">
                   <div>
                     <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.2rem;">이수 구분</label>
                     <select id="bask-cat-input" class="select" style="width: 100%;">
@@ -3942,12 +4071,16 @@
           </div>
         </div>
 
-        <!-- Feature Comparison: School System vs This Simulator (피드백 반영 차별점 안내) -->
-        <div class="card" style="border: 1px solid #bfdbfe; background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);">
-          <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-            <span>💡 한림대 학생정보시스템 vs 본 졸업 시뮬레이터 차별점</span>
-            <span class="badge badge-primary" style="font-size: 0.72rem; padding: 0.25rem 0.5rem;">동적 시뮬레이터의 핵심 가치</span>
-          </div>
+        <!-- Feature Comparison: School System vs This Simulator (Phase 3-8c Collapsible Help Card) -->
+        <details id="help-diff-accordion" class="card help-accordion">
+          <summary class="help-accordion-summary">
+            <span style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span>💡 한림대 학생정보시스템 vs 본 졸업 시뮬레이터 차별점</span>
+              <span class="badge badge-primary" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">핵심 가치</span>
+            </span>
+            <span class="ui-accordion-chevron">▾</span>
+          </summary>
+          <div class="help-accordion-body">
           <div style="font-size: 0.82rem; color: var(--gray-600); margin-bottom: 0.85rem; line-height: 1.5;">
             과거 이수 성적을 단순 나열·조회하는 기존 학교 포털과 달리, 본 시스템은 <strong>미래 수강 계획을 장바구니에 담아 실시간으로 졸업 요건 충족 여부를 선제 진단</strong>합니다.
           </div>
@@ -3999,15 +4132,20 @@
               </tbody>
             </table>
           </div>
-        </div>
-
-        <!-- AI vs Code Roles -->
-        <div class="card">
-          <div class="card-title">
-            <span>🤖 AI와 규칙 코드의 명확한 역할 분담</span>
-            <span class="badge badge-green">AI 슬롭 없는 투명한 설계</span>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+        </details>
+
+        <!-- AI vs Code Roles (Phase 3-8c Collapsible Help Card) -->
+        <details id="help-roles-accordion" class="card help-accordion">
+          <summary class="help-accordion-summary">
+            <span style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span>🤖 AI와 규칙 코드의 명확한 역할 분담</span>
+              <span class="badge badge-green">투명한 설계</span>
+            </span>
+            <span class="ui-accordion-chevron">▾</span>
+          </summary>
+          <div class="help-accordion-body">
+          <div class="help-roles-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
             <div style="background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 8px; padding: 1rem;">
               <div style="display: flex; align-items: center; gap: 0.4rem; font-weight: 800; color: #7e22ce; margin-bottom: 0.4rem;">
                 <span>🤖</span> AI가 처리하는 영역 (광학인식 OCR)
@@ -4031,7 +4169,8 @@
               </ul>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
 
         <!-- Current Student Target Profile Card (동적 연동 안내) -->
         <div class="card" style="background: #f8fafc; border-left: 4px solid var(--primary); padding: 1rem 1.25rem;">
@@ -4048,16 +4187,21 @@
           </div>
         </div>
 
-        <!-- Hallym Rules & DB Structure -->
-        <div class="card">
-          <div class="card-title">
-            <span>🏛️ 한림대학교 공식 학칙 및 학과별 졸업 기준</span>
-            <span class="badge badge-primary" id="help-rule-badge">학과별 졸업 기준</span>
-          </div>
+        <!-- Hallym Rules & DB Structure (Phase 3-8c Collapsible Help Card) -->
+        <details id="help-rules-accordion" class="card help-accordion" open>
+          <summary class="help-accordion-summary">
+            <span style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span>🏛️ 한림대학교 공식 학칙 및 학과별 졸업 기준</span>
+              <span class="badge badge-primary" id="help-rule-badge">학과별 졸업 기준</span>
+            </span>
+            <span class="ui-accordion-chevron">▾</span>
+          </summary>
+          <div class="help-accordion-body">
           <ul id="help-rules-list" style="font-size: 0.84rem; color: var(--gray-700); line-height: 1.75; padding-left: 1.25rem;">
             <!-- Dynamically rendered via renderHelpTab() -->
           </ul>
-        </div>
+          </div>
+        </details>
 
       </section>
 
@@ -9395,6 +9539,20 @@ ${rawText}`;
           title: `[총 취득학점] 졸업 잔여 학점 부족`,
           detail: `졸업 기준 130학점 대비 ${m.remainTotal}학점 추가 이수 필요`
         });
+      }
+
+      // Phase 3-8c: Unified Warning Summary Banner
+      const unifiedBanner = document.getElementById('diag-unified-warning-banner');
+      if (unifiedBanner) {
+        if (topProblems.length === 0) {
+          unifiedBanner.className = 'diag-unified-warning-banner banner-ok';
+          unifiedBanner.innerHTML = '<span>✅ <strong>통합 점검 요약:</strong> 필수 졸업 요건 결손이 없습니다.</span>';
+        } else {
+          unifiedBanner.className = 'diag-unified-warning-banner';
+          const shortItems = topProblems.slice(0, 2).map(p => p.title.replace(/^\[[^\]]+\]\s*/, '')).join(' · ');
+          unifiedBanner.innerHTML = `<span>📋 <strong>주요 점검 요약 (${topProblems.length}건):</strong> ${shortItems}${topProblems.length > 2 ? ` 외 ${topProblems.length - 2}건` : ''}</span>`;
+        }
+        unifiedBanner.style.display = 'flex';
       }
 
       const problemContainer = document.getElementById('diag-top3-problems');
