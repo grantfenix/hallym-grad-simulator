@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>한림 수강 바구니 + 졸업 시뮬레이터</title>
   <!-- Databases for offline & local file:// support -->
-  <script src="data/courses.js?v=20261129d"></script>
-  <script src="data/graduation_rules.js?v=20261129d"></script>
-  <script src="data/gyoyang_rules.js?v=20261129d"></script>
-  <script src="data/tracks.js?v=20261129d"></script>
+  <script src="data/courses.js?v=20261129e"></script>
+  <script src="data/graduation_rules.js?v=20261129e"></script>
+  <script src="data/gyoyang_rules.js?v=20261129e"></script>
+  <script src="data/tracks.js?v=20261129e"></script>
   <!-- Local Hybrid RAG Index & Engine (Zero external API) -->
-  <script src="data/rag_index.js?v=20261129d" defer></script>
-  <script src="js/rag_engine.js?v=20261129d" defer></script>
+  <script src="data/rag_index.js?v=20261129e" defer></script>
+  <script src="js/rag_engine.js?v=20261129e" defer></script>
   <!-- PDF.js Engine for offline & local PDF text layer extraction -->
   <script src="lib/pdf.min.js?v=20261122"></script>
   <!-- Tesseract.js OCR Engine for scanned PDF optical character recognition -->
@@ -2638,42 +2638,64 @@
         <div class="auth-field">
           <label class="auth-label" for="reg-major">주전공 선택 <span style="color: var(--danger);">*</span></label>
           <select id="reg-major" class="select" style="width: 100%;">
-            <option value="경영학과" selected>경영학과</option>
-            <option value="소프트웨어학부">소프트웨어학부</option>
-            <option value="데이터사이언스학부">데이터사이언스학부</option>
-            <option value="인공지능융합학부">인공지능융합학부</option>
-            <option value="경제학과">경제학과</option>
-            <option value="금융재무학과">금융재무학과</option>
-            <option value="광고홍보학과">광고홍보학과</option>
-            <option value="미디어스쿨">미디어스쿨</option>
-            <option value="심리학과">심리학과</option>
-            <option value="사회복지학부">사회복지학부</option>
-            <option value="법학과">법학과</option>
-            <option value="사회학과">사회학과</option>
-            <option value="정치행정학과">정치행정학과</option>
-            <option value="영어영문학과">영어영문학과</option>
-            <option value="국어국문학전공">국어국문학전공</option>
-            <option value="일본어학과">일본어학과</option>
-            <option value="러시아어학과">러시아어학과</option>
-            <option value="중국학과">중국학과</option>
-            <option value="사학과">사학과</option>
-            <option value="철학과">철학과</option>
-            <option value="인문콘텐츠융합전공">인문콘텐츠융합전공</option>
-            <option value="반도체·디스플레이스쿨">반도체·디스플레이스쿨</option>
-            <option value="글로벌비즈니스전공">글로벌비즈니스전공</option>
-            <option value="한중통번역전공">한중통번역전공</option>
-            <option value="문화산업전공">문화산업전공</option>
-            <option value="융합과학수사학과">융합과학수사학과</option>
-            <option value="체육학과">체육학과</option>
-            <option value="화학과">화학과</option>
-            <option value="생명과학과">생명과학과</option>
-            <option value="바이오메디컬학과">바이오메디컬학과</option>
-            <option value="식품영양학과">식품영양학과</option>
-            <option value="환경생명공학과">환경생명공학과</option>
-            <option value="언어병리학전공">언어병리학전공</option>
-            <option value="청각학전공">청각학전공</option>
-            <option value="디지털인문예술전공">디지털인문예술전공</option>
-            <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
+            <optgroup label="경영대학">
+              <option value="경영학과" selected>경영학과</option>
+              <option value="금융재무학과">금융재무학과</option>
+            </optgroup>
+            <optgroup label="정보과학대학">
+              <option value="소프트웨어학부">소프트웨어학부</option>
+              <option value="데이터사이언스학부">데이터사이언스학부</option>
+              <option value="인공지능융합학부">인공지능융합학부</option>
+            </optgroup>
+            <optgroup label="사회과학대학">
+              <option value="경제학과">경제학과</option>
+              <option value="광고홍보학과">광고홍보학과</option>
+              <option value="심리학과">심리학과</option>
+              <option value="사회복지학부">사회복지학부</option>
+              <option value="법학과">법학과</option>
+              <option value="사회학과">사회학과</option>
+              <option value="정치행정학과">정치행정학과</option>
+            </optgroup>
+            <optgroup label="인문대학">
+              <option value="국어국문학전공">국어국문학전공</option>
+              <option value="철학과">철학과</option>
+              <option value="사학과">사학과</option>
+              <option value="영어영문학과">영어영문학과</option>
+              <option value="중국학과">중국학과</option>
+              <option value="일본어학과">일본어학과</option>
+              <option value="러시아어학과">러시아어학과</option>
+              <option value="인문콘텐츠융합전공">인문콘텐츠융합전공</option>
+            </optgroup>
+            <optgroup label="자연과학대학">
+              <option value="화학과">화학과</option>
+              <option value="환경생명공학과">환경생명공학과</option>
+              <option value="언어병리학전공">언어병리학전공</option>
+              <option value="청각학전공">청각학전공</option>
+              <option value="체육학과">체육학과</option>
+            </optgroup>
+            <optgroup label="의생명과학대학">
+              <option value="생명과학과">생명과학과</option>
+              <option value="바이오메디컬학과">바이오메디컬학과</option>
+              <option value="식품영양학과">식품영양학과</option>
+            </optgroup>
+            <optgroup label="글로벌융합대학">
+              <option value="글로벌비즈니스전공">글로벌비즈니스전공</option>
+              <option value="한중통번역전공">한중통번역전공</option>
+              <option value="문화산업전공">문화산업전공</option>
+              <option value="융합과학수사학과">융합과학수사학과</option>
+            </optgroup>
+            <optgroup label="미디어스쿨">
+              <option value="미디어스쿨">미디어스쿨</option>
+            </optgroup>
+            <optgroup label="반도체·디스플레이스쿨">
+              <option value="반도체·디스플레이스쿨">반도체·디스플레이스쿨</option>
+            </optgroup>
+            <optgroup label="미래융합스쿨">
+              <option value="디지털인문예술전공">디지털인문예술전공</option>
+            </optgroup>
+            <optgroup label="일송자유교양대학">
+              <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
+            </optgroup>
           </select>
         </div>
 
@@ -2889,42 +2911,64 @@
           <div style="margin-bottom: 1rem;">
             <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">주전공 선택</label>
             <select id="modal-major-select" class="select" style="width: 100%;">
-              <option value="경영학과" selected>경영학과</option>
-              <option value="소프트웨어학부">소프트웨어학부</option>
-              <option value="데이터사이언스학부">데이터사이언스학부</option>
-              <option value="인공지능융합학부">인공지능융합학부</option>
-              <option value="경제학과">경제학과</option>
-              <option value="금융재무학과">금융재무학과</option>
-              <option value="광고홍보학과">광고홍보학과</option>
-              <option value="미디어스쿨">미디어스쿨</option>
-              <option value="심리학과">심리학과</option>
-              <option value="사회복지학부">사회복지학부</option>
-              <option value="법학과">법학과</option>
-              <option value="사회학과">사회학과</option>
-              <option value="정치행정학과">정치행정학과</option>
-              <option value="영어영문학과">영어영문학과</option>
-              <option value="국어국문학전공">국어국문학전공</option>
-              <option value="일본어학과">일본어학과</option>
-              <option value="러시아어학과">러시아어학과</option>
-              <option value="중국학과">중국학과</option>
-              <option value="사학과">사학과</option>
-              <option value="철학과">철학과</option>
-              <option value="인문콘텐츠융합전공">인문콘텐츠융합전공</option>
-              <option value="반도체·디스플레이스쿨">반도체·디스플레이스쿨</option>
-              <option value="글로벌비즈니스전공">글로벌비즈니스전공</option>
-              <option value="한중통번역전공">한중통번역전공</option>
-              <option value="문화산업전공">문화산업전공</option>
-              <option value="융합과학수사학과">융합과학수사학과</option>
-              <option value="체육학과">체육학과</option>
-              <option value="화학과">화학과</option>
-              <option value="생명과학과">생명과학과</option>
-              <option value="바이오메디컬학과">바이오메디컬학과</option>
-              <option value="식품영양학과">식품영양학과</option>
-              <option value="환경생명공학과">환경생명공학과</option>
-              <option value="언어병리학전공">언어병리학전공</option>
-              <option value="청각학전공">청각학전공</option>
-              <option value="디지털인문예술전공">디지털인문예술전공</option>
-              <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
+              <optgroup label="경영대학">
+                <option value="경영학과" selected>경영학과</option>
+                <option value="금융재무학과">금융재무학과</option>
+              </optgroup>
+              <optgroup label="정보과학대학">
+                <option value="소프트웨어학부">소프트웨어학부</option>
+                <option value="데이터사이언스학부">데이터사이언스학부</option>
+                <option value="인공지능융합학부">인공지능융합학부</option>
+              </optgroup>
+              <optgroup label="사회과학대학">
+                <option value="경제학과">경제학과</option>
+                <option value="광고홍보학과">광고홍보학과</option>
+                <option value="심리학과">심리학과</option>
+                <option value="사회복지학부">사회복지학부</option>
+                <option value="법학과">법학과</option>
+                <option value="사회학과">사회학과</option>
+                <option value="정치행정학과">정치행정학과</option>
+              </optgroup>
+              <optgroup label="인문대학">
+                <option value="국어국문학전공">국어국문학전공</option>
+                <option value="철학과">철학과</option>
+                <option value="사학과">사학과</option>
+                <option value="영어영문학과">영어영문학과</option>
+                <option value="중국학과">중국학과</option>
+                <option value="일본어학과">일본어학과</option>
+                <option value="러시아어학과">러시아어학과</option>
+                <option value="인문콘텐츠융합전공">인문콘텐츠융합전공</option>
+              </optgroup>
+              <optgroup label="자연과학대학">
+                <option value="화학과">화학과</option>
+                <option value="환경생명공학과">환경생명공학과</option>
+                <option value="언어병리학전공">언어병리학전공</option>
+                <option value="청각학전공">청각학전공</option>
+                <option value="체육학과">체육학과</option>
+              </optgroup>
+              <optgroup label="의생명과학대학">
+                <option value="생명과학과">생명과학과</option>
+                <option value="바이오메디컬학과">바이오메디컬학과</option>
+                <option value="식품영양학과">식품영양학과</option>
+              </optgroup>
+              <optgroup label="글로벌융합대학">
+                <option value="글로벌비즈니스전공">글로벌비즈니스전공</option>
+                <option value="한중통번역전공">한중통번역전공</option>
+                <option value="문화산업전공">문화산업전공</option>
+                <option value="융합과학수사학과">융합과학수사학과</option>
+              </optgroup>
+              <optgroup label="미디어스쿨">
+                <option value="미디어스쿨">미디어스쿨</option>
+              </optgroup>
+              <optgroup label="반도체·디스플레이스쿨">
+                <option value="반도체·디스플레이스쿨">반도체·디스플레이스쿨</option>
+              </optgroup>
+              <optgroup label="미래융합스쿨">
+                <option value="디지털인문예술전공">디지털인문예술전공</option>
+              </optgroup>
+              <optgroup label="일송자유교양대학">
+                <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
+              </optgroup>
             </select>
             <div style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.35rem;">
               ※ 전공을 변경하면 졸업요건 계산이 바뀝니다.

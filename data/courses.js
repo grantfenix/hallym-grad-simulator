@@ -5444,7 +5444,7 @@
     "code": "469012",
     "id": "469012",
     "title": "VLSI설계",
-    "credits": 3,
+    "credits": 2,
     "cat": "전선",
     "dept": "반도체·디스플레이스쿨",
     "semester": "1학기"
