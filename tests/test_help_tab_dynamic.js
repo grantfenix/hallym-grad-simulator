@@ -145,4 +145,44 @@ if (!rules3.includes('소프트웨어학부 복수전공 기준')) {
 }
 console.log('[PASS] Case 3 소프트웨어학부 복수전공 완벽 반영');
 
+// Case 4: Help Tab 3-Step Cards, 6 Rule Accordions & README/DB Number Parity
+console.log('\n--- Case 4: Help Tab 3-Step Cards, 6 Accordions & README Number Parity ---');
+const coursesDb = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/courses.json'), 'utf8'));
+const actualCourseCount = Array.isArray(coursesDb) ? coursesDb.length : (coursesDb.courses || []).length;
+const formattedCourseCount = actualCourseCount.toLocaleString('en-US');
+const readmeContent = fs.readFileSync(path.resolve(__dirname, '../README.md'), 'utf8');
+
+if (htmlContent.includes('1,098') || htmlContent.includes('23개 학과')) {
+  throw new Error('Outdated course/department count (1,098 or 23개 학과) must not exist in index.html');
+}
+if (!htmlContent.includes(formattedCourseCount) || !readmeContent.includes(formattedCourseCount)) {
+  throw new Error(`Course count (${formattedCourseCount}) must match in both index.html and README.md`);
+}
+if (!rules3.includes(formattedCourseCount)) {
+  throw new Error(`Dynamic help rules list must display actual course count (${formattedCourseCount})`);
+}
+
+const helpStructureChecks = [
+  'id="help-steps-card"',
+  'class="help-step-title"',
+  'class="help-step-desc"',
+  'class="help-step-chip"',
+  'id="help-acc-ge"',
+  'id="help-acc-foreign"',
+  'id="help-acc-biz"',
+  'id="help-acc-credit-limit"',
+  'id="help-acc-retake"',
+  'id="help-acc-course-db"',
+  'min-height: 44px;',
+  '38개 전공',
+  '130개',
+  '5,162'
+];
+for (const token of helpStructureChecks) {
+  if (!htmlContent.includes(token)) {
+    throw new Error(`Missing Help Tab redesign markup/token: ${token}`);
+  }
+}
+console.log(`[PASS] Case 4 3단계 카드·6개 규정 아코디언·과목수(${formattedCourseCount}) README 일치 검증 완료`);
+
 console.log('\n ALL HELP TAB DYNAMIC TESTS PASSED (100%)!');
