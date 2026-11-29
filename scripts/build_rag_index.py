@@ -189,11 +189,7 @@ NON_RELEVANT_EXCLUSION_RULES = {
     "information/국제학생증.pdf": ("등록금·행정", "국제학생증 ISIC 안내"),
     "information/학생증_신분증_모바일ID.pdf": ("등록금·행정", "학생증·모바일ID 발급 안내"),
     "information/진료비감면혜택 및 가족카드 발급.pdf": ("등록금·행정", "부속병원 진료비 감면 혜택 안내"),
-    "information/장애학생지원.pdf": ("등록금·행정", "장애학생지원센터 안내"),
     "information/학습지원 프로그램.pdf": ("등록금·행정", "비교과 학습지원 프로그램 안내"),
-    "information/자퇴 및 제적.pdf": ("등록금·행정", "자퇴 및 제적 행정 절차"),
-    "information/재입학.pdf": ("등록금·행정", "재입학 행정 절차"),
-    "information/휴학 및 복학.pdf": ("등록금·행정", "휴학 및 복학 행정 절차"),
     "information/외국인+유학생+및+어학연수생+표준업무처리요령(2025.3.14.개정).pdf": ("등록금·행정", "유학생 행정·비자 표준업무처리요령 (졸업인증은 별도 지침 PDF 유지)"),
 }
 
@@ -936,6 +932,89 @@ def process_json_files(chunk_counter: list) -> tuple:
         "dept": "공통",
     })
 
+    # 4. data/tracks.json (37 departments, 124 official tracks — Phase 3-6d)
+    tracks_path = os.path.join(DATA_DIR, "tracks.json")
+    with open(tracks_path, "r", encoding="utf-8") as f:
+        tracks_data = json.load(f)
+    track_chunks = 0
+    for dept_name, dept_obj in tracks_data.items():
+        if not isinstance(dept_obj, dict):
+            continue
+        tmap = dept_obj.get("tracks", {})
+        if not isinstance(tmap, dict):
+            continue
+        college = dept_obj.get("college", "")
+        model = dept_obj.get("model", "")
+        dept_src = dept_obj.get("sourceRef", "")
+        dept_unconf = dept_obj.get("unconfirmedNote") or ""
+        for tid, tr in tmap.items():
+            if not isinstance(tr, dict):
+                continue
+            title = tr.get("title") or tid
+            lines = [
+                f"[{dept_name} 공식 트랙 - {title}]",
+                f"소속: {college} {dept_name} (트랙 유형: {model})",
+            ]
+            if tr.get("desc"):
+                lines.append(f"개요: {tr['desc']}")
+            if tr.get("requirementSummary"):
+                lines.append(f"이수기준: {tr['requirementSummary']}")
+            if tr.get("careers"):
+                lines.append(f"진로: {tr['careers']}")
+            # Summarize courses compactly (modules or foundation/advanced)
+            course_labels = []
+            for mod in tr.get("modules", []):
+                if isinstance(mod, dict):
+                    mname = mod.get("name") or mod.get("code") or ""
+                    c_items = [
+                        f"{c.get('title','')}({c.get('code','')})"
+                        for c in mod.get("courses", [])
+                        if isinstance(c, dict)
+                    ]
+                    if c_items:
+                        course_labels.append(f"{mname}: {', '.join(c_items[:6])}")
+            for key_label, key_name in [("기초과목", "foundationCourses"), ("심화과목", "advancedCourses"), ("필수과목", "requiredCourses")]:
+                arr = tr.get(key_name)
+                if isinstance(arr, list) and arr:
+                    c_items = [
+                        f"{c.get('title','')}({c.get('code','')})" if isinstance(c, dict) else str(c)
+                        for c in arr[:8]
+                    ]
+                    course_labels.append(f"{key_label}: {', '.join(c_items)}")
+            if course_labels:
+                lines.append("주요 교과목: " + " / ".join(course_labels))
+            src_ref = tr.get("sourceRef") or dept_src
+            if src_ref:
+                lines.append(f"출처: {src_ref}")
+            if dept_unconf:
+                lines.append(f"미확인 안내: {dept_unconf}")
+            text = "\n".join(lines)[:950]
+            chunk_counter[0] += 1
+            track_chunks += 1
+            chunks.append({
+                "id": f"json_{chunk_counter[0]:04d}",
+                "source": "data/tracks.json",
+                "source_type": "json",
+                "loc": f"학과:{dept_name}#{tid}",
+                "page": None,
+                "line_start": None,
+                "line_end": None,
+                "dept": dept_name if dept_name in KNOWN_DEPARTMENTS else "공통",
+                "topics": ["트랙", "전공", "졸업요건", "과목"],
+                "student_types": ["재학생", "편입생", "외국인 유학생"],
+                "priority": 3,
+                "text": text,
+            })
+
+    sources_meta.append({
+        "file": "data/tracks.json",
+        "type": "json",
+        "status": "indexed",
+        "departments_count": len(tracks_data),
+        "chunks": track_chunks,
+        "dept": "공통",
+    })
+
     return chunks, sources_meta
 
 
@@ -959,7 +1038,7 @@ def main():
         elapsed = round(time.perf_counter() - t0, 2)
         index_obj = {
             "meta": {
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "build_time_sec": elapsed,
                 "stats": {
@@ -969,7 +1048,7 @@ def main():
                     "pdf_files_ocr_required": len(excluded_ocr_pdfs),
                     "pdf_files_duplicate_excluded": len(excluded_duplicate_pdfs),
                     "pdf_files_non_relevant_excluded": prev_stats.get("pdf_files_non_relevant_excluded", 0),
-                    "json_files_processed": 3,
+                    "json_files_processed": 4,
                     "total_sources_indexed": len(sources_meta),
                     "txt_chunks": prev_stats.get("txt_chunks", 0),
                     "pdf_chunks": prev_stats.get("pdf_chunks", 0),
@@ -1087,7 +1166,7 @@ def main():
             print(f"      PDF progress: {idx}/{len(pdf_files)} (chunks so far: {pdf_counter[0]})")
 
     # 3. Process data/*.json files
-    print("[3/3] Processing 3 structured data JSON files...")
+    print("[3/3] Processing 4 structured data JSON files...")
     j_chunks, j_meta = process_json_files(json_counter)
     all_chunks.extend(j_chunks)
     sources_meta.extend(j_meta)
@@ -1097,7 +1176,7 @@ def main():
 
     index_obj = {
         "meta": {
-            "version": "1.1.0",
+            "version": "1.2.0",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "build_time_sec": elapsed,
             "stats": {
@@ -1107,7 +1186,7 @@ def main():
                 "pdf_files_ocr_required": len(excluded_ocr_pdfs),
                 "pdf_files_duplicate_excluded": len(excluded_duplicate_pdfs),
                 "pdf_files_non_relevant_excluded": pdf_non_relevant_count,
-                "json_files_processed": 3,
+                "json_files_processed": 4,
                 "total_sources_indexed": len(sources_meta),
                 "txt_chunks": txt_counter[0],
                 "pdf_chunks": pdf_counter[0],
@@ -1152,7 +1231,7 @@ def main():
         f"(dup excluded {len(excluded_duplicate_pdfs)}, non-relevant {pdf_non_relevant_count}) -> {pdf_counter[0]} chunks"
     )
     print(f"PDF OCR-excluded   : {len(excluded_ocr_pdfs)} files (이미지 기반 자료(OCR 미적용))")
-    print(f"JSON indexed       : 3 files -> {json_counter[0]} chunks")
+    print(f"JSON indexed       : 4 files -> {json_counter[0]} chunks")
     print(f"Total chunks       : {len(all_chunks)}")
     print(f"data/rag_index.json: {json_bytes:,} bytes ({json_bytes / 1024 / 1024:.2f} MB)")
     print(f"data/rag_index.js  : {js_bytes:,} bytes ({js_bytes / 1024 / 1024:.2f} MB)")

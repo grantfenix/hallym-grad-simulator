@@ -14,12 +14,13 @@ const dupList = meta.excluded_duplicate_pdfs || [];
 const nonRelList = meta.excluded_non_relevant_files || [];
 
 // 1. Metadata & parity checks
-assert.strictEqual(meta.version, '1.1.0', 'rag_index meta.version must be 1.1.0');
+assert.strictEqual(meta.version, '1.2.0', 'rag_index meta.version must be 1.2.0');
+assert.strictEqual(stats.json_files_processed, 4, 'rag_index must index 4 JSON files including data/tracks.json');
 assert.deepStrictEqual(ragJs.meta.stats, stats, 'rag_index.js stats must match rag_index.json');
 assert.strictEqual(ragJs.chunks.length, chunks.length, 'rag_index.js chunks length must match');
 assert(dupList.length >= 28, `Expected >= 28 duplicate PDFs excluded, got ${dupList.length}`);
-assert(nonRelList.length >= 40, `Expected >= 40 non-relevant files excluded, got ${nonRelList.length}`);
-console.log(`[PASS] 1. 중복 PDF ${dupList.length}종·비관련 파일 ${nonRelList.length}종 제외 메타데이터 확인`);
+assert(nonRelList.length >= 36, `Expected >= 36 non-relevant files excluded, got ${nonRelList.length}`);
+console.log(`[PASS] 1. 중복 PDF ${dupList.length}종·비관련 파일 ${nonRelList.length}종 제외 및 JSON 4종 메타데이터 확인`);
 
 // 2. Zero leakage of excluded files into indexed chunks
 const indexedSources = new Set(chunks.map((c) => c.source));
@@ -54,7 +55,7 @@ const jsonSizeMB = jsonSizeBytes / (1024 * 1024);
 assert(jsonSizeMB < 6.5, `Expected lightweight rag_index.json < 6.5MB, got ${jsonSizeMB.toFixed(2)}MB`);
 console.log(`[PASS] 3. RAG 인덱스 경량화 확인 (${chunks.length} chunks, ${jsonSizeMB.toFixed(2)} MB)`);
 
-// 4. Official new academic rules remain indexed, searchable & grounded
+// 4. Official new academic rules + Phase 3-6d tracks.json & 4 restored PDFs remain indexed, searchable & grounded
 const requiredOfficialNewDocs = [
   'information/졸업.txt',
   'information/수료.txt',
@@ -64,11 +65,18 @@ const requiredOfficialNewDocs = [
   'information/학점대체인증.txt',
   'information/복수전공.pdf',
   'information/편입학.pdf',
-  'information/외국인 유학생 졸업인증 운영 지침.pdf'
+  'information/외국인 유학생 졸업인증 운영 지침.pdf',
+  'information/휴학 및 복학.pdf',
+  'information/자퇴 및 제적.pdf',
+  'information/재입학.pdf',
+  'information/장애학생지원.pdf',
+  'data/tracks.json'
 ];
 requiredOfficialNewDocs.forEach((src) => {
   assert(indexedSources.has(src), `Official academic source must remain indexed: ${src}`);
 });
+const trackJsonChunks = chunks.filter((c) => c.source === 'data/tracks.json');
+assert(trackJsonChunks.length >= 124, `Expected >= 124 data/tracks.json chunks, got ${trackJsonChunks.length}`);
 
 const engine = ragEngineFactory.createEngine();
 const q1 = engine.ask('컴퓨터활용능력 자격증 학점대체인증 기준 알려줘', { user: {}, courses: [] });

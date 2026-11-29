@@ -98,8 +98,8 @@ def main():
             f"Mismatch in non-relevant count: stats={expected_non_rel_total} "
             f"vs list={len(excluded_non_rel)}"
         )
-    if stats.get("json_files_processed") != 3:
-        fail(f"Expected 3 JSON files processed, got {stats.get('json_files_processed')}")
+    if stats.get("json_files_processed") != 4:
+        fail(f"Expected 4 JSON files processed, got {stats.get('json_files_processed')}")
 
     # Ensure zero excluded files leaked into indexed chunks
     forbidden_sources = {item["file"] for item in excluded_dups} | {item["file"] for item in excluded_non_rel}
@@ -112,7 +112,7 @@ def main():
             fail(f"Unexpected OCR status for {ex.get('file')}: {ex.get('status')}")
     print(
         f"[PASS] Source coverage verified: {stats.get('txt_files_processed')} TXT + "
-        f"{stats.get('pdf_files_processed')} PDF + 3 JSON indexed | "
+        f"{stats.get('pdf_files_processed')} PDF + 4 JSON indexed | "
         f"excluded: {len(excluded)} OCR, {len(excluded_dups)} dup PDFs, {len(excluded_non_rel)} non-relevant"
     )
 
