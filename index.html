@@ -2111,77 +2111,126 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1rem 1.25rem;
-      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-      border-bottom: 1px solid #bae6fd;
+      padding: 0.9rem 1.2rem;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
       gap: 0.5rem;
       flex-shrink: 0;
     }
     .rag-modal-body {
-      padding: 1rem 1.25rem 1.2rem;
+      padding: 0.9rem 1.15rem 1.05rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.75rem;
       flex: 1;
       min-height: 0;
+      background: #ffffff;
     }
     .rag-profile-badge {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.35rem 0.55rem;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-md);
-      padding: 0.55rem 0.75rem;
-      font-size: 0.78rem;
-      color: #334155;
+      gap: 0.35rem 0.5rem;
+      background: #f6f8fb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.76rem;
+      color: #475569;
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
     .rag-profile-pill {
       display: inline-flex;
       align-items: center;
-      background: #e0f2fe;
+      background: #eaf4fc;
       color: #0369a1;
       font-weight: 700;
       padding: 0.15rem 0.5rem;
       border-radius: 9999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
     }
     .rag-faq-wrap {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.3rem;
+      min-width: 0;
     }
     .rag-faq-label {
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--gray-500);
     }
+    /* Phase 3-8b: 1-row horizontal scrollable FAQ chips */
     .rag-faq-chips {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.4rem;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .rag-faq-chips::-webkit-scrollbar {
+      display: none;
     }
     .rag-faq-chip {
+      flex: 0 0 auto;
+      white-space: nowrap;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #1e293b;
+      border: 1px solid #e5e7eb;
+      color: #334155;
       border-radius: 9999px;
-      padding: 0.32rem 0.68rem;
-      font-size: 0.75rem;
+      padding: 0.38rem 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, color 0.15s;
       text-align: left;
-      max-width: 100%;
       line-height: 1.3;
+      touch-action: manipulation;
     }
     .rag-faq-chip:hover {
       background: #f0f9ff;
-      border-color: #0ea5e9;
+      border-color: #7dd3fc;
       color: #0369a1;
+    }
+    /* Phase 3-8b: Chat-bubble conversation thread */
+    .rag-chat-thread {
+      background: #f6f8fb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 140px;
+    }
+    .rag-msg-row {
+      display: flex;
+      width: 100%;
+    }
+    .rag-msg-user {
+      justify-content: flex-end;
+    }
+    .rag-user-bubble {
+      max-width: 86%;
+      background: #eaf4fc;
+      border: 1px solid #cfe6f9;
+      color: #0f172a;
+      border-radius: 16px 16px 4px 16px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.55;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .rag-msg-ai {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
     }
     .rag-input-form {
       display: flex;
@@ -2191,35 +2240,45 @@
     .rag-input-form input {
       flex: 1;
       min-width: 0;
-      font-size: 0.92rem;
-      padding: 0.62rem 0.82rem;
+      font-size: 0.9rem;
+      padding: 0.62rem 0.85rem;
     }
     .rag-input-form button {
       flex-shrink: 0;
-      padding: 0.62rem 1rem;
+      padding: 0.62rem 1.05rem;
       font-size: 0.86rem;
       font-weight: 700;
       white-space: nowrap;
     }
     .rag-answer-card {
+      width: 100%;
+      max-width: 96%;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: var(--radius-lg);
-      padding: 0.95rem 1rem;
-      font-size: 0.86rem;
-      line-height: 1.65;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px 16px 16px 16px;
+      padding: 14px 16px;
+      font-size: 0.875rem;
+      line-height: 1.68;
       color: #1e293b;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       word-break: break-word;
       overflow-wrap: anywhere;
     }
     .rag-answer-card.rag-grounded {
-      border-color: #7dd3fc;
-      background: #fafdff;
+      border-color: #dbeafe;
+      background: #ffffff;
     }
     .rag-answer-card.rag-ungrounded {
-      border-color: #fca5a5;
-      background: #fef2f2;
-      color: #991b1b;
+      border-color: #fecdd3;
+      border-left: 3px solid #e11d48;
+      background: #fffafb;
+      color: #9f1239;
+    }
+    .rag-answer-card strong,
+    .rag-key-num {
+      color: #0369a1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
     .rag-answer-meta {
       display: flex;
@@ -2229,82 +2288,121 @@
       gap: 0.35rem;
       margin-bottom: 0.55rem;
       padding-bottom: 0.45rem;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      border-bottom: 1px solid #f1f5f9;
       font-size: 0.74rem;
     }
     .rag-answer-body {
       white-space: pre-line;
+      line-height: 1.68;
     }
     .rag-answer-body code {
-      background: #e2e8f0;
+      background: #f1f5f9;
       color: #0f172a;
-      padding: 0.08rem 0.32rem;
-      border-radius: 4px;
+      padding: 0.1rem 0.36rem;
+      border-radius: 5px;
       font-size: 0.8rem;
     }
     .rag-headline {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: #0f172a;
-      line-height: 1.55;
-      margin-bottom: 0.65rem;
+      line-height: 1.62;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid #f1f5f9;
     }
     .rag-block-label {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: #0369a1;
       letter-spacing: 0.01em;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.35rem;
     }
     .rag-action-list {
-      margin: 0 0 0.65rem 0;
-      padding-left: 1.05rem;
+      margin: 0 0 0.75rem 0;
+      padding-left: 1.1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.28rem;
-      font-size: 0.81rem;
+      gap: 0.38rem;
+      font-size: 0.84rem;
       color: #334155;
-      line-height: 1.48;
+      line-height: 1.6;
     }
     .rag-remaining-bar {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 0.5rem 0.68rem;
-      font-size: 0.78rem;
+      background: #f8fbff;
+      border: 1px solid #dbeafe;
+      border-left: 3px solid #0284c7;
+      border-radius: 10px;
+      padding: 0.58rem 0.78rem;
+      font-size: 0.81rem;
       color: #0c4a6e;
-      line-height: 1.45;
-      margin-top: 0.2rem;
+      line-height: 1.55;
+      margin-top: 0.35rem;
+      font-variant-numeric: tabular-nums;
     }
     .rag-disclaimer-note {
-      margin-top: 0.5rem;
-      padding: 0.45rem 0.65rem;
+      margin-top: 0.55rem;
+      padding: 0.5rem 0.7rem;
       background: #fffdf5;
       border: 1px solid #f3e8c8;
       border-radius: 8px;
       font-size: 0.74rem;
       color: #78531b;
-      line-height: 1.48;
+      line-height: 1.5;
     }
     .rag-sources-toggle-wrap {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
+      gap: 0.35rem;
       margin-top: 0.1rem;
+      width: 100%;
+    }
+    .rag-source-chips-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+    }
+    .rag-source-chip {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      color: #475569;
+      border-radius: 9999px;
+      padding: 0.24rem 0.62rem;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .rag-source-chip:hover {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #0369a1;
     }
     .rag-sources-toggle-btn {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       color: #334155;
       border-radius: 9999px;
-      padding: 0.38rem 0.8rem;
-      font-size: 0.77rem;
+      padding: 0.32rem 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
       transition: background 0.15s, border-color 0.15s, color 0.15s;
+      touch-action: manipulation;
     }
     .rag-sources-toggle-btn:hover {
       background: #f0f9ff;
@@ -2312,9 +2410,10 @@
       color: #0369a1;
     }
     .rag-sources-section {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius-lg);
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
       padding: 0.8rem 0.9rem;
     }
     .rag-sources-title {
@@ -2401,8 +2500,20 @@
         padding: 0.8rem 0.9rem;
       }
       .rag-modal-body {
-        padding: 0.8rem 0.9rem 1rem;
+        padding: 0.75rem 0.85rem 0.95rem;
         overscroll-behavior: contain;
+      }
+      .rag-chat-thread {
+        padding: 11px;
+        gap: 10px;
+      }
+      .rag-answer-card {
+        max-width: 100%;
+        padding: 12px 14px;
+      }
+      .rag-user-bubble {
+        max-width: 90%;
+        padding: 9px 12px;
       }
       .diag-summary-actions .btn,
       .diag-summary-actions label {
@@ -2821,9 +2932,43 @@
           <span class="rag-profile-pill">🎓 학적 정보 로딩 중...</span>
         </div>
 
-        <!-- 추천 질문 칩 -->
+        <!-- 추천 질문 칩 (1줄 가로 스크롤) -->
         <div class="rag-faq-wrap">
           <div id="rag-faq-chips" class="rag-faq-chips"></div>
+        </div>
+
+        <!-- 채팅형 대화 영역 (Phase 3-8b) -->
+        <div class="rag-chat-thread">
+          <!-- 사용자 질문 말풍선 (우측 정렬) -->
+          <div id="rag-user-bubble-wrap" class="rag-msg-row rag-msg-user" style="display: none;">
+            <div id="rag-user-bubble" class="rag-user-bubble"></div>
+          </div>
+
+          <!-- AI 답변 말풍선 (좌측 정렬·흰색 카드) + 출처 칩/접이식 영역 -->
+          <div class="rag-msg-row rag-msg-ai">
+            <div id="rag-answer-card" class="rag-answer-card">
+              <div style="font-weight: 700; color: #0369a1; margin-bottom: 0.3rem;">👋 무엇이든 편하게 물어보세요!</div>
+              <div style="font-size: 0.82rem; color: #475569; line-height: 1.58;">
+                다음 학기 수강 추천, 남은 학점, 낮은 성적, 사이트 사용법을 한국어·영어·러시아어·중국어로 답해드려요.
+              </div>
+            </div>
+
+            <!-- 출처 칩 & 보기 토글 버튼 (원문 인용은 기본 숨김) -->
+            <div id="rag-sources-toggle-wrap" class="rag-sources-toggle-wrap" style="display: none;">
+              <div id="rag-source-chips" class="rag-source-chips-row"></div>
+              <button id="rag-sources-toggle-btn" type="button" class="rag-sources-toggle-btn" onclick="toggleRagSources()" aria-expanded="false">
+                📚 출처 보기
+              </button>
+            </div>
+
+            <!-- 출처 목록 & 원문 인용 (접이식, 기본 숨김) -->
+            <div id="rag-sources-section" class="rag-sources-section" style="display: none;">
+              <div class="rag-sources-title">
+                <span id="rag-sources-heading">📚 참고 출처 및 원문 인용</span>
+              </div>
+              <div id="rag-sources-list" class="rag-sources-list"></div>
+            </div>
+          </div>
         </div>
 
         <!-- 질문 입력창 -->
@@ -2839,29 +2984,6 @@
           />
           <button id="rag-submit-btn" type="submit" class="btn btn-primary">질문</button>
         </form>
-
-        <!-- 답변 카드 -->
-        <div id="rag-answer-card" class="rag-answer-card">
-          <div style="font-weight: 700; color: #0369a1; margin-bottom: 0.25rem;">👋 무엇이든 편하게 물어보세요!</div>
-          <div style="font-size: 0.8rem; color: #475569; line-height: 1.45;">
-            다음 학기 수강 추천, 남은 학점, 낮은 성적, 사이트 사용법을 한국어·영어·러시아어·중국어로 답해드려요.
-          </div>
-        </div>
-
-        <!-- 출처 보기 토글 버튼 (원문 인용은 기본 숨김) -->
-        <div id="rag-sources-toggle-wrap" class="rag-sources-toggle-wrap" style="display: none;">
-          <button id="rag-sources-toggle-btn" type="button" class="rag-sources-toggle-btn" onclick="toggleRagSources()" aria-expanded="false">
-            📚 출처 보기
-          </button>
-        </div>
-
-        <!-- 출처 목록 & 원문 인용 (기본 숨김) -->
-        <div id="rag-sources-section" class="rag-sources-section" style="display: none;">
-          <div class="rag-sources-title">
-            <span id="rag-sources-heading">📚 참고 출처 및 원문 인용</span>
-          </div>
-          <div id="rag-sources-list" class="rag-sources-list"></div>
-        </div>
       </div>
 
       <div class="rag-modal-footer">
@@ -11349,6 +11471,7 @@ ${rawText}`;
       let safe = escapeRagHtml(rawAnswer);
       safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+      safe = safe.replace(/(?![^<]*>)(\d+(?:\.\d+)?\s*(?:학점|과목|%|credits?|학기|급))/gi, '<span class="rag-key-num">$1</span>');
       return safe;
     }
 
@@ -11486,6 +11609,9 @@ ${rawText}`;
 
     function renderRagResult(result, query) {
       const cardEl = document.getElementById('rag-answer-card');
+      const userWrapEl = document.getElementById('rag-user-bubble-wrap');
+      const userBubbleEl = document.getElementById('rag-user-bubble');
+      const srcChipsEl = document.getElementById('rag-source-chips');
       const toggleWrapEl = document.getElementById('rag-sources-toggle-wrap');
       const toggleBtnEl = document.getElementById('rag-sources-toggle-btn');
       const srcSecEl = document.getElementById('rag-sources-section');
@@ -11493,6 +11619,16 @@ ${rawText}`;
       const srcListEl = document.getElementById('rag-sources-list');
       if (!cardEl) return;
 
+      if (userWrapEl && userBubbleEl) {
+        const qText = String(query || '').trim();
+        if (qText) {
+          userBubbleEl.textContent = qText;
+          userWrapEl.style.display = 'flex';
+        } else {
+          userWrapEl.style.display = 'none';
+        }
+      }
+      if (srcChipsEl) srcChipsEl.innerHTML = '';
       if (srcSecEl) srcSecEl.style.display = 'none';
       lastRagSourcesCount = 0;
       const lbl = (result && result.labels) ? result.labels : {
@@ -11552,6 +11688,13 @@ ${rawText}`;
       lastRagSourcesCount = srcs.length;
       if (srcs.length > 0 && srcListEl) {
         if (srcHeadingEl) srcHeadingEl.textContent = `📚 ${lbl.sourcesHeading} (${srcs.length})`;
+        if (srcChipsEl) {
+          srcChipsEl.innerHTML = srcs.slice(0, 3).map((s) =>
+            `<button type="button" class="rag-source-chip" onclick="toggleRagSources()" title="${escapeRagHtml(s.source)} (${escapeRagHtml(s.loc)})">` +
+              `📄 ${escapeRagHtml(s.source)} · ${escapeRagHtml(s.loc)}` +
+            `</button>`
+          ).join('');
+        }
         srcListEl.innerHTML = srcs.map((s, idx) =>
           `<div class="rag-source-item">` +
             `<div class="rag-source-head">` +
