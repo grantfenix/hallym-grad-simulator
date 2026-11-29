@@ -70,23 +70,50 @@ def main():
     disk_pdfs = glob.glob(os.path.join(ROOT_DIR, "information", "**", "*.pdf"), recursive=True)
     expected_txts = len(disk_txts)
     expected_total_pdfs = len(disk_pdfs)
-    actual_pdfs_total = stats.get("pdf_files_processed", 0) + stats.get("pdf_files_ocr_required", 0)
+    excluded_dups = meta.get("excluded_duplicate_pdfs", [])
+    excluded_non_rel = meta.get("excluded_non_relevant_files", [])
 
-    if stats.get("txt_files_processed") != expected_txts:
-        fail(f"Expected {expected_txts} TXT files processed, got {stats.get('txt_files_processed')}")
+    actual_txts_total = stats.get("txt_files_processed", 0) + stats.get("txt_files_excluded", 0)
+    actual_pdfs_total = (
+        stats.get("pdf_files_processed", 0)
+        + stats.get("pdf_files_ocr_required", 0)
+        + stats.get("pdf_files_duplicate_excluded", 0)
+        + stats.get("pdf_files_non_relevant_excluded", 0)
+    )
+
+    if actual_txts_total != expected_txts:
+        fail(f"Expected {expected_txts} total TXT files accounted for, got {actual_txts_total}")
     if actual_pdfs_total != expected_total_pdfs:
         fail(f"Expected {expected_total_pdfs} total PDFs accounted for, got {actual_pdfs_total}")
     if stats.get("pdf_files_ocr_required") != len(excluded):
         fail(f"Mismatch in OCR-excluded count: stats={stats.get('pdf_files_ocr_required')} vs list={len(excluded)}")
+    if stats.get("pdf_files_duplicate_excluded", 0) != len(excluded_dups):
+        fail(
+            f"Mismatch in duplicate PDF count: stats={stats.get('pdf_files_duplicate_excluded')} "
+            f"vs list={len(excluded_dups)}"
+        )
+    expected_non_rel_total = stats.get("txt_files_excluded", 0) + stats.get("pdf_files_non_relevant_excluded", 0)
+    if expected_non_rel_total != len(excluded_non_rel):
+        fail(
+            f"Mismatch in non-relevant count: stats={expected_non_rel_total} "
+            f"vs list={len(excluded_non_rel)}"
+        )
     if stats.get("json_files_processed") != 3:
         fail(f"Expected 3 JSON files processed, got {stats.get('json_files_processed')}")
+
+    # Ensure zero excluded files leaked into indexed chunks
+    forbidden_sources = {item["file"] for item in excluded_dups} | {item["file"] for item in excluded_non_rel}
+    leaked = [c["source"] for c in chunks if c.get("source") in forbidden_sources]
+    if leaked:
+        fail(f"Excluded files leaked into chunks: {sorted(set(leaked))[:5]}")
 
     for ex in excluded:
         if ex.get("status") != "이미지 기반 자료(OCR 미적용)":
             fail(f"Unexpected OCR status for {ex.get('file')}: {ex.get('status')}")
     print(
         f"[PASS] Source coverage verified: {stats.get('txt_files_processed')} TXT + "
-        f"{stats.get('pdf_files_processed')} PDF + 3 JSON indexed, {len(excluded)} OCR PDFs marked"
+        f"{stats.get('pdf_files_processed')} PDF + 3 JSON indexed | "
+        f"excluded: {len(excluded)} OCR, {len(excluded_dups)} dup PDFs, {len(excluded_non_rel)} non-relevant"
     )
 
     # 4. Schema & citation metadata integrity across ALL chunks

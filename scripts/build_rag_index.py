@@ -14,6 +14,7 @@ Outputs:
 
 import glob
 import gzip
+import hashlib
 import json
 import logging
 import os
@@ -148,6 +149,69 @@ OCR_FALLBACK_MAP = {
     ],
 }
 
+# Phase 3-5f: Non-relevant files excluded from RAG index (original files in information/ are preserved)
+NON_RELEVANT_EXCLUSION_RULES = {
+    # 사설(비공식) 자료
+    "information/졸업요건과 복수전공·전과.txt": ("사설(비공식)", "에브리한림 사설 서비스 자료 (공식 졸업.txt·복수전공.pdf·소속변경.pdf로 대체)"),
+    # 입시 모집요강 (졸업 진단 비관련)
+    "information/2026년도 한림대학교 편입학 모집요강_최종(업로드용).pdf": ("입시", "입학·편입학 모집요강 (졸업요건 비관련)"),
+    "information/2027학년도 3월(봄학기)_외국인 모집요강(국문)_수정.pdf": ("입시", "외국인 신·편입생 입학 모집요강 (졸업요건 비관련)"),
+    "information/2027학년도 한림대학교 수시모집요강(최종)_opt.pdf": ("입시", "수시 입학 모집요강 (졸업요건 비관련)"),
+    "information/최종-한림대학교_2027 정시모집요강 단면_compressed (1).pdf": ("입시", "정시 입학 모집요강 (졸업요건 비관련)"),
+    # 브랜드·홍보·대학역사 (졸업 진단 비관련)
+    "information/HALLYM Service.txt": ("브랜드·홍보", "교내 포털 서비스 링크 목록"),
+    "information/교육이념 및 인재상.txt": ("브랜드·홍보", "대학 교육이념 및 인재상 소개"),
+    "information/비전과 목표.txt": ("브랜드·홍보", "대학 Vision 2030+ 홍보 문구"),
+    "information/역대총장.txt": ("브랜드·홍보", "역대 총장 소개"),
+    "information/연혁.txt": ("브랜드·홍보", "대학 연혁 소개"),
+    "information/현황.txt": ("브랜드·홍보", "재학생 통계 현황"),
+    "information/Hallym Census.pdf": ("브랜드·홍보", "Hallym Census 조사 안내"),
+    "information/Hallym Vision 2030+.pdf": ("브랜드·홍보", "대학 비전 홍보 책자(스캔본)"),
+    "information/가이드라인.pdf": ("브랜드·홍보", "캐릭터 디자인 가이드라인"),
+    "information/교가.pdf": ("브랜드·홍보", "교가 안내"),
+    "information/교명.pdf": ("브랜드·홍보", "교명 유래 안내"),
+    "information/교수.pdf": ("브랜드·홍보", "교수(소나무) 상징 안내"),
+    "information/사이트맵.pdf": ("브랜드·홍보", "웹사이트 메뉴 사이트맵"),
+    "information/서체.pdf": ("브랜드·홍보", "한림체 브랜드 서체 안내"),
+    "information/소개.pdf": ("브랜드·홍보", "캐릭터 하람&하리 소개"),
+    "information/시그니처.pdf": ("브랜드·홍보", "대학 UI 시그니처 매뉴얼"),
+    "information/심볼마크.pdf": ("브랜드·홍보", "대학 심볼마크 매뉴얼"),
+    "information/활용.pdf": ("브랜드·홍보", "캐릭터 활용 매뉴얼"),
+    # 등록금·행정·복지 (졸업 진단 비관련)
+    "information/납부 FAQ.txt": ("등록금·행정", "등록금 납부 FAQ"),
+    "information/납부 및 반환규정.txt": ("등록금·행정", "등록금 납부 및 반환 규정"),
+    "information/분할납부 안내.txt": ("등록금·행정", "등록금 분할납부 안내"),
+    "information/등록일정.pdf": ("등록금·행정", "등록금 납부 일정"),
+    "information/증명서 발급.txt": ("등록금·행정", "증명서 발급 안내"),
+    "information/증명서 출력.pdf": ("등록금·행정", "등록금 고지서·증명서 출력 안내"),
+    "information/교수지원 프로그램.txt": ("등록금·행정", "교원 대상 교수지원 프로그램"),
+    "information/개인정보처리방침.pdf": ("등록금·행정", "개인정보처리방침"),
+    "information/국제학생증.pdf": ("등록금·행정", "국제학생증 ISIC 안내"),
+    "information/학생증_신분증_모바일ID.pdf": ("등록금·행정", "학생증·모바일ID 발급 안내"),
+    "information/진료비감면혜택 및 가족카드 발급.pdf": ("등록금·행정", "부속병원 진료비 감면 혜택 안내"),
+    "information/장애학생지원.pdf": ("등록금·행정", "장애학생지원센터 안내"),
+    "information/학습지원 프로그램.pdf": ("등록금·행정", "비교과 학습지원 프로그램 안내"),
+    "information/자퇴 및 제적.pdf": ("등록금·행정", "자퇴 및 제적 행정 절차"),
+    "information/재입학.pdf": ("등록금·행정", "재입학 행정 절차"),
+    "information/휴학 및 복학.pdf": ("등록금·행정", "휴학 및 복학 행정 절차"),
+    "information/외국인+유학생+및+어학연수생+표준업무처리요령(2025.3.14.개정).pdf": ("등록금·행정", "유학생 행정·비자 표준업무처리요령 (졸업인증은 별도 지침 PDF 유지)"),
+}
+
+
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(65536), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def check_non_relevant_exclusion(rel_path: str):
+    """Return (category, reason) if rel_path should be excluded as non-relevant, else None."""
+    if rel_path in NON_RELEVANT_EXCLUSION_RULES:
+        return NON_RELEVANT_EXCLUSION_RULES[rel_path]
+    return None
+
 
 def rel_posix(path: str) -> str:
     return os.path.relpath(path, ROOT_DIR).replace("\\", "/")
@@ -241,11 +305,22 @@ def get_source_priority(rel_path: str, source_type: str) -> int:
         return 3
     base = os.path.basename(rel_path)
     if base in {
+        "졸업.txt",
         "졸업사정 기준.txt",
         "학번별 교양 졸업 기준.txt",
-        "졸업요건과 복수전공·전과.txt",
         "학번별 전공필수 과목.pdf",
         "각 행정실 연락처.txt",
+        "복수전공.pdf",
+        "편입학.pdf",
+        "전공배정.pdf",
+        "소속변경.pdf",
+        "외국인 유학생 졸업인증 운영 지침.pdf",
+        "수료.txt",
+        "수강신청.txt",
+        "성적.txt",
+        "재이수 및 대체재이수.txt",
+        "학점대체인증.txt",
+        "모듈형 전공트랙 운영 현황.txt",
     }:
         return 3
     if base in {
@@ -874,6 +949,8 @@ def main():
         prev_chunks = [c for c in prev.get("chunks", []) if c.get("source_type") != "json"]
         prev_sources = [s for s in prev.get("meta", {}).get("sources", []) if s.get("type") != "json"]
         excluded_ocr_pdfs = prev.get("meta", {}).get("excluded_ocr_pdfs", [])
+        excluded_duplicate_pdfs = prev.get("meta", {}).get("excluded_duplicate_pdfs", [])
+        excluded_non_relevant_files = prev.get("meta", {}).get("excluded_non_relevant_files", [])
         prev_stats = prev.get("meta", {}).get("stats", {})
         json_counter = [0]
         j_chunks, j_meta = process_json_files(json_counter)
@@ -882,13 +959,16 @@ def main():
         elapsed = round(time.perf_counter() - t0, 2)
         index_obj = {
             "meta": {
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "build_time_sec": elapsed,
                 "stats": {
                     "txt_files_processed": prev_stats.get("txt_files_processed", 0),
+                    "txt_files_excluded": prev_stats.get("txt_files_excluded", 0),
                     "pdf_files_processed": prev_stats.get("pdf_files_processed", 0),
                     "pdf_files_ocr_required": len(excluded_ocr_pdfs),
+                    "pdf_files_duplicate_excluded": len(excluded_duplicate_pdfs),
+                    "pdf_files_non_relevant_excluded": prev_stats.get("pdf_files_non_relevant_excluded", 0),
                     "json_files_processed": 3,
                     "total_sources_indexed": len(sources_meta),
                     "txt_chunks": prev_stats.get("txt_chunks", 0),
@@ -898,6 +978,8 @@ def main():
                 },
                 "sources": sources_meta,
                 "excluded_ocr_pdfs": excluded_ocr_pdfs,
+                "excluded_duplicate_pdfs": excluded_duplicate_pdfs,
+                "excluded_non_relevant_files": excluded_non_relevant_files,
             },
             "chunks": all_chunks,
         }
@@ -921,21 +1003,79 @@ def main():
     all_chunks = []
     sources_meta = []
     excluded_ocr_pdfs = []
+    excluded_duplicate_pdfs = []
+    excluded_non_relevant_files = []
     txt_counter = [0]
     pdf_counter = [0]
     json_counter = [0]
 
-    # 1. Process all TXT files in information/
-    txt_files = sorted(glob.glob(os.path.join(INFO_DIR, "**", "*.txt"), recursive=True))
-    print(f"[1/3] Processing {len(txt_files)} TXT files...")
+    # 1. Process TXT files in information/ (applying non-relevant exclusion rules)
+    all_txt_files = sorted(glob.glob(os.path.join(INFO_DIR, "**", "*.txt"), recursive=True))
+    txt_files = []
+    for tf in all_txt_files:
+        rel = rel_posix(tf)
+        excl = check_non_relevant_exclusion(rel)
+        if excl:
+            category, reason = excl
+            excluded_non_relevant_files.append({
+                "file": rel,
+                "type": "txt",
+                "category": category,
+                "reason": reason,
+            })
+        else:
+            txt_files.append(tf)
+
+    print(
+        f"[1/3] Processing {len(txt_files)} TXT files "
+        f"(excluded {len(all_txt_files) - len(txt_files)} non-relevant)..."
+    )
     for tf in txt_files:
         ch, sm = process_txt_file(tf, txt_counter)
         all_chunks.extend(ch)
         sources_meta.append(sm)
 
-    # 2. Process all PDF files in information/
-    pdf_files = sorted(glob.glob(os.path.join(INFO_DIR, "**", "*.pdf"), recursive=True))
-    print(f"[2/3] Processing {len(pdf_files)} PDF files...")
+    # 2. Process PDF files in information/ (applying non-relevant exclusions + SHA-256 dedup)
+    # Prefer information/학과별_졸업기준/ as canonical when identical PDF exists in root
+    all_pdf_files = sorted(
+        glob.glob(os.path.join(INFO_DIR, "**", "*.pdf"), recursive=True),
+        key=lambda p: (0 if "학과별_졸업기준/" in rel_posix(p) else 1, rel_posix(p)),
+    )
+    pdf_files = []
+    seen_pdf_hashes = {}
+    pdf_non_relevant_count = 0
+    for pf in all_pdf_files:
+        rel = rel_posix(pf)
+        excl = check_non_relevant_exclusion(rel)
+        if excl:
+            category, reason = excl
+            pdf_non_relevant_count += 1
+            excluded_non_relevant_files.append({
+                "file": rel,
+                "type": "pdf",
+                "category": category,
+                "reason": reason,
+            })
+            continue
+        digest = file_sha256(pf)
+        if digest in seen_pdf_hashes:
+            excluded_duplicate_pdfs.append({
+                "file": rel,
+                "canonical_file": seen_pdf_hashes[digest],
+                "sha256": digest[:16],
+                "reason": "중복 PDF 제외(SHA-256 동일)",
+            })
+            continue
+        seen_pdf_hashes[digest] = rel
+        pdf_files.append(pf)
+
+    # Sort active PDFs deterministically by relative path for clean chunk ordering
+    pdf_files.sort(key=rel_posix)
+    print(
+        f"[2/3] Processing {len(pdf_files)} PDF files "
+        f"(excluded {len(excluded_duplicate_pdfs)} duplicates, "
+        f"{pdf_non_relevant_count} non-relevant)..."
+    )
     for idx, pf in enumerate(pdf_files, 1):
         ch, sm, excl = process_pdf_file(pf, pdf_counter)
         if excl:
@@ -953,16 +1093,20 @@ def main():
     sources_meta.extend(j_meta)
 
     elapsed = round(time.perf_counter() - t0, 2)
+    txt_excluded_count = len(all_txt_files) - len(txt_files)
 
     index_obj = {
         "meta": {
-            "version": "1.0.0",
+            "version": "1.1.0",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "build_time_sec": elapsed,
             "stats": {
                 "txt_files_processed": len(txt_files),
+                "txt_files_excluded": txt_excluded_count,
                 "pdf_files_processed": len(pdf_files) - len(excluded_ocr_pdfs),
                 "pdf_files_ocr_required": len(excluded_ocr_pdfs),
+                "pdf_files_duplicate_excluded": len(excluded_duplicate_pdfs),
+                "pdf_files_non_relevant_excluded": pdf_non_relevant_count,
                 "json_files_processed": 3,
                 "total_sources_indexed": len(sources_meta),
                 "txt_chunks": txt_counter[0],
@@ -972,6 +1116,8 @@ def main():
             },
             "sources": sources_meta,
             "excluded_ocr_pdfs": excluded_ocr_pdfs,
+            "excluded_duplicate_pdfs": excluded_duplicate_pdfs,
+            "excluded_non_relevant_files": excluded_non_relevant_files,
         },
         "chunks": all_chunks,
     }
@@ -1000,8 +1146,11 @@ def main():
 
     print("\n=== RAG Index Build Complete ===")
     print(f"Build time         : {elapsed:.2f}s")
-    print(f"TXT indexed        : {len(txt_files)} files -> {txt_counter[0]} chunks")
-    print(f"PDF indexed        : {len(pdf_files) - len(excluded_ocr_pdfs)} files -> {pdf_counter[0]} chunks")
+    print(f"TXT indexed        : {len(txt_files)} files (excluded {txt_excluded_count}) -> {txt_counter[0]} chunks")
+    print(
+        f"PDF indexed        : {len(pdf_files) - len(excluded_ocr_pdfs)} files "
+        f"(dup excluded {len(excluded_duplicate_pdfs)}, non-relevant {pdf_non_relevant_count}) -> {pdf_counter[0]} chunks"
+    )
     print(f"PDF OCR-excluded   : {len(excluded_ocr_pdfs)} files (이미지 기반 자료(OCR 미적용))")
     print(f"JSON indexed       : 3 files -> {json_counter[0]} chunks")
     print(f"Total chunks       : {len(all_chunks)}")
