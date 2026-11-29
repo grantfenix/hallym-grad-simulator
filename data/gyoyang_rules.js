@@ -1,6 +1,8 @@
-// Hallym University General Education Rules DB
-// Auto-generated for offline & local file:// access
-(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this)).HALLYM_GYOYANG_RULES = {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) { module.exports = factory(); }
+  else { root.HALLYM_GYOYANG_RULES = factory(); }
+})(typeof self !== 'undefined' ? self : this, function () {
+  return {
   "since_2023": {
     "cohort_name": "2023학번 이후 (2023~현재 재학생, 25학번 포함)",
     "cohort_range": "2023학번 ~",
@@ -328,9 +330,151 @@
     ],
     "topik_requirement": "졸업 사정 전까지 한국어능력시험(TOPIK) 4급 이상 취득 필수 (영어진행 학과 제외).",
     "korean_3_mandatory": "대학한국어3 필수 이수는 2025년 8월 졸업대상자부터 반영."
+  },
+  "nursing_college": {
+    "cohort_name": "간호대학 별도 교양 기준 (2026학년도 <별표1>)",
+    "cohort_range": "간호대학 (간호학과)",
+    "college": "간호대학",
+    "total_credits": 26,
+    "description": "간호대학(간호학과)은 별도 교양 교과과정을 운영합니다. 교양 최소 26학점 = 정보소통 5 + 생애설계 1(오디세이세미나1 필수, 오디세이세미나2 제외) + 의사소통 3 + 글로벌소통 6(Career English 대상 아님) + 스포츠웰니스 1 + 자율선택 10학점.",
+    "source_ref": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.17-18 <별표1>]",
+    "source_quote": "간호대학: 교양이수 최소학점 26 (정보소통 5, 생애설계 1, 의사소통 3, 글로벌소통 6, 스포츠웰니스 1) / 오디세이세미나2(의과대학, 간호대학은 제외) / Career English(의과대학, 간호대학, 글로벌학부는 대상 아님)",
+    "areas": {
+      "정보소통": {
+        "name": "정보소통",
+        "required_credits": 5,
+        "description": "컴퓨팅사고(2학점) + 학과 지정 창의코딩(3학점) 총 5학점 필수",
+        "mandatory_courses": [
+          {
+            "category": "컴퓨팅사고 (2학점)",
+            "credits": 2,
+            "courses": [
+              "컴퓨팅사고와문제해결",
+              "컴퓨팅사고-AI",
+              "컴퓨팅사고-데이터기초",
+              "컴퓨팅사고-융합",
+              "컴퓨팅사고-창의"
+            ]
+          },
+          {
+            "category": "창의코딩 (3학점)",
+            "credits": 3,
+            "courses": [
+              "AI프로젝트입문",
+              "AI프로젝트입문-데이터기초",
+              "기초창의코딩",
+              "창의코딩",
+              "창의코딩-모두의JAVA",
+              "파이썬프로그래밍기초",
+              "데이터과학기초",
+              "웹프로그래밍기초"
+            ]
+          }
+        ],
+        "substitutions": [
+          "소프트웨어학부, 인공지능융합학부, 데이터사이언스학부 개설 기초 코딩 과목으로 학과 지침에 따라 대체 가능"
+        ]
+      },
+      "생애설계": {
+        "name": "생애설계",
+        "required_credits": 1,
+        "odyssey2_required": false,
+        "description": "오디세이세미나1(1학점) 필수 이수 — 간호대학은 오디세이세미나2·3 이수 제외 (2026 책자 p.17)",
+        "mandatory_courses": [
+          {
+            "title": "오디세이세미나1",
+            "credits": 1,
+            "code": "006173",
+            "note": "1학년 1학기 필수 (간호대학은 오디세이세미나2 제외)"
+          }
+        ],
+        "note": "간호대학은 오디세이세미나2(교양) 및 오디세이세미나3(전공필수) 제외 대상입니다."
+      },
+      "의사소통": {
+        "name": "의사소통",
+        "required_credits": 3,
+        "description": "의사소통 영역 1과목(3학점) 의무 이수",
+        "mandatory_courses": [
+          {
+            "title": "비판적사고와글쓰기",
+            "credits": 3,
+            "note": "의사소통 대표 과목"
+          },
+          {
+            "title": "사고와표현",
+            "credits": 3,
+            "note": "의사소통 대표 과목"
+          },
+          {
+            "title": "프로젝트융합글쓰기",
+            "credits": 3,
+            "note": "의사소통 대표 과목"
+          },
+          {
+            "title": "CRITICAL THINKING AND ARGUMENTATION",
+            "code": "640002",
+            "credits": 3,
+            "note": "영문 의사소통 교과목"
+          }
+        ],
+        "substitutions": [
+          "읽기와쓰기",
+          "발표와토론",
+          "대학한국어2",
+          "대학한국어3",
+          "(외국인)읽기와쓰기",
+          "(외국인)발표와토론"
+        ]
+      },
+      "글로벌소통": {
+        "name": "글로벌소통",
+        "required_credits": 6,
+        "career_english_required": false,
+        "description": "영어분반고사 기준 2과목(6학점) 이수 — 간호대학은 Career English 1/2 의무 대상 아님 (2026 책자 p.18)",
+        "mandatory_courses": [
+          {
+            "category": "대학영어 / 글로벌영어 (6학점)",
+            "credits": 6,
+            "courses": [
+              "대학영어1",
+              "대학영어2",
+              "Essential English 1",
+              "Essential English 2",
+              "인공지능영어1",
+              "인공지능영어2"
+            ]
+          }
+        ],
+        "substitutions": [
+          "Technical Writing in a Technological Era (903120, 구: 영작문2)",
+          "Presentation Skills (903117, 구: 영어발표와토론)",
+          "Understanding Cultures through Cinematic Representation (903121, 구: 스크린영어)",
+          "World English: Speaking, Listening & Presenting (903155, 구: 실용영어회화)",
+          "공인어학성적 대체인증 (TOEIC, TEPS, TOEFL 기준 점수 제출 시 면제 학점 부여)"
+        ]
+      },
+      "스포츠웰니스": {
+        "name": "스포츠웰니스",
+        "required_credits": 1,
+        "description": "스포츠·체육 실기 1과목(1학점) 의무 이수",
+        "mandatory_courses": [
+          {
+            "title": "체육 실기 1과목",
+            "credits": 1,
+            "note": "골프, 테니스, 수영, 스키, 배드민턴, 요가, 필라테스, 헬스, 스포츠클라이밍, 건강증진과체력관리, TEAM SPORTS 등 택1"
+          }
+        ],
+        "substitutions": [
+          "체육학과 개설 실기 과목 및 스포츠웰니스 영역 전 과목 인정"
+        ]
+      },
+      "자율선택": {
+        "name": "자율선택",
+        "required_credits": 10,
+        "description": "교양필수(16학점) 외 교양선택에서 10학점 이상 이수하여 교양 최소 26학점 충족",
+        "mandatory_courses": []
+      }
+    }
   }
 };
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = (typeof window !== 'undefined' && window.HALLYM_GYOYANG_RULES) ? window.HALLYM_GYOYANG_RULES : (typeof HALLYM_GYOYANG_RULES !== 'undefined' ? HALLYM_GYOYANG_RULES : {});
-}
+});

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>한림 수강 바구니 + 졸업 시뮬레이터</title>
   <!-- Databases for offline & local file:// support -->
-  <script src="data/courses.js?v=20261129e"></script>
-  <script src="data/graduation_rules.js?v=20261129e"></script>
-  <script src="data/gyoyang_rules.js?v=20261129e"></script>
-  <script src="data/tracks.js?v=20261129e"></script>
+  <script src="data/courses.js?v=20261129f"></script>
+  <script src="data/graduation_rules.js?v=20261129f"></script>
+  <script src="data/gyoyang_rules.js?v=20261129f"></script>
+  <script src="data/tracks.js?v=20261129f"></script>
   <!-- Local Hybrid RAG Index & Engine (Zero external API) -->
-  <script src="data/rag_index.js?v=20261129e" defer></script>
-  <script src="js/rag_engine.js?v=20261129e" defer></script>
+  <script src="data/rag_index.js?v=20261129f" defer></script>
+  <script src="js/rag_engine.js?v=20261129f" defer></script>
   <!-- PDF.js Engine for offline & local PDF text layer extraction -->
   <script src="lib/pdf.min.js?v=20261122"></script>
   <!-- Tesseract.js OCR Engine for scanned PDF optical character recognition -->
@@ -2693,6 +2693,9 @@
             <optgroup label="미래융합스쿨">
               <option value="디지털인문예술전공">디지털인문예술전공</option>
             </optgroup>
+            <optgroup label="간호대학">
+              <option value="간호학과">간호학과</option>
+            </optgroup>
             <optgroup label="일송자유교양대학">
               <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
             </optgroup>
@@ -2965,6 +2968,9 @@
               </optgroup>
               <optgroup label="미래융합스쿨">
                 <option value="디지털인문예술전공">디지털인문예술전공</option>
+              </optgroup>
+              <optgroup label="간호대학">
+                <option value="간호학과">간호학과</option>
               </optgroup>
               <optgroup label="일송자유교양대학">
                 <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
@@ -5690,9 +5696,12 @@
       return (parsed >= 2000 && parsed <= 2030) ? parsed : 2025;
     }
 
-    function getGyoyangRule(admissionYear) {
+    function getGyoyangRule(admissionYear, majorOrCollege) {
       const year = Number(admissionYear) || 2025;
       const gr = (gyoyangRules && Object.keys(gyoyangRules).length > 0) ? gyoyangRules : (window.HALLYM_GYOYANG_RULES || {});
+      if ((majorOrCollege === '간호학과' || majorOrCollege === '간호대학') && gr['nursing_college']) {
+        return gr['nursing_college'];
+      }
       if (year >= 2023) {
         return gr['since_2023'] || null;
       } else {
@@ -8551,11 +8560,39 @@ ${rawText}`;
       const ody2InProg = ody2Matches.filter(isInProg).reduce((s, c) => s + Number(c.credits), 0);
       const ody2Status = getStatus(ody2Conf, ody2InProg, 1);
 
-      const lifeConf = ody1Conf + ody2Conf;
-      const lifeInProg = ody1InProg + ody2InProg;
-      const lifeReq = 2;
-      const lifeStatus = (ody1Status === 'PASSED' && ody2Status === 'PASSED') ? 'PASSED' :
-                         ((ody1Status !== 'MISSING' && ody2Status !== 'MISSING') ? 'IN_PROGRESS' : 'MISSING');
+      const ody2Required = !(geRule && geRule.areas && geRule.areas['생애설계'] && geRule.areas['생애설계'].odyssey2_required === false);
+      const lifeConf = ody2Required ? (ody1Conf + ody2Conf) : ody1Conf;
+      const lifeInProg = ody2Required ? (ody1InProg + ody2InProg) : ody1InProg;
+      const lifeReq = ody2Required ? 2 : 1;
+      const lifeStatus = ody2Required
+        ? ((ody1Status === 'PASSED' && ody2Status === 'PASSED') ? 'PASSED' :
+           ((ody1Status !== 'MISSING' && ody2Status !== 'MISSING') ? 'IN_PROGRESS' : 'MISSING'))
+        : ody1Status;
+
+      const lifeSubItems = [
+        {
+          name: '오디세이세미나1 (1학점)',
+          required_credits: 1,
+          confirmed_credits: ody1Conf,
+          in_prog_credits: ody1InProg,
+          status: ody1Status,
+          candidates: ['오디세이세미나1'],
+          substitutions: [],
+          matched: ody1Matches
+        }
+      ];
+      if (ody2Required) {
+        lifeSubItems.push({
+          name: '오디세이세미나2 (1학점)',
+          required_credits: 1,
+          confirmed_credits: ody2Conf,
+          in_prog_credits: ody2InProg,
+          status: ody2Status,
+          candidates: ['오디세이세미나2'],
+          substitutions: [],
+          matched: ody2Matches
+        });
+      }
 
       const areaLife = {
         area: '생애설계',
@@ -8564,28 +8601,7 @@ ${rawText}`;
         in_prog_credits: lifeInProg,
         exp_credits: lifeConf + lifeInProg,
         status: lifeStatus,
-        sub_items: [
-          {
-            name: '오디세이세미나1 (1학점)',
-            required_credits: 1,
-            confirmed_credits: ody1Conf,
-            in_prog_credits: ody1InProg,
-            status: ody1Status,
-            candidates: ['오디세이세미나1'],
-            substitutions: [],
-            matched: ody1Matches
-          },
-          {
-            name: '오디세이세미나2 (1학점)',
-            required_credits: 1,
-            confirmed_credits: ody2Conf,
-            in_prog_credits: ody2InProg,
-            status: ody2Status,
-            candidates: ['오디세이세미나2'],
-            substitutions: [],
-            matched: ody2Matches
-          }
-        ]
+        sub_items: lifeSubItems
       };
 
       // 3. 의사소통 (1과목 3학점)
@@ -8779,7 +8795,7 @@ ${rawText}`;
 
       // Rules lookup
       const deptRule = getDepartmentGradRule(curMajor);
-      const geRule = getGyoyangRule(admYear);
+      const geRule = getGyoyangRule(admYear, curMajor);
 
       // Required credits dynamically loaded from rules
       const reqTotalCredits = (deptRule && deptRule.total_credits) ? deptRule.total_credits : 130;
@@ -8855,7 +8871,7 @@ ${rawText}`;
 
       // Specific mandatory courses check directly from geDiagnosis sub_items
       const hasOdyssey1 = geDiagnosis[1].sub_items[0].status !== 'MISSING';
-      const hasOdyssey2 = geDiagnosis[1].sub_items[1].status !== 'MISSING';
+      const hasOdyssey2 = (geDiagnosis[1].sub_items.length > 1) ? (geDiagnosis[1].sub_items[1].status !== 'MISSING') : true;
       const hasCareerEnglish = careerEnglishRequired
         ? (geDiagnosis[3].sub_items.length > 1 && geDiagnosis[3].sub_items[1].status !== 'MISSING')
         : true;
@@ -10603,7 +10619,7 @@ ${rawText}`;
 
       // 2. Query Rules from DB
       const deptRule = getDepartmentGradRule(curMajor);
-      const geRule = getGyoyangRule(admYear) || {};
+      const geRule = getGyoyangRule(admYear, currentUser ? currentUser.major : '') || {};
 
       const reqTotal = (deptRule && deptRule.total_credits) ? deptRule.total_credits : 130;
       const reqMajor = deptRule && deptRule.major_credits

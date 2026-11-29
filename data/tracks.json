@@ -14527,5 +14527,470 @@
         ]
       }
     }
+  },
+  "간호학과": {
+    "department": "간호학과",
+    "college": "간호대학",
+    "model": "modular",
+    "isMandatory": false,
+    "bannerNote": "한림대학교 간호대학 간호학과 공식 모듈별 전공트랙 4개(임상간호·지역돌봄·글로벌헬스리더·AI임상데이터리더 트랙 / 이수증 발급)입니다. 졸업 시 전공필수 81학점, 간호대학 별도 교양 26학점(오디세이2·3 및 Career English 제외), 간호사 국가시험 모의고사 2회 이상 응시가 필수입니다.",
+    "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.17-18, p.222-227]",
+    "sourceQuote": "3. 모듈별 전공트랙 (이수증 발급): 임상간호트랙(a+b+c 각 6학점), 지역돌봄트랙(d+e+f 각 6학점), 글로벌헬스리더트랙(g+h+i 각 6학점), AI임상데이터리더트랙(a+i+j 각 6학점) / [전공교과목 이수기준] 전공필수: 81학점 / [기타 졸업기준] 졸업시험: 간호사 국가시험 모의고사 2회 이상 응시한 자",
+    "unconfirmedNote": "① '응급·중환자관리'(모듈 i, 2학점)는 2026 대학안내책자 p.226에서 '통합실습Ⅰ'(806576)과 교과목번호가 중복 표기되어 코드 '미확인' 처리했습니다. ② '보건의료데이터실무활용-종합설계'(모듈 j, 2학점)는 p.226 교과과정표에 6자리 코드가 미기재되어 '미확인'입니다. ③ 모듈 g의 '건강증진과 보건이슈'(p.223)는 p.226 교과과정표의 1학점 전필 '건강증진과보건교육(805317)'과 매칭 연동했습니다. ④ 복수·부전공 허용 여부 및 외국인·편입생 임상실습 기준은 p.222-227 미명시('미확인')입니다.",
+    "tracks": {
+      "임상간호트랙": {
+        "id": "임상간호트랙",
+        "title": "임상간호트랙 (a+b+c)",
+        "dept": "간호학과",
+        "model": "modular",
+        "desc": "기초간호학·임상간호이론·임상간호실습 역량을 체계적으로 갖춘 임상 간호사 양성 트랙",
+        "careers": "국내외 대학병원·종합병원 임상간호사",
+        "recommendedDoubleMajors": "면허학과 단일전공 중심 (복수전공 허용 여부 미확인)",
+        "certifications": "간호사 면허증 (졸업요건: 간호사 국시 모의고사 2회 이상 응시)",
+        "requirementSummary": "모듈 a(6학점+) + 모듈 b(6학점+) + 모듈 c(6학점+) = 총 18학점 이상 이수 (이수증 발급)",
+        "nonCurricularNote": "졸업시험 요건: 간호사 국가시험 모의고사 2회 이상 응시 여부는 학과 행정실에서 별도 확인이 필요합니다.",
+        "minTotalCredits": 18,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.223-224, p.226]",
+        "sourceQuote": "임상간호트랙 | a + b + c | 기초간호학·임상간호이론·임상간호실습 | a,b,c 모듈 각 6학점 이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 과학적 간호 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806584",
+                "title": "기초간호학I",
+                "credits": 3
+              },
+              {
+                "code": "806586",
+                "title": "기초간호학Ⅱ",
+                "credits": 3
+              },
+              {
+                "code": "806589",
+                "title": "기초간호학Ⅲ",
+                "credits": 2
+              },
+              {
+                "code": "806574",
+                "title": "기초간호과학입문",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "b",
+            "name": "모듈 b: 생애주기와 간호 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806554",
+                "title": "성인건강간호학I",
+                "credits": 2
+              },
+              {
+                "code": "805550",
+                "title": "아동청소년간호학Ⅰ",
+                "credits": 2
+              },
+              {
+                "code": "805548",
+                "title": "여성건강간호학Ⅰ",
+                "credits": 2
+              },
+              {
+                "code": "805518",
+                "title": "노인간호학",
+                "credits": 1
+              },
+              {
+                "code": "805309",
+                "title": "정신간호학Ⅰ",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "c",
+            "name": "모듈 c: 임상간호실제 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806582",
+                "title": "성인건강간호학실습Ⅰ",
+                "credits": 2
+              },
+              {
+                "code": "806565",
+                "title": "아동청소년간호학실습Ⅰ",
+                "credits": 2
+              },
+              {
+                "code": "806564",
+                "title": "여성건강간호학실습I",
+                "credits": 2
+              },
+              {
+                "code": "805578",
+                "title": "노인간호학실습",
+                "credits": 1
+              },
+              {
+                "code": "805556",
+                "title": "정신간호학실습",
+                "credits": 2
+              }
+            ]
+          }
+        ]
+      },
+      "지역돌봄트랙": {
+        "id": "지역돌봄트랙",
+        "title": "지역돌봄트랙 (d+e+f)",
+        "dept": "간호학과",
+        "model": "modular",
+        "desc": "건강증진·지역사회간호·보건교육·질병관리 등 거시적 관점의 지역돌봄 전문 간호인력 양성 트랙",
+        "careers": "보건소·보건지소, 간호직 공무원, 건강보험공단, 질병관리청, 보건교사(교직), 보건교육사",
+        "recommendedDoubleMajors": "면허학과 단일전공 중심 (보건교사 교직과정 연계)",
+        "certifications": "간호사 면허증, 보건교육사, 보건교사(교직), 간호직 공무원",
+        "requirementSummary": "모듈 d(6학점+) + 모듈 e(6학점+) + 모듈 f(6학점+) = 총 18학점 이상 이수 (이수증 발급)",
+        "nonCurricularNote": "졸업시험 요건: 간호사 국가시험 모의고사 2회 이상 응시 여부는 학과 행정실에서 별도 확인이 필요합니다.",
+        "minTotalCredits": 18,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.223-226]",
+        "sourceQuote": "지역돌봄트랙 | d + e + f | 건강증진·거시적 관점 건강 이론과 실제 | d,e,f 모듈 각 6학점 이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "d",
+            "name": "모듈 d: 인간건강의 이해 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "805102",
+                "title": "간호학개론",
+                "credits": 2
+              },
+              {
+                "code": "805209",
+                "title": "기본간호학Ⅰ및실습",
+                "credits": 3
+              },
+              {
+                "code": "805210",
+                "title": "기본간호학II및실습",
+                "credits": 3
+              },
+              {
+                "code": "805207",
+                "title": "건강사정및실습",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "e",
+            "name": "모듈 e: 건강증진 설계와 관리 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "805312",
+                "title": "지역사회간호학Ⅰ",
+                "credits": 2
+              },
+              {
+                "code": "805570",
+                "title": "지역사회간호학Ⅱ",
+                "credits": 1
+              },
+              {
+                "code": "805579",
+                "title": "지역사회간호학III",
+                "credits": 1
+              },
+              {
+                "code": "805404",
+                "title": "간호관리학Ⅰ",
+                "credits": 3
+              },
+              {
+                "code": "805574",
+                "title": "간호관리학II",
+                "credits": 1
+              },
+              {
+                "code": "805575",
+                "title": "간호관리학실습",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "f",
+            "name": "모듈 f: 건강문제 해결 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "805583",
+                "title": "보건프로그램개발및평가",
+                "credits": 2
+              },
+              {
+                "code": "805552",
+                "title": "보건교육방법론",
+                "credits": 2
+              },
+              {
+                "code": "806575",
+                "title": "질병관리",
+                "credits": 2
+              },
+              {
+                "code": "806579",
+                "title": "건강증진어드벤쳐디자인",
+                "credits": 3
+              }
+            ]
+          }
+        ]
+      },
+      "글로벌헬스리더트랙": {
+        "id": "글로벌헬스리더트랙",
+        "title": "글로벌헬스리더트랙 (g+h+i)",
+        "dept": "간호학과",
+        "model": "modular",
+        "desc": "국제간호·인간중심 돌봄·최신 헬스케어 기술을 융합한 글로벌 헬스 리더 양성 트랙",
+        "careers": "국제간호사(NCLEX), 해외 의료기관, 국제보건기구·NGO, 글로벌 헬스케어 산업체",
+        "recommendedDoubleMajors": "면허학과 단일전공 중심 (국제보건전문가 나노디그리 연계)",
+        "certifications": "간호사 면허증, 국제간호사(NCLEX-RN), 국제보건전문가 나노디그리(9학점)",
+        "requirementSummary": "모듈 g(6학점+) + 모듈 h(6학점+) + 모듈 i(6학점+) = 총 18학점 이상 이수 (이수증 발급)",
+        "nonCurricularNote": "졸업시험 요건: 간호사 국가시험 모의고사 2회 이상 응시 여부는 학과 행정실에서 별도 확인이 필요합니다.",
+        "minTotalCredits": 18,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.223-227]",
+        "sourceQuote": "글로벌헬스리더트랙 | g + h + i | 국제간호·인간중심간호·최신기술 | g,h,i 모듈 각 6학점 이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "g",
+            "name": "모듈 g: 국제간호실제 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "805317",
+                "title": "건강증진과보건교육",
+                "credits": 1
+              },
+              {
+                "code": "806545",
+                "title": "글로벌간호이슈",
+                "credits": 3
+              },
+              {
+                "code": "805541",
+                "title": "문화와간호",
+                "credits": 2
+              },
+              {
+                "code": "806550",
+                "title": "성과건강",
+                "credits": 2
+              },
+              {
+                "code": "806538",
+                "title": "간호와법",
+                "credits": 1
+              }
+            ]
+          },
+          {
+            "code": "h",
+            "name": "모듈 h: 창의적 돌봄의 이해 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "805301",
+                "title": "의사소통",
+                "credits": 2
+              },
+              {
+                "code": "806577",
+                "title": "인간행동과심리",
+                "credits": 2
+              },
+              {
+                "code": "806549",
+                "title": "돌봄윤리와미학적의사소통",
+                "credits": 2
+              },
+              {
+                "code": "805510",
+                "title": "간호연구",
+                "credits": 2
+              },
+              {
+                "code": "806553",
+                "title": "헬스커뮤니케이션",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "i",
+            "name": "모듈 i: AI 헬스케어 설계 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806585",
+                "title": "AI헬스케어창업세미나",
+                "credits": 2
+              },
+              {
+                "code": "806580",
+                "title": "아동건강캡스톤디자인",
+                "credits": 3
+              },
+              {
+                "code": "미확인",
+                "title": "응급·중환자관리",
+                "credits": 2
+              },
+              {
+                "code": "806576",
+                "title": "통합실습I",
+                "credits": 1
+              },
+              {
+                "code": "806543",
+                "title": "통합실습II",
+                "credits": 1
+              }
+            ]
+          }
+        ]
+      },
+      "AI임상데이터리더트랙": {
+        "id": "AI임상데이터리더트랙",
+        "title": "AI임상데이터리더트랙 (a+i+j)",
+        "dept": "간호학과",
+        "model": "modular",
+        "desc": "기초간호·AI 헬스케어·임상시험 및 멀티모달 임상데이터 분석 역량을 갖춘 디지털 헬스 리더 트랙",
+        "careers": "임상시험센터(CRC/CRA), 의료데이터·디지털헬스 기업, AI 헬스케어 연구소·창업",
+        "recommendedDoubleMajors": "면허학과 단일전공 중심 (임상시험운영관리자 나노디그리 연계)",
+        "certifications": "간호사 면허증, 임상시험운영관리자 나노디그리(9학점)",
+        "requirementSummary": "모듈 a(6학점+) + 모듈 i(6학점+) + 모듈 j(6학점+) = 총 18학점 이상 이수 (이수증 발급)",
+        "nonCurricularNote": "졸업시험 요건: 간호사 국가시험 모의고사 2회 이상 응시 여부는 학과 행정실에서 별도 확인이 필요합니다.",
+        "minTotalCredits": 18,
+        "requiredCourses": [],
+        "sourceRef": "information/[한림대학교] 2026학년도 대학안내책자.pdf [p.223-227]",
+        "sourceQuote": "AI임상데이터리더트랙 | a + i + j | 임상 데이터 통합·분석 및 최신기술 | a,i,j 모듈 각 6학점 이수 (이수증 발급)",
+        "modules": [
+          {
+            "code": "a",
+            "name": "모듈 a: 과학적 간호 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806584",
+                "title": "기초간호학I",
+                "credits": 3
+              },
+              {
+                "code": "806586",
+                "title": "기초간호학Ⅱ",
+                "credits": 3
+              },
+              {
+                "code": "806589",
+                "title": "기초간호학Ⅲ",
+                "credits": 2
+              },
+              {
+                "code": "806574",
+                "title": "기초간호과학입문",
+                "credits": 2
+              }
+            ]
+          },
+          {
+            "code": "i",
+            "name": "모듈 i: AI 헬스케어 설계 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806585",
+                "title": "AI헬스케어창업세미나",
+                "credits": 2
+              },
+              {
+                "code": "806580",
+                "title": "아동건강캡스톤디자인",
+                "credits": 3
+              },
+              {
+                "code": "미확인",
+                "title": "응급·중환자관리",
+                "credits": 2
+              },
+              {
+                "code": "806576",
+                "title": "통합실습I",
+                "credits": 1
+              },
+              {
+                "code": "806543",
+                "title": "통합실습II",
+                "credits": 1
+              }
+            ]
+          },
+          {
+            "code": "j",
+            "name": "모듈 j: 멀티모달 임상 데이터 분석 (6학점+)",
+            "minCredits": 6,
+            "minCourses": 0,
+            "courses": [
+              {
+                "code": "806588",
+                "title": "임상시험의이해",
+                "credits": 1
+              },
+              {
+                "code": "806587",
+                "title": "임상코딩이해와실습",
+                "credits": 2
+              },
+              {
+                "code": "미확인",
+                "title": "보건의료데이터실무활용-종합설계",
+                "credits": 2
+              },
+              {
+                "code": "806590",
+                "title": "임상시험종합설계",
+                "credits": 3
+              },
+              {
+                "code": "806566",
+                "title": "아동청소년간호학실습II",
+                "credits": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 }
