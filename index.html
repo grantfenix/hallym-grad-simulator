@@ -3370,6 +3370,19 @@
         </div>
 
         <!-- =============================================================
+             1.5 이수 현황 분석 대시보드 (Phase 3-7b: 순수 HTML/CSS 경량 시각화)
+             ============================================================= -->
+        <div class="card" id="analytics-dashboard-card" style="margin-top: 1rem;">
+          <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem;">
+            <div class="card-title">📊 이수 현황 분석</div>
+            <span id="analytics-limit-badge" class="badge badge-primary" style="font-size: 0.74rem;">정규학기 기준선: 18학점</span>
+          </div>
+          <div id="analytics-dashboard-body" style="font-size: 0.84rem; color: var(--gray-700);">
+            <!-- Dynamically populated via renderAnalyticsDashboard -->
+          </div>
+        </div>
+
+        <!-- =============================================================
              2. 상세 버전 (DETAILED AUDIT BREAKDOWN - COLLAPSIBLE)
              ============================================================= -->
         <div id="diag-details-section" style="display: none; margin-top: 1.25rem;">
@@ -9086,6 +9099,9 @@ ${rawText}`;
       renderMajorMandatory(m);
       renderBizExamWaiver(m, currentUser);
       renderTrackDiagnosis(m, currentUser);
+      if (typeof renderAnalyticsDashboard === 'function') {
+        renderAnalyticsDashboard(m, currentUser);
+      }
 
       // 6. 6-Area GE Grid Dynamic Cards
       renderGeCards(m.geDiagnosis, m.reqGECredits);
@@ -10825,6 +10841,204 @@ ${rawText}`;
         showToast(`${filename} 파일이 로컬로 저장되었습니다.`, 'success');
       }
       return { filename, mime, content, snapshot };
+    }
+
+    /* =========================================================================
+       ANALYTICS DASHBOARD (Phase 3-7b: Pure HTML/CSS, No External Chart Libs)
+       ========================================================================= */
+    function computeAnalyticsSummary(courses, metrics, user, basket) {
+      const list = Array.isArray(courses) ? courses : [];
+      const u = user || currentUser || { major: '경영학과', admissionYear: 2025 };
+      const m = metrics || (typeof calculateMetrics === 'function' ? calculateMetrics(list) : {
+        reqTotalCredits: 130, reqMajor: 60, reqGE: 26, earnedTotal: 0, expTotal: 0, earnedMajor: 0, earnedGE: 0
+      });
+      const bask = Array.isArray(basket) ? basket : (Array.isArray(basketCourses) ? basketCourses : []);
+      const semLimit = typeof getSemesterMaxCredits === 'function'
+        ? getSemesterMaxCredits(u)
+        : { isMedical: false, min: 12, max: 18, honorMax: 21, sourceRef: '2026 대학안내책자 p.11' };
+
+      const reqTotal = Number(m.reqTotalCredits) || 130;
+      const reqMajor = Number(m.reqMajor) || 60;
+      const reqGE = Number(m.reqGE) || 26;
+      const earnedTotal = Number(m.earnedTotal) || 0;
+      const expTotal = Number(m.expTotal) || earnedTotal;
+      const earnedMajor = Number(m.earnedMajor) || 0;
+      const earnedGE = Number(m.earnedGE) || 0;
+      const earnedElective = Math.max(0, earnedTotal - earnedMajor - earnedGE);
+      const remainTotal = Math.max(0, reqTotal - expTotal);
+      const remainMajor = Math.max(0, reqMajor - earnedMajor);
+      const remainGE = Math.max(0, reqGE - earnedGE);
+      const progressPct = reqTotal > 0 ? Math.min(100, Number(((expTotal / reqTotal) * 100).toFixed(1))) : 0;
+
+      // Ratio percentages against reqTotal (or earnedTotal if exceeding reqTotal)
+      const denom = Math.max(reqTotal, earnedMajor + earnedGE + earnedElective, 1);
+      const ratios = {
+        majorPct: Number(((earnedMajor / denom) * 100).toFixed(1)),
+        gePct: Number(((earnedGE / denom) * 100).toFixed(1)),
+        electivePct: Number(((earnedElective / denom) * 100).toFixed(1)),
+        remainPct: Number(((remainTotal / denom) * 100).toFixed(1))
+      };
+
+      // Group courses by semester (exclude F/NP from earned, track total attempted per semester)
+      const semMap = new Map();
+      const failedList = [];
+      const retakeableList = [];
+      const FAIL_SET = new Set(['F', 'NP', 'N/P', 'FA', 'U']);
+      const RETAKE_SET = new Set(['C+', 'C0', 'C', 'D+', 'D0', 'D']);
+
+      list.forEach(c => {
+        const g = String(c.grade || '').trim().toUpperCase();
+        const cr = Number(c.credits) || 0;
+        const semKey = String(c.semester || '').trim() || '학기 미기재';
+        if (!semMap.has(semKey)) semMap.set(semKey, { semester: semKey, credits: 0, count: 0 });
+        const entry = semMap.get(semKey);
+        entry.credits += cr;
+        entry.count += 1;
+
+        if (FAIL_SET.has(g)) failedList.push(c);
+        else if (RETAKE_SET.has(g)) retakeableList.push(c);
+      });
+
+      const semesters = Array.from(semMap.values()).sort((a, b) => {
+        if (a.semester === '학기 미기재') return 1;
+        if (b.semester === '학기 미기재') return -1;
+        return a.semester.localeCompare(b.semester);
+      }).map(s => ({
+        semester: s.semester,
+        credits: s.credits,
+        count: s.count,
+        exceedsLimit: s.semester !== '학기 미기재' && s.credits > semLimit.max
+      }));
+
+      const basketCredits = bask.reduce((sum, b) => sum + (Number(b.credits) || 0), 0);
+      const basketExceeds = basketCredits > semLimit.max;
+
+      return {
+        major: u.major || '경영학과',
+        semLimit,
+        reqTotal,
+        earnedTotal,
+        expTotal,
+        remainTotal,
+        progressPct,
+        reqMajor,
+        earnedMajor,
+        remainMajor,
+        reqGE,
+        earnedGE,
+        remainGE,
+        earnedElective,
+        ratios,
+        semesters,
+        failedCount: failedList.length,
+        failedTitles: failedList.slice(0, 5).map(c => c.title || c.code),
+        retakeableCount: retakeableList.length,
+        retakeableTitles: retakeableList.slice(0, 5).map(c => c.title || c.code),
+        basketCredits,
+        basketExceeds
+      };
+    }
+
+    function renderAnalyticsDashboard(metrics, user) {
+      const body = document.getElementById('analytics-dashboard-body');
+      const badge = document.getElementById('analytics-limit-badge');
+      if (!body) return;
+
+      const summary = computeAnalyticsSummary(activeUserCourses, metrics, user || currentUser, basketCourses);
+      const lim = summary.semLimit;
+      if (badge) {
+        badge.textContent = lim.isMedical
+          ? `의학과 정규학기 기준선: ${lim.max}학점 (3.75↑ ${lim.honorMax})`
+          : `정규학기 기준선: ${lim.max}학점 (3.75↑ ${lim.honorMax})`;
+      }
+
+      // Scale max for semester bar chart so baseline marker aligns cleanly
+      const maxSemCredits = summary.semesters.reduce((mx, s) => Math.max(mx, s.credits), 0);
+      const chartScaleMax = Math.max(lim.honorMax, maxSemCredits, lim.max + 4);
+      const baselinePct = Math.min(96, Number(((lim.max / chartScaleMax) * 100).toFixed(1)));
+
+      const semRowsHtml = summary.semesters.length === 0
+        ? '<div style="font-size:0.8rem; color:var(--gray-500); padding:0.4rem 0;">등록된 이수 과목이 없어 학기별 학점 그래프를 표시할 수 없습니다.</div>'
+        : summary.semesters.map(s => {
+            const barPct = Math.min(100, Number(((s.credits / chartScaleMax) * 100).toFixed(1)));
+            const barColor = s.exceedsLimit ? '#ef4444' : (s.semester === '학기 미기재' ? '#94a3b8' : '#0284c7');
+            return `
+              <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.42rem;">
+                <div style="width:74px; flex-shrink:0; font-size:0.76rem; font-weight:600; color:var(--gray-700); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.semester}</div>
+                <div style="flex:1; position:relative; height:16px; background:var(--gray-100); border-radius:4px; overflow:hidden;">
+                  <div style="width:${barPct}%; height:100%; background:${barColor}; border-radius:4px;"></div>
+                  <div title="정규학기 기준선 (${lim.max}학점)" style="position:absolute; top:0; bottom:0; left:${baselinePct}%; width:2px; background:#dc2626; opacity:0.75;"></div>
+                </div>
+                <div style="width:68px; flex-shrink:0; text-align:right; font-size:0.75rem; font-weight:700; color:${s.exceedsLimit ? '#dc2626' : 'var(--gray-800)'}; white-space:nowrap;">${s.credits}학점${s.exceedsLimit ? ' ⚠️' : ''}</div>
+              </div>
+            `;
+          }).join('');
+
+      const warnItems = [];
+      if (summary.failedCount > 0) {
+        warnItems.push(`<span class="badge badge-danger" style="font-size:0.74rem;">🚫 F/NP(0학점) ${summary.failedCount}과목</span>`);
+      }
+      if (summary.retakeableCount > 0) {
+        warnItems.push(`<span class="badge badge-warning" style="font-size:0.74rem;">🔁 C+ 이하 재이수 가능 ${summary.retakeableCount}과목 (A0 상한)</span>`);
+      }
+      if (summary.basketExceeds) {
+        warnItems.push(`<span class="badge badge-danger" style="font-size:0.74rem;">⚠️ 바구니 ${summary.basketCredits}학점 (${lim.max}학점 기준선 초과)</span>`);
+      }
+      if (warnItems.length === 0) {
+        warnItems.push('<span class="badge badge-success" style="font-size:0.74rem;">✓ F/NP·C+ 이하 및 바구니 한도 경고 없음</span>');
+      }
+
+      body.innerHTML = `
+        <!-- 1. 졸업 진행률 & 부족 학점 -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:0.5rem; margin-bottom:0.9rem;">
+          <div style="background:var(--gray-50); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.7rem;">
+            <div style="font-size:0.72rem; color:var(--gray-500);">졸업 진행률</div>
+            <div style="font-size:1.05rem; font-weight:800; color:var(--primary);">${summary.progressPct}%</div>
+            <div style="font-size:0.72rem; color:var(--gray-600);">${summary.expTotal} / ${summary.reqTotal}학점</div>
+          </div>
+          <div style="background:var(--gray-50); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.7rem;">
+            <div style="font-size:0.72rem; color:var(--gray-500);">총 부족 학점</div>
+            <div style="font-size:1.05rem; font-weight:800; color:${summary.remainTotal > 0 ? '#dc2626' : '#16a34a'};">${summary.remainTotal}학점</div>
+            <div style="font-size:0.72rem; color:var(--gray-600);">전공 ${summary.remainMajor} · 교양 ${summary.remainGE}</div>
+          </div>
+        </div>
+
+        <!-- 2. 전공·교양·일반선택 비율 스택 바 -->
+        <div style="margin-bottom:0.95rem;">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--gray-800); margin-bottom:0.35rem;">전공 · 교양 · 일반선택 구성 비율</div>
+          <div style="display:flex; width:100%; height:14px; border-radius:7px; overflow:hidden; background:#e2e8f0;">
+            <div style="width:${summary.ratios.majorPct}%; background:#2563eb;" title="전공 ${summary.earnedMajor}학점"></div>
+            <div style="width:${summary.ratios.gePct}%; background:#16a34a;" title="교양 ${summary.earnedGE}학점"></div>
+            <div style="width:${summary.ratios.electivePct}%; background:#7c3aed;" title="일반선택 ${summary.earnedElective}학점"></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.35rem; font-size:0.74rem; color:var(--gray-600);">
+            <span><strong style="color:#2563eb;">■</strong> 전공 ${summary.earnedMajor}학점 (${summary.ratios.majorPct}%)</span>
+            <span><strong style="color:#16a34a;">■</strong> 교양 ${summary.earnedGE}학점 (${summary.ratios.gePct}%)</span>
+            <span><strong style="color:#7c3aed;">■</strong> 일반선택 ${summary.earnedElective}학점 (${summary.ratios.electivePct}%)</span>
+            <span><strong style="color:#94a3b8;">■</strong> 잔여 ${summary.remainTotal}학점</span>
+          </div>
+        </div>
+
+        <!-- 3. 학기별 이수학점 막대그래프 + 기준선 -->
+        <div style="margin-bottom:0.95rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.3rem; margin-bottom:0.4rem;">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--gray-800);">학기별 이수학점 추이</span>
+            <span style="font-size:0.71rem; color:#dc2626; font-weight:600;">│ 빨간 점선: ${lim.isMedical ? '의학과' : '일반'} ${lim.max}학점 기준선</span>
+          </div>
+          ${semRowsHtml}
+        </div>
+
+        <!-- 4. F · NP · C+ 이하 경고 요약 -->
+        <div style="padding-top:0.6rem; border-top:1px dashed var(--border);">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--gray-800); margin-bottom:0.35rem;">F · NP · C+ 이하 및 한도 경고 요약</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
+            ${warnItems.join('')}
+          </div>
+          <div style="margin-top:0.35rem; font-size:0.71rem; color:var(--gray-500);">
+            ※ 출처: 2026 대학안내책자 p.11(수강한도), p.326(C+ 이하 재이수·A0 상한), p.333(졸업학점) / 실제 사정은 학교 포털 확인
+          </div>
+        </div>
+      `;
     }
 
     /* =========================================================================
