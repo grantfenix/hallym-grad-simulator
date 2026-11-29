@@ -43,6 +43,7 @@ yarn-error.log*
 # Local presentations & backups (not tracked on GitHub)
 ppt/
 scratch/
+information/
 
 # Operating System Files
 .DS_Store

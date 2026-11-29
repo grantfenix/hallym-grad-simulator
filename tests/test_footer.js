@@ -54,6 +54,30 @@ if (!readme.includes(targetNotice)) {
 if (!readme.includes('저작권자: 유아미')) {
   throw new Error("README.md must specify '저작권자: 유아미'");
 }
-console.log('[PASS] README.md verified');
+const readmeChecks = [
+  'https://grantfenix.github.io/hallym-grad-simulator/',
+  '38개 전공',
+  '130개',
+  '1,706',
+  '5,162',
+  '67종',
+  '한림대학교 공식 서비스가 아닌',
+  'MIT License'
+];
+for (const token of readmeChecks) {
+  if (!readme.includes(token)) {
+    throw new Error(`README.md missing required up-to-date info: ${token}`);
+  }
+}
+console.log('[PASS] README.md verified (latest metrics, GitHub Pages URL, disclaimer)');
 
-console.log('\n ALL FOOTER & COPYRIGHT TESTS PASSED (100%)!');
+// 4. Check .gitignore protects local information/ folder
+console.log('\n--- 4. Check .gitignore information/ exclusion ---');
+const gitignorePath = path.resolve(__dirname, '../.gitignore');
+const gitignore = fs.readFileSync(gitignorePath, 'utf8');
+if (!/^information\/\s*$/m.test(gitignore)) {
+  throw new Error('.gitignore must include information/ to prevent committing local source PDFs');
+}
+console.log('[PASS] .gitignore excludes information/ cleanly');
+
+console.log('\n ALL FOOTER, README & GITIGNORE TESTS PASSED (100%)!');
