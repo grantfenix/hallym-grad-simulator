@@ -3277,10 +3277,23 @@
                 <span id="diag-summary-stu-type">재학생 (2025학번)</span>
               </div>
             </div>
-            <div class="diag-summary-actions no-print">
+            <div class="diag-summary-actions no-print" style="display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; max-width: 100%;">
               <button id="btn-print-grad-report" class="btn btn-outline" style="border-color: #0284c7; color: #0284c7; font-weight: 700; font-size: 0.82rem; padding: 0.4rem 0.9rem;" onclick="printGraduationReport()" title="현재 졸업 요건 진단 결과를 A4 규격 인쇄 또는 PDF로 저장합니다">
                 <span>🖨️</span> 진단 결과 인쇄 / PDF 저장
               </button>
+              <button id="btn-export-csv" type="button" class="btn btn-outline" style="border-color: #0f766e; color: #0f766e; font-weight: 700; font-size: 0.8rem; padding: 0.38rem 0.7rem;" onclick="exportGraduationData('csv')" title="이수 과목 및 졸업 요약을 Excel 호환 CSV(UTF-8 BOM)로 로컬 저장합니다">
+                <span>📊</span> CSV
+              </button>
+              <button id="btn-export-json" type="button" class="btn btn-outline" style="border-color: #4f46e5; color: #4f46e5; font-weight: 700; font-size: 0.8rem; padding: 0.38rem 0.7rem;" onclick="exportGraduationData('json')" title="프로필·과목·바구니·진단 스냅샷을 JSON 파일로 로컬 백업합니다">
+                <span>🗂️</span> JSON
+              </button>
+              <button id="btn-export-txt" type="button" class="btn btn-outline" style="border-color: #334155; color: #334155; font-weight: 700; font-size: 0.8rem; padding: 0.38rem 0.7rem;" onclick="exportGraduationData('txt')" title="지도교수·교학팀 상담용 텍스트 요약서를 로컬 저장합니다">
+                <span>📄</span> TXT 상담요약
+              </button>
+              <label for="export-privacy-mask" style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.76rem; color: var(--gray-700); background: var(--gray-50); border: 1px solid var(--border); border-radius: 6px; padding: 0.32rem 0.55rem; cursor: pointer; user-select: none;">
+                <input type="checkbox" id="export-privacy-mask" checked style="margin: 0; accent-color: #0284c7;" />
+                <span>🔒 학번·성명 마스킹</span>
+              </label>
             </div>
           </div>
 
@@ -10562,6 +10575,256 @@ ${rawText}`;
       if (typeof window !== 'undefined' && typeof window.print === 'function') {
         window.print();
       }
+    }
+
+    /* =========================================================================
+       LOCAL CLIENT-SIDE EXPORT (Phase 3-7a: CSV / JSON / TXT + Privacy Masking)
+       ========================================================================= */
+    function maskStudentId(studentId) {
+      const s = String(studentId || '').trim();
+      if (!s) return '****';
+      if (s.length >= 4) return s.slice(0, 4) + '****';
+      return '****';
+    }
+
+    function maskStudentName(name) {
+      const s = String(name || '').trim();
+      if (!s) return '비공개';
+      if (s.length === 1) return '*';
+      if (s.length === 2) return s[0] + '*';
+      return s[0] + '*'.repeat(s.length - 2) + s[s.length - 1];
+    }
+
+    function buildExportFilename(major, ext, dateObj) {
+      const now = dateObj instanceof Date ? dateObj : new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const safeMajor = String(major || '전공미지정')
+        .replace(/[\\/:*?"<>|\s]+/g, '_')
+        .replace(/^_+|_+$/g, '') || '전공미지정';
+      const safeExt = String(ext || 'txt').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return `hallym_grad_${safeMajor}_${y}${m}${d}.${safeExt}`;
+    }
+
+    function escapeCsvCell(val) {
+      const str = String(val === null || val === undefined ? '' : val);
+      if (/[",\r\n]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    function buildExportSnapshot(options) {
+      const opts = options || {};
+      const maskCheckbox = typeof document !== 'undefined' ? document.getElementById('export-privacy-mask') : null;
+      const maskPrivacy = typeof opts.maskPrivacy === 'boolean'
+        ? opts.maskPrivacy
+        : (maskCheckbox ? Boolean(maskCheckbox.checked) : true);
+
+      const u = opts.user || currentUser || {
+        studentId: '20250000',
+        name: '비공개',
+        major: '경영학과',
+        admissionYear: 2025,
+        studentType: '재학생',
+        majorType: 'single',
+        track: 'none'
+      };
+      const courses = Array.isArray(opts.courses) ? opts.courses : (Array.isArray(activeUserCourses) ? activeUserCourses : []);
+      const basket = Array.isArray(opts.basket) ? opts.basket : (Array.isArray(basketCourses) ? basketCourses : []);
+      const metrics = typeof calculateMetrics === 'function' ? calculateMetrics(courses) : {
+        reqTotalCredits: 130, reqMajor: 60, reqGE: 26,
+        earnedTotal: 0, expTotal: 0, earnedMajor: 0, earnedGE: 0, gpa: '0.00'
+      };
+      const semLimit = typeof getSemesterMaxCredits === 'function' ? getSemesterMaxCredits(u) : { min: 12, max: 18, honorMax: 21 };
+      const now = opts.now instanceof Date ? opts.now : new Date();
+
+      const reqTotal = Number(metrics.reqTotalCredits) || 130;
+      const reqMajor = Number(metrics.reqMajor) || 60;
+      const reqGE = Number(metrics.reqGE) || 26;
+      const earnedTotal = Number(metrics.earnedTotal) || 0;
+      const expTotal = Number(metrics.expTotal) || earnedTotal;
+      const earnedMajor = Number(metrics.earnedMajor) || 0;
+      const earnedGE = Number(metrics.earnedGE) || 0;
+      const remainTotal = Math.max(0, reqTotal - expTotal);
+      const remainMajor = Math.max(0, reqMajor - earnedMajor);
+      const remainGE = Math.max(0, reqGE - earnedGE);
+      const progressPct = reqTotal > 0 ? Math.min(100, Number(((expTotal / reqTotal) * 100).toFixed(1))) : 0;
+
+      const failedCourses = courses.filter(c => ['F', 'NP', 'N/P', 'FA', 'U'].includes(String(c.grade || '').trim().toUpperCase()));
+      const retakeableCourses = courses.filter(c => ['C+', 'C0', 'C', 'D+', 'D0', 'D'].includes(String(c.grade || '').trim().toUpperCase()));
+      const basketTotal = basket.reduce((sum, b) => sum + (Number(b.credits) || 0), 0);
+
+      const warnings = [];
+      if (remainTotal > 0) warnings.push(`총 졸업학점 ${remainTotal}학점 부족 (기준 ${reqTotal}학점)`);
+      if (remainMajor > 0) warnings.push(`주전공 학점 ${remainMajor}학점 부족 (기준 ${reqMajor}학점)`);
+      if (remainGE > 0) warnings.push(`교양 학점 ${remainGE}학점 부족 (기준 ${reqGE}학점)`);
+      if (failedCourses.length > 0) warnings.push(`F/NP(0학점) 과목 ${failedCourses.length}건 존재`);
+      if (retakeableCourses.length > 0) warnings.push(`C+ 이하 재이수 가능 과목 ${retakeableCourses.length}건 (재이수 상한 A0, 동일과목 최대 2회)`);
+      if (basketTotal > semLimit.max) warnings.push(`수강 바구니 ${basketTotal}학점 (정규학기 한도 ${semLimit.max}학점 초과, 3.75↑ ${semLimit.honorMax}학점)`);
+
+      return {
+        meta: {
+          app: 'Hallym University Graduation Simulator',
+          formatVersion: '1.0.0',
+          exportedAt: now.toISOString(),
+          privacyMasked: maskPrivacy,
+          localOnly: true,
+          disclaimer: '로컬 브라우저에서 생성된 시뮬레이션 참고 자료입니다. 최종 졸업 사정은 학교 통합정보시스템 및 소속 교학팀에서 확인하세요.'
+        },
+        profile: {
+          studentId: maskPrivacy ? maskStudentId(u.studentId) : String(u.studentId || ''),
+          name: maskPrivacy ? maskStudentName(u.name) : String(u.name || ''),
+          major: u.major || '경영학과',
+          admissionYear: u.admissionYear || 2025,
+          studentType: u.studentType || '재학생',
+          majorType: u.majorType || 'single',
+          doubleMajorName: u.doubleMajorName || null,
+          track: u.track || 'none'
+        },
+        diagnosis: {
+          reqTotalCredits: reqTotal,
+          earnedTotal,
+          expectedTotal: expTotal,
+          remainTotal,
+          progressPct,
+          reqMajor,
+          earnedMajor,
+          remainMajor,
+          reqGE,
+          earnedGE,
+          remainGE,
+          gpa: metrics.gpa || '0.00',
+          semesterLimit: { min: semLimit.min, max: semLimit.max, honorMax: semLimit.honorMax },
+          basketCredits: basketTotal,
+          failedCount: failedCourses.length,
+          retakeableCount: retakeableCourses.length,
+          warnings
+        },
+        courses: courses.map(c => ({
+          code: c.code || '',
+          title: c.title || '',
+          cat: c.cat || '',
+          credits: Number(c.credits) || 0,
+          grade: c.grade || '',
+          semester: c.semester || '미기재',
+          status: String(c.grade || '').includes('수강') ? '수강중' : (['F', 'NP', 'N/P', 'FA', 'U'].includes(String(c.grade || '').trim().toUpperCase()) ? '미취득(F/NP)' : '취득')
+        })),
+        basket: basket.map(b => ({
+          code: b.code || '',
+          title: b.title || '',
+          cat: b.cat || '',
+          credits: Number(b.credits) || 0,
+          isDuplicate: Boolean(b.isDuplicate)
+        })),
+        sources: [
+          'information/[한림대학교] 2026학년도 대학안내책자.pdf [p.11, p.326, p.333]',
+          'information/졸업.txt [L89-L99]',
+          'information/수강신청.txt [L39-L42]',
+          'information/재이수 및 대체재이수.txt [L7-L72]'
+        ]
+      };
+    }
+
+    function generateExportCsv(snapshot) {
+      const p = snapshot.profile;
+      const d = snapshot.diagnosis;
+      const rows = [
+        ['구분', '항목', '값'],
+        ['프로필', '전공', p.major],
+        ['프로필', '학번', p.studentId],
+        ['프로필', '성명', p.name],
+        ['프로필', '입학년도/학적', `${p.admissionYear}학번 / ${p.studentType}`],
+        ['프로필', '개인정보 마스킹', snapshot.meta.privacyMasked ? 'ON' : 'OFF'],
+        ['진단요약', '총 취득(예정) / 기준 학점', `${d.expectedTotal} / ${d.reqTotalCredits}학점 (진행률 ${d.progressPct}%, 잔여 ${d.remainTotal}학점)`],
+        ['진단요약', '전공 취득 / 기준 학점', `${d.earnedMajor} / ${d.reqMajor}학점 (잔여 ${d.remainMajor}학점)`],
+        ['진단요약', '교양 취득 / 기준 학점', `${d.earnedGE} / ${d.reqGE}학점 (잔여 ${d.remainGE}학점)`],
+        ['진단요약', '정규학기 수강 한도', `최저 ${d.semesterLimit.min}학점 ~ 최대 ${d.semesterLimit.max}학점 (직전 3.75↑ ${d.semesterLimit.honorMax}학점)`],
+        ['진단요약', '내보내기 일시', snapshot.meta.exportedAt],
+        [],
+        ['과목코드', '과목명', '이수구분', '학점', '성적', '이수학기', '상태']
+      ];
+      snapshot.courses.forEach(c => {
+        rows.push([c.code, c.title, c.cat, c.credits, c.grade, c.semester, c.status]);
+      });
+      return '\uFEFF' + rows.map(r => r.map(escapeCsvCell).join(',')).join('\r\n');
+    }
+
+    function generateExportJson(snapshot) {
+      return JSON.stringify(snapshot, null, 2);
+    }
+
+    function generateExportTxt(snapshot) {
+      const p = snapshot.profile;
+      const d = snapshot.diagnosis;
+      const lines = [
+        '==================================================',
+        '  한림대학교 졸업 요건 진단 상담 요약서 (로컬 생성)',
+        '==================================================',
+        `출력 일시   : ${snapshot.meta.exportedAt}`,
+        `전공 / 학적 : ${p.major} / ${p.admissionYear}학번 (${p.studentType})`,
+        `학번 / 성명 : ${p.studentId} / ${p.name} (개인정보 마스킹: ${snapshot.meta.privacyMasked ? 'ON' : 'OFF'})`,
+        `선택 트랙   : ${p.track && p.track !== 'none' ? p.track : '미선택'}`,
+        '',
+        '[1. 졸업 진행률 및 학점 요약]',
+        `- 총 학점   : ${d.expectedTotal} / ${d.reqTotalCredits}학점 (확정 ${d.earnedTotal}학점, 진행률 ${d.progressPct}%, 부족 ${d.remainTotal}학점)`,
+        `- 주전공    : ${d.earnedMajor} / ${d.reqMajor}학점 (부족 ${d.remainMajor}학점)`,
+        `- 교양      : ${d.earnedGE} / ${d.reqGE}학점 (부족 ${d.remainGE}학점)`,
+        `- 정규학기 한도 : 최저 ${d.semesterLimit.min}학점 ~ 최대 ${d.semesterLimit.max}학점 (직전 3.75↑ 최대 ${d.semesterLimit.honorMax}학점)`,
+        `- 이수 과목 : 총 ${snapshot.courses.length}과목 / 수강 바구니 ${snapshot.basket.length}과목 (${d.basketCredits}학점)`,
+        '',
+        '[2. 주요 경고 및 확인 사항]'
+      ];
+      if (d.warnings.length === 0) {
+        lines.push('- 현재 기준 주요 학점 부족 또는 경고 항목이 없습니다.');
+      } else {
+        d.warnings.forEach((w, idx) => lines.push(`${idx + 1}. ${w}`));
+      }
+      lines.push('');
+      lines.push('[3. 공식 출처 및 유의사항]');
+      snapshot.sources.forEach(s => lines.push(`- ${s}`));
+      lines.push(`※ ${snapshot.meta.disclaimer}`);
+      return lines.join('\n');
+    }
+
+    function exportGraduationData(format) {
+      const fmt = String(format || 'txt').toLowerCase();
+      const snapshot = buildExportSnapshot();
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+      let ext = 'txt';
+
+      if (fmt === 'csv') {
+        content = generateExportCsv(snapshot);
+        mime = 'text/csv;charset=utf-8';
+        ext = 'csv';
+      } else if (fmt === 'json') {
+        content = generateExportJson(snapshot);
+        mime = 'application/json;charset=utf-8';
+        ext = 'json';
+      } else {
+        content = generateExportTxt(snapshot);
+        mime = 'text/plain;charset=utf-8';
+        ext = 'txt';
+      }
+
+      const filename = buildExportFilename(snapshot.profile.major, ext);
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      if (typeof showToast === 'function') {
+        showToast(`${filename} 파일이 로컬로 저장되었습니다.`, 'success');
+      }
+      return { filename, mime, content, snapshot };
     }
 
     /* =========================================================================
