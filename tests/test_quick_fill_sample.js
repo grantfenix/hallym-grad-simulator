@@ -155,6 +155,82 @@ if (global.parsedCourseItems.length === 8 && global.parsedCourseItems.some(c => 
   process.exit(1);
 }
 
+// Test Case D: PDF Upload Guidance, Editable Review Fields, Low-Confidence Badge & Pre-Save Gate
+console.log("\n--- 4. PDF Upload Guidance & Editable Review UX ---");
+const pdfUxChecks = [
+  'id="tab1-pdf-guide-tip"',
+  'id="pdf-upload-guide-box"',
+  '텍스트 기반 PDF',
+  '사진·스크린샷·흐릿한 스캔 PDF',
+  '과목명·과목코드·학점·이수구분·학기·성적',
+  '개인정보가 포함된 PDF는 업로드 전 필요한 경우 가릴 수',
+  '인식 결과는 반드시 사용자가 직접 확인·수정',
+  'id="pdf-review-warning-banner"',
+  'id="pdf-review-confirmed"',
+  '확인 필요',
+  '과목코드'
+];
+for (const token of pdfUxChecks) {
+  if (!html.includes(token)) {
+    console.error(`[FAIL] Case D missing PDF upload/review UX token: ${token}`);
+    process.exit(1);
+  }
+}
+
+if (!isPdfItemNeedsReview({ title: '경영학원론', semester: '2025-1', confidence: 'low' })) {
+  console.error("[FAIL] Case D: low confidence item must be flagged as needsReview");
+  process.exit(1);
+}
+if (!isPdfItemNeedsReview({ title: '', semester: '2025-1', confidence: 'high' })) {
+  console.error("[FAIL] Case D: missing title must be flagged as needsReview");
+  process.exit(1);
+}
+if (isPdfItemNeedsReview({ title: '경영학원론', semester: '2025-1', confidence: 'high', needsReview: false })) {
+  console.error("[FAIL] Case D: clean high-confidence item should not be flagged as needsReview");
+  process.exit(1);
+}
+
+const sumFail = buildPdfReviewSummary([], []);
+const sumWarn = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', confidence: 'low', isDuplicate: true }], ['unparsed line']);
+const sumOk = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', confidence: 'high', needsReview: false, isDuplicate: false }], []);
+if (sumFail.level !== 'error' || sumWarn.level !== 'warn' || sumOk.level !== 'ok') {
+  console.error("[FAIL] Case D: buildPdfReviewSummary levels mismatch", sumFail.level, sumWarn.level, sumOk.level);
+  process.exit(1);
+}
+
+// Editable code + delete + add
+const firstId = global.parsedCourseItems[0].id;
+updateParsedCourseItem(firstId, 'code', '301999');
+if (global.parsedCourseItems[0].code !== '301999') {
+  console.error("[FAIL] Case D: updateParsedCourseItem failed to update code");
+  process.exit(1);
+}
+const beforeLen = global.parsedCourseItems.length;
+addBlankParsedCourseRow();
+if (global.parsedCourseItems.length !== beforeLen + 1) {
+  console.error("[FAIL] Case D: addBlankParsedCourseRow failed");
+  process.exit(1);
+}
+removeParsedCourseItem(global.parsedCourseItems[0].id);
+if (global.parsedCourseItems.length !== beforeLen) {
+  console.error("[FAIL] Case D: removeParsedCourseItem failed");
+  process.exit(1);
+}
+
+// Pre-save review gate check
+let lastAlertMsg = '';
+global.alert = (m) => { lastAlertMsg = m; };
+global.currentUser = { studentId: '20250000', name: '유아미', major: '경영학과' };
+const chkEl = mockDom.getElementById('pdf-review-confirmed');
+chkEl.type = 'checkbox';
+chkEl.checked = false;
+saveParsedCoursesToUser();
+if (!lastAlertMsg.includes('저장 전 검토')) {
+  console.error("[FAIL] Case D: saveParsedCoursesToUser must enforce pre-save review confirmation checkbox");
+  process.exit(1);
+}
+console.log("[PASS] Case D: PDF 업로드 안내·과목코드 편집·확인 필요 배지·실패/일부/중복 경고·저장 전 검토 단계 검증 완료");
+
 console.log("\n==============================================");
 console.log(" ALL SAMPLE QUICK-FILL TESTS PASSED (100%)! ");
 console.log("==============================================");
