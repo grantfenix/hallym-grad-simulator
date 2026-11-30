@@ -2314,38 +2314,79 @@
       position: fixed;
       right: 1.15rem;
       bottom: 1.25rem;
-      z-index: 1500;
+      z-index: 2700;
+      min-height: 44px;
       background: linear-gradient(135deg, #0369a1, #0ea5e9);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
       border-radius: 9999px;
-      padding: 0.68rem 1.05rem;
+      padding: 0.65rem 1.05rem;
       font-size: 0.85rem;
       font-weight: 700;
-      cursor: pointer;
+      cursor: grab;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-      touch-action: manipulation;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.34);
+      transition: box-shadow 0.18s ease;
+      touch-action: none;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+    .rag-fab-btn.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.45);
+    }
     .rag-fab-btn:hover {
-      transform: translateY(-2px);
       box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
     }
+    /* Non-blocking Floating AI Chat Widget (does NOT cover service screen) */
+    #rag-assistant-modal.rag-floating-widget {
+      position: fixed;
+      top: auto;
+      left: auto;
+      right: 1.15rem;
+      bottom: 4.85rem;
+      width: 420px;
+      max-width: calc(100vw - 1.5rem);
+      height: 540px;
+      min-width: 320px;
+      min-height: 360px;
+      max-height: 78vh;
+      max-height: 78dvh;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 0;
+      display: none;
+      align-items: stretch;
+      justify-content: stretch;
+      z-index: 2600;
+      resize: both;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    #rag-assistant-modal.rag-floating-widget.rag-dragged {
+      right: auto;
+      bottom: auto;
+    }
     .rag-modal-window {
-      max-width: 680px;
-      width: 94%;
-      max-height: 90vh;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 92vh;
+      max-height: 92dvh;
       padding: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+      animation: none;
     }
     .rag-modal-window.rag-dragged {
-      position: fixed;
       margin: 0;
       animation: none;
     }
@@ -2782,9 +2823,28 @@
         padding: 0.55rem 0.82rem;
         font-size: 0.78rem;
       }
-      #rag-assistant-modal {
+      #rag-assistant-modal.rag-floating-widget {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 58vh;
+        height: 58dvh;
+        min-height: 280px;
+        max-height: 62vh;
+        max-height: 62dvh;
         align-items: flex-end;
         padding: 0;
+        resize: none;
+        border-radius: 18px 18px 0 0;
+      }
+      #rag-assistant-modal.rag-floating-widget.rag-dragged {
+        width: calc(100vw - 12px);
+        max-width: calc(100vw - 12px);
+        border-radius: 16px;
       }
       .rag-modal-window {
         width: 100%;
@@ -2792,10 +2852,6 @@
         border-radius: 18px 18px 0 0;
         max-height: 92vh;
         max-height: 92dvh;
-      }
-      .rag-modal-window.rag-dragged {
-        width: 96%;
-        border-radius: 16px;
       }
       .rag-modal-header {
         padding: 0.8rem 0.9rem;
@@ -3232,7 +3288,7 @@
   </div>
 
   <!-- AI Academic RAG Assistant Modal (🤖 한림 AI 학사 도우미) - 최상위 배치, 기존 4탭과 독립 -->
-  <div id="rag-assistant-modal" class="modal-backdrop no-print" style="display: none; z-index: 2600;" onclick="handleRagModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="rag-modal-title">
+  <div id="rag-assistant-modal" class="rag-floating-widget no-print" style="display: none; z-index: 2600;" role="dialog" aria-modal="false" aria-labelledby="rag-modal-title">
     <div class="modal-window rag-modal-window" onclick="event.stopPropagation()">
       <div id="rag-modal-header" class="rag-modal-header" title="드래그하여 창 위치를 이동할 수 있습니다">
         <div style="min-width: 0;">
@@ -12269,13 +12325,162 @@ ${rawText}`;
       };
     }
 
+    const RAG_FAB_POS_KEY = 'hallym_rag_fab_pos_v1';
+    let ragFabSuppressClick = false;
+    let ragFabDragInitialized = false;
+
+    function clampRagFabPosition(left, top, btnW, btnH, viewportW, viewportH) {
+      const pad = viewportW <= 540 ? 6 : 8;
+      const maxLeft = Math.max(pad, viewportW - btnW - pad);
+      const maxTop = Math.max(pad, viewportH - btnH - pad);
+      return {
+        left: Math.min(Math.max(pad, Math.round(left)), Math.round(maxLeft)),
+        top: Math.min(Math.max(pad, Math.round(top)), Math.round(maxTop))
+      };
+    }
+
+    function saveRagFabPosition(left, top) {
+      safeStorageSet(RAG_FAB_POS_KEY, { left: Math.round(left), top: Math.round(top) });
+    }
+
+    function restoreRagFabPosition() {
+      const fab = document.getElementById('btn-rag-fab');
+      if (!fab) return;
+      const saved = safeStorageGet(RAG_FAB_POS_KEY, null);
+      if (!saved || typeof saved.left !== 'number' || typeof saved.top !== 'number') return;
+      const rect = (typeof fab.getBoundingClientRect === 'function') ? fab.getBoundingClientRect() : { width: 132, height: 44 };
+      const pos = clampRagFabPosition(saved.left, saved.top, rect.width || 132, rect.height || 44, window.innerWidth || 1280, window.innerHeight || 800);
+      fab.style.left = pos.left + 'px';
+      fab.style.top = pos.top + 'px';
+      fab.style.right = 'auto';
+      fab.style.bottom = 'auto';
+    }
+
+    function initRagFabDrag() {
+      if (ragFabDragInitialized) return;
+      const fab = document.getElementById('btn-rag-fab');
+      if (!fab || typeof fab.addEventListener !== 'function') return;
+      ragFabDragInitialized = true;
+
+      let active = false;
+      let moved = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function start(cx, cy) {
+        const rect = fab.getBoundingClientRect();
+        active = true;
+        moved = false;
+        startX = cx;
+        startY = cy;
+        origLeft = rect.left;
+        origTop = rect.top;
+      }
+
+      function move(cx, cy) {
+        if (!active) return;
+        const dx = cx - startX;
+        const dy = cy - startY;
+        if (!moved && Math.hypot(dx, dy) < 6) return;
+        moved = true;
+        fab.classList.add('is-dragging');
+        const rect = fab.getBoundingClientRect();
+        const pos = clampRagFabPosition(origLeft + dx, origTop + dy, rect.width, rect.height, window.innerWidth, window.innerHeight);
+        fab.style.left = pos.left + 'px';
+        fab.style.top = pos.top + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+      }
+
+      function finish() {
+        if (!active) return;
+        active = false;
+        fab.classList.remove('is-dragging');
+        if (moved) {
+          ragFabSuppressClick = true;
+          const rect = fab.getBoundingClientRect();
+          saveRagFabPosition(rect.left, rect.top);
+          setTimeout(() => { ragFabSuppressClick = false; }, 120);
+        }
+      }
+
+      fab.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        start(e.clientX, e.clientY);
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!active) return;
+        if (moved) e.preventDefault();
+        move(e.clientX, e.clientY);
+      });
+      document.addEventListener('mouseup', finish);
+
+      fab.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        start(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!active || !e.touches || e.touches.length !== 1) return;
+        move(e.touches[0].clientX, e.touches[0].clientY);
+        if (moved) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('touchend', finish);
+      document.addEventListener('touchcancel', finish);
+    }
+
+    function handleRagFabClick(e) {
+      if (ragFabSuppressClick) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        return;
+      }
+      toggleRagModal();
+    }
+
+    function toggleRagModal() {
+      const modal = document.getElementById('rag-assistant-modal');
+      if (!modal) return;
+      if (modal.style.display === 'flex') {
+        closeRagModal();
+      } else {
+        openRagModal();
+      }
+    }
+
     function resetRagModalPosition() {
       const modal = document.getElementById('rag-assistant-modal');
-      const win = modal && modal.querySelector ? modal.querySelector('.rag-modal-window') : null;
-      if (!win) return;
-      if (win.classList) win.classList.remove('rag-dragged');
-      win.style.left = '';
-      win.style.top = '';
+      if (!modal) return;
+      if (modal.classList) modal.classList.remove('rag-dragged');
+      modal.style.left = '';
+      modal.style.top = '';
+      modal.style.right = '';
+      modal.style.bottom = '';
+    }
+
+    function positionRagPanelNearFab() {
+      const modal = document.getElementById('rag-assistant-modal');
+      const fab = document.getElementById('btn-rag-fab');
+      if (!modal || !fab) return;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 800;
+      if (vw <= 540) {
+        // Mobile 360px: clean partial bottom sheet so upper service screen stays visible
+        resetRagModalPosition();
+        return;
+      }
+      const saved = safeStorageGet(RAG_FAB_POS_KEY, null);
+      if (!saved || typeof saved.left !== 'number' || typeof saved.top !== 'number') {
+        resetRagModalPosition();
+        return;
+      }
+      const panelW = Math.min(420, vw - 24);
+      const panelH = Math.min(540, Math.round(vh * 0.78));
+      const preferredLeft = saved.left + 130 - panelW;
+      const preferredTop = saved.top - panelH - 12;
+      const pos = clampRagModalPosition(preferredLeft, preferredTop, panelW, panelH, vw, vh);
+      if (modal.classList) modal.classList.add('rag-dragged');
+      modal.style.left = pos.left + 'px';
+      modal.style.top = pos.top + 'px';
+      modal.style.right = 'auto';
+      modal.style.bottom = 'auto';
     }
 
     let ragDragInitialized = false;
@@ -12283,8 +12488,7 @@ ${rawText}`;
       if (ragDragInitialized) return;
       const header = document.getElementById('rag-modal-header');
       const modal = document.getElementById('rag-assistant-modal');
-      const win = modal && modal.querySelector ? modal.querySelector('.rag-modal-window') : null;
-      if (!header || !win || typeof header.addEventListener !== 'function') return;
+      if (!header || !modal || typeof header.addEventListener !== 'function') return;
       ragDragInitialized = true;
 
       let dragging = false;
@@ -12292,22 +12496,24 @@ ${rawText}`;
 
       function beginDrag(clientX, clientY, target) {
         if (target && target.closest && target.closest('button')) return;
-        const rect = win.getBoundingClientRect();
+        const rect = modal.getBoundingClientRect();
         dragging = true;
         startX = clientX;
         startY = clientY;
         origLeft = rect.left;
         origTop = rect.top;
-        win.classList.add('rag-dragged');
+        modal.classList.add('rag-dragged');
         header.classList.add('is-dragging');
         const pos = clampRagModalPosition(origLeft, origTop, rect.width, rect.height, window.innerWidth, window.innerHeight);
-        win.style.left = pos.left + 'px';
-        win.style.top = pos.top + 'px';
+        modal.style.left = pos.left + 'px';
+        modal.style.top = pos.top + 'px';
+        modal.style.right = 'auto';
+        modal.style.bottom = 'auto';
       }
 
       function moveDrag(clientX, clientY) {
         if (!dragging) return;
-        const rect = win.getBoundingClientRect();
+        const rect = modal.getBoundingClientRect();
         const pos = clampRagModalPosition(
           origLeft + (clientX - startX),
           origTop + (clientY - startY),
@@ -12316,8 +12522,8 @@ ${rawText}`;
           window.innerWidth,
           window.innerHeight
         );
-        win.style.left = pos.left + 'px';
-        win.style.top = pos.top + 'px';
+        modal.style.left = pos.left + 'px';
+        modal.style.top = pos.top + 'px';
       }
 
       function endDrag() {
@@ -12353,7 +12559,7 @@ ${rawText}`;
     function openRagModal() {
       const modal = document.getElementById('rag-assistant-modal');
       if (!modal) return;
-      resetRagModalPosition();
+      positionRagPanelNearFab();
       renderRagContextAndChips();
       restoreRagChatHistory();
       modal.style.display = 'flex';
@@ -12562,6 +12768,8 @@ ${rawText}`;
       await loadGyoyangRules();
       ensureDefaultDemoUser();
       checkDemoModeUrl();
+      restoreRagFabPosition();
+      initRagFabDrag();
 
       const currentUserId = safeStorageGet('hallym_current_user_id', null);
       const users = getUsers();
@@ -12581,7 +12789,7 @@ ${rawText}`;
     });
   </script>
   <!-- Floating AI Academic Assistant Button (🤖 AI 학사 도우미) -->
-  <button id="btn-rag-fab" type="button" class="rag-fab-btn no-print" onclick="openRagModal()" aria-label="AI 학사 도우미 열기" title="한림대 공식 자료 기반 AI 학사 도우미">
+  <button id="btn-rag-fab" type="button" class="rag-fab-btn no-print" onclick="handleRagFabClick(event)" aria-label="AI 학사 도우미 열기/닫기 (드래그 이동 가능)" title="클릭하여 AI 학사 도우미 열기/닫기 · 드래그하여 위치 이동">
     <span>🤖</span>
     <span>AI 학사 도우미</span>
   </button>

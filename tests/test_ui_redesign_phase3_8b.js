@@ -70,6 +70,7 @@ function makeEl(id) {
     value: '',
     attrs: {},
     style: { display: '' },
+    focus() {},
     setAttribute(k, v) { this.attrs[k] = v; },
     classList: { toggle: () => {}, add: () => {}, remove: () => {}, contains: () => false },
     appendChild: () => {}
@@ -239,5 +240,34 @@ assert.strictEqual(domMock.getElementById('login-remember-id').checked, true);
 syncSavedStudentId('20259999', false);
 assert.strictEqual(sandbox.localStorage.getItem('hallym_saved_student_id'), null);
 console.log('[PASS] 9. 회원가입 한국어 사전 검증(중복·불일치·누락) 및 학번 저장(동의 전용·비밀번호 미저장) 검증');
+
+// 9. Floating AI Widget (Non-blocking compact panel, Desktop resize, Mobile partial bottom sheet, Draggable FAB + localStorage position)
+assert(html.includes('class="rag-floating-widget no-print"'), 'RAG panel must use non-blocking .rag-floating-widget');
+assert(html.includes('aria-modal="false"'), 'Floating widget must NOT block background page (aria-modal="false")');
+assert(html.includes('resize: both;'), 'Desktop floating chat panel must support resize: both');
+assert(html.includes('height: 58dvh;') && html.includes('max-height: 62dvh;'), 'Mobile 360px panel must leave upper service screen visible (<= 62dvh)');
+assert(html.includes('onclick="handleRagFabClick(event)"'), 'FAB must distinguish drag vs click');
+
+const clampRagFabPosition = vm.runInContext('clampRagFabPosition', sandbox);
+const saveRagFabPosition = vm.runInContext('saveRagFabPosition', sandbox);
+const restoreRagFabPosition = vm.runInContext('restoreRagFabPosition', sandbox);
+const toggleRagModal = vm.runInContext('toggleRagModal', sandbox);
+
+const clampedFabMobile = clampRagFabPosition(-20, 900, 130, 44, 360, 780);
+assert.strictEqual(clampedFabMobile.left, 6);
+assert.strictEqual(clampedFabMobile.top, 730);
+
+saveRagFabPosition(120, 420);
+restoreRagFabPosition();
+assert.strictEqual(domMock.getElementById('btn-rag-fab').style.left, '120px');
+assert.strictEqual(domMock.getElementById('btn-rag-fab').style.top, '420px');
+
+const modalEl = domMock.getElementById('rag-assistant-modal');
+modalEl.style.display = 'none';
+toggleRagModal();
+assert.strictEqual(modalEl.style.display, 'flex', 'toggleRagModal must open floating panel');
+toggleRagModal();
+assert.strictEqual(modalEl.style.display, 'none', 'toggleRagModal must close floating panel');
+console.log('[PASS] 10. 플로팅 AI 위젯(비차단 컴팩트 패널·데스크톱 리사이즈·모바일 58dvh 하단 시트·FAB 드래그 위치 저장/복원) 검증');
 
 console.log('\n>>> ALL PHASE 3-8b AI ASSISTANT REDESIGN TESTS PASSED! <<<');
