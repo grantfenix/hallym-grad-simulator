@@ -1649,6 +1649,31 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .badge-pdf-noncourse {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pdf-portal-steps {
+      margin: 0.35rem 0 0 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      font-size: 0.76rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .pdf-portal-note {
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      color: #64748b;
+    }
     .pdf-review-confirm-row {
       display: flex;
       align-items: center;
@@ -3854,13 +3879,26 @@
               <span>📘 성적표 PDF 업로드 안내 (권장 형식 · 개인정보 · 저장 전 검토)</span>
               <span class="ui-accordion-chevron">▾</span>
             </summary>
-            <ul class="pdf-guide-list" style="margin-top: 0.45rem; padding-bottom: 0.2rem;">
+            <ul class="pdf-guide-list" style="margin-top: 0.45rem;">
               <li><strong>텍스트 기반 PDF 권장:</strong> 한림대학교 포털에서 다운로드한 디지털 PDF가 가장 정확하게 인식됩니다.</li>
               <li><strong>스캔·사진 주의:</strong> 사진·스크린샷·흐릿한 스캔 PDF는 OCR 인식률이 낮아질 수 있습니다.</li>
               <li><strong>필수 항목 선명도:</strong> 과목명·과목코드·학점·이수구분·학기·성적이 잘 보이는 PDF를 권장합니다.</li>
               <li><strong>개인정보 보호:</strong> 개인정보가 포함된 PDF는 업로드 전 필요한 경우 가릴 수 있으며, 모든 분석은 내 브라우저에서만 처리됩니다(외부 전송 없음).</li>
               <li><strong>저장 전 필수 검토:</strong> 인식 결과는 반드시 사용자가 직접 확인·수정한 뒤 저장해주세요.</li>
             </ul>
+            <div style="margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px dashed #bfdbfe;">
+              <strong style="color: #0369a1; font-size: 0.77rem;">🧭 포털 성적표 PDF 다운로드 순서 (7단계)</strong>
+              <ol class="pdf-portal-steps">
+                <li><strong>한림대학교 포털 접속</strong> (<code>portal.hallym.ac.kr</code> 로그인)</li>
+                <li>상단/좌측 메뉴에서 <strong>[학사행정]</strong> 진입</li>
+                <li>하위 메뉴에서 <strong>[성적관리]</strong> 선택</li>
+                <li><strong>[전체성적조회/출력]</strong> 메뉴 클릭</li>
+                <li>화면 우측 상단 <strong>[출력]</strong> 또는 브라우저 <strong>[인쇄] → [PDF로 저장]</strong> 선택</li>
+                <li>브라우저 <strong>다운로드 폴더</strong>에서 저장된 <code>.pdf</code> 파일 확인</li>
+                <li>이 앱에서 <strong>[📄 성적표 PDF 업로드]</strong> 버튼으로 해당 PDF 업로드</li>
+              </ol>
+              <div class="pdf-portal-note">※ 포털 메뉴명·버튼 위치는 실제 화면에 따라 다를 수 있습니다.</div>
+            </div>
           </details>
         </div>
 
@@ -4924,7 +4962,7 @@
             </div>
           </div>
 
-          <!-- Prominent Upload Guidance Card (성적표 PDF 업로드 안내) -->
+          <!-- Prominent Upload Guidance Card (성적표 PDF 업로드 안내 + 7단계 포털 다운로드 경로) -->
           <div id="pdf-upload-guide-box" class="pdf-guide-card">
             <div class="pdf-guide-title">
               <span>📌</span> 성적표 PDF 업로드 안내
@@ -4933,9 +4971,25 @@
               <li>한림대학교 포털에서 다운로드한 <strong>텍스트 기반 PDF</strong>를 가장 권장합니다.</li>
               <li>사진·스크린샷·흐릿한 스캔 PDF는 인식률이 낮을 수 있습니다.</li>
               <li><strong>과목명·과목코드·학점·이수구분·학기·성적</strong>이 잘 보이는 PDF를 업로드해주세요.</li>
-              <li>개인정보가 포함된 PDF는 업로드 전 필요한 경우 가릴 수 있습니다. *(외부 서버 전송 없음)*</li>
+              <li>개인정보가 포함된 PDF는 업로드 전 필요한 경우 가릴 수 있습니다. (외부 서버 전송 없음)</li>
               <li><strong>인식 결과는 반드시 사용자가 직접 확인·수정</strong>한 뒤 저장해야 합니다.</li>
             </ul>
+            <details id="pdf-portal-steps-accordion" style="margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px dashed #bfdbfe;" open>
+              <summary style="cursor: pointer; font-weight: 800; font-size: 0.78rem; color: #0369a1; min-height: 36px; display: flex; align-items: center; justify-content: space-between;">
+                <span>🧭 한림포털 성적표 PDF 다운로드 7단계 경로</span>
+                <span class="ui-accordion-chevron">▾</span>
+              </summary>
+              <ol class="pdf-portal-steps">
+                <li><strong>한림대학교 포털 접속</strong> (<code>portal.hallym.ac.kr</code> 로그인)</li>
+                <li>상단/좌측 메뉴에서 <strong>[학사행정]</strong> 진입</li>
+                <li>하위 메뉴에서 <strong>[성적관리]</strong> 진입</li>
+                <li><strong>[전체성적조회/출력]</strong> 선택</li>
+                <li>우측 상단 <strong>[출력]</strong> → <strong>[PDF로 저장]</strong> 또는 브라우저 <strong>[인쇄] → [PDF로 저장]</strong> 선택</li>
+                <li>브라우저 <strong>다운로드 폴더</strong>에서 저장된 PDF 확인</li>
+                <li>아래 영역에 해당 PDF 업로드 후 인식 결과 검토·저장</li>
+              </ol>
+              <div class="pdf-portal-note">※ 포털 메뉴명과 버튼 위치는 실제 화면에 따라 다를 수 있습니다.</div>
+            </details>
           </div>
 
           <!-- Drop Zone (Drag & Drop Support) -->
@@ -8618,18 +8672,92 @@
       }
     }
 
+    const PDF_NON_COURSE_PATTERNS = [
+      /원본\s*확인\s*번호/i,
+      /문서\s*번호/i,
+      /발급\s*번호/i,
+      /발급\s*일(?:자)?/i,
+      /이\s*하\s*여\s*백/,
+      /취득\s*학점/,
+      /신청\s*학점/,
+      /평균\s*평점/,
+      /평점\s*평균/,
+      /총\s*이수\s*학기\s*수/,
+      /총\s*평점\s*평균/,
+      /총\s*이수\s*학점/,
+      /영어\s*사용\s*수업/,
+      /직인\s*생략/,
+      /한림대학교/,
+      /성적\s*증명서/,
+      /교무처장|총장|증명서\s*발급|위\s*사실을\s*증명|원본\s*대조|진위\s*확인/i,
+      /이수\s*년도|교과목명|학수\s*번호|이수\s*구분별|백분율/i,
+      /^(?:학번|성명|생년월일|소속|입학일자|학적상태|전공|과정)\s*[:：]?/,
+      /(?:https?:\/\/|www\.|portal\.hallym|cert\.hallym)/i,
+      /^\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}\s*일?$/,
+      /^(?:page\s*\d+|-\s*\d+\s*-|\d+\s*\/\s*\d+)$/i
+    ];
+
+    function isTranscriptNoiseLine(line) {
+      const s = String(line || '').trim();
+      if (!s || s.length < 2) return true;
+      if (/^[\d\s\-./:|_=+*#\[\]()]+$/.test(s)) return true;
+      return PDF_NON_COURSE_PATTERNS.some(re => re.test(s));
+    }
+
+    function normalizeOcrGradeToken(rawTok) {
+      const raw = String(rawTok || '').trim();
+      if (!raw) return { grade: null, corrected: false };
+      const upper = raw.toUpperCase();
+      const EXACT = ['A+', 'A0', 'B+', 'B0', 'C+', 'C0', 'D+', 'D0', 'F', 'P', 'NP', 'N/P', 'S', 'U', '수강중', '수강', 'ING'];
+      if (EXACT.includes(upper)) {
+        return { grade: normalizeGrade(upper), corrected: false };
+      }
+      // Common OCR misreads -> correct & ALWAYS flag for user review
+      const OCR_MAP = {
+        'AT': 'A+', 'A†': 'A+', 'A*': 'A+', 'A1': 'A+',
+        'AO': 'A0', 'A○': 'A0', 'Aㅇ': 'A0', '406': 'A0', '4O': 'A0', 'AQ': 'A0',
+        'BT': 'B+', 'B†': 'B+', 'B*': 'B+', '8+': 'B+',
+        'BO': 'B0', 'B○': 'B0', 'Bㅇ': 'B0', '80': 'B0',
+        'CT': 'C+', 'C†': 'C+', 'CO': 'C0', 'C○': 'C0',
+        'DT': 'D+', 'D†': 'D+', 'DO': 'D0', 'D○': 'D0'
+      };
+      if (OCR_MAP[upper]) {
+        return { grade: OCR_MAP[upper], corrected: true };
+      }
+      // Single letter A/B/C/D only if explicitly grade-like (flag as corrected/review)
+      if (['A', 'B', 'C', 'D'].includes(upper)) {
+        return { grade: normalizeGrade(upper), corrected: true };
+      }
+      return { grade: null, corrected: false };
+    }
+
+    function isLikelyNonCourse(item) {
+      if (!item) return true;
+      if (item.isLikelyNonCourse === true) return true;
+      const t = String(item.title || '').trim();
+      if (!t) return false;
+      if (isTranscriptNoiseLine(t)) return true;
+      if (t.length <= 1 || /^[\d.\-+/*()\[\]\s]+$/.test(t)) return true;
+      const hasKorOrAlpha = /[가-힣A-Za-z]{2,}/.test(t);
+      if (!hasKorOrAlpha) return true;
+      return false;
+    }
+
     function isPdfItemNeedsReview(item) {
       if (!item) return true;
       const missingTitle = !item.title || String(item.title).trim() === '';
-      const missingSem = !item.semester || String(item.semester).trim() === '';
-      const lowConf = item.needsReview === true || item.confidence === 'low' || (typeof item.confidence === 'number' && item.confidence < 0.8);
-      return missingTitle || missingSem || lowConf;
+      const missingSem = !item.semester || String(item.semester).trim() === '' || item.semester === '기타';
+      const missingGrade = !item.grade || String(item.grade).trim() === '';
+      const lowConf = item.needsReview === true || item.ocrCorrected === true || item.confidence === 'low' || (typeof item.confidence === 'number' && item.confidence < 0.8);
+      return missingTitle || missingSem || missingGrade || lowConf;
     }
 
     function buildPdfReviewSummary(items, unparsedLines) {
       const list = Array.isArray(items) ? items : [];
       const unparsed = Array.isArray(unparsedLines) ? unparsedLines : [];
-      const needsReviewCount = list.filter(isPdfItemNeedsReview).length;
+      const nonCourseCount = list.filter(isLikelyNonCourse).length;
+      const needsReviewCount = list.filter(i => !isLikelyNonCourse(i) && isPdfItemNeedsReview(i)).length;
+      const ocrCorrectedCount = list.filter(i => !!i.ocrCorrected).length;
       const dupCount = list.filter(i => !!i.isDuplicate).length;
       const messages = [];
       let level = 'ok';
@@ -8638,9 +8766,13 @@
         level = 'error';
         messages.push('⚠️ 자동 인식된 과목이 없습니다. 한림포털 텍스트 기반 PDF인지 확인하거나 [➕ 과목 직접 추가]로 입력해주세요.');
       } else {
-        if (needsReviewCount > 0 || unparsed.length > 0) {
+        if (nonCourseCount > 0) {
           level = 'warn';
-          messages.push(`⚠️ 일부 항목 확인 필요: 신뢰도 낮음·확인 필요 ${needsReviewCount}건${unparsed.length > 0 ? ` · 미인식 라인 ${unparsed.length}건` : ''}. 저장 전 과목명·과목코드·학점·성적을 꼭 검토해주세요.`);
+          messages.push(`🚫 과목이 아닌 항목 의심 ${nonCourseCount}건(선택 해제됨): [과목 아님·삭제 권장] 배지 항목은 확인 후 삭제해주세요.`);
+        }
+        if (needsReviewCount > 0 || ocrCorrectedCount > 0 || unparsed.length > 0) {
+          level = 'warn';
+          messages.push(`⚠️ 일부 항목 확인 필요: 확인 필요 ${needsReviewCount}건${ocrCorrectedCount > 0 ? ` (OCR 보정 ${ocrCorrectedCount}건 포함)` : ''}${unparsed.length > 0 ? ` · 미인식 라인 ${unparsed.length}건` : ''}. 저장 전 과목명·과목코드·학점·성적을 꼭 검토해주세요.`);
         }
         if (dupCount > 0) {
           if (level === 'ok') level = 'warn';
@@ -8650,7 +8782,7 @@
           messages.push(`✅ 총 ${list.length}개 과목이 안정적으로 인식되었습니다. 저장 전 항목을 확인하고 체크 후 반영해주세요.`);
         }
       }
-      return { level, total: list.length, needsReviewCount, dupCount, unparsedCount: unparsed.length, messages };
+      return { level, total: list.length, nonCourseCount, needsReviewCount, ocrCorrectedCount, dupCount, unparsedCount: unparsed.length, messages };
     }
 
     function updatePdfSaveButtonState() {
@@ -8708,11 +8840,18 @@
         const isMissingTitle = !item.title || item.title.trim() === '';
 
         // Status / Confidence Badge
+        const nonCourse = isLikelyNonCourse(item);
+        if (nonCourse) {
+          tr.style.background = '#fff1f2';
+        }
         let statusBadge = '';
-        if (isMissingTitle) {
+        if (nonCourse) {
+          statusBadge = `<span class="badge-pdf-noncourse" title="행정 문구 또는 비정상 OCR 결과로 추정됩니다. 삭제를 권장합니다.">과목 아님·삭제 권장</span>`;
+        } else if (isMissingTitle) {
           statusBadge = `<span class="badge-pdf-review" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">직접입력</span>`;
         } else if (needsReview) {
-          statusBadge = `<span class="badge-pdf-review" title="OCR 신뢰도가 낮거나 일부 정보가 누락되어 직접 확인이 필요합니다">확인 필요</span>`;
+          const tip = item.ocrCorrected ? 'OCR 성적 오타가 자동 보정되었습니다. 원본 성적표와 대조해주세요.' : 'OCR 신뢰도가 낮거나 일부 정보가 누락되어 직접 확인이 필요합니다.';
+          statusBadge = `<span class="badge-pdf-review" title="${tip}">확인 필요${item.ocrCorrected ? '(OCR)' : ''}</span>`;
         } else if (item.isDuplicate) {
           statusBadge = `<span class="badge badge-warning" style="font-size:0.68rem; padding: 2px 6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a;">중복</span>`;
         } else {
@@ -9233,93 +9372,112 @@
       const allLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
       const parsedCourses = [];
       const unparsedLines = [];
-      let currentSemester = '기타';
+      let currentSemester = '';
 
-      // 학기 헤더 정규식 (예: [ 2024학년도 제 1학기 ], 2024-1 등)
-      const reSemesterHeader = /(?:\[\s*)?\b(19\d{2}|20[0-3]\d)\s*(?:학년도|\s|년도)?\s*(?:제\s*)?([12]|여름|겨울|하계|동계|1학기|2학기)(?:\s*학기)?(?:\s*\])?/i;
-      const reInLineSemester = /\b(19\d{2}|20[0-3]\d)\s*[-/.년]\s*([12]|여름|겨울|하계|동계|1학기|2학기)(?:\s*학기)?\b/i;
+      // 학기 헤더 정규식 (예: 2025학년도 2학기, [ 2026학년도 제 1학기 ], 2025-2 등)
+      const reSemesterHeader = /(?:\[\s*)?(19\d{2}|20[0-3]\d)\s*(?:학년도|년도|년|\s)?\s*(?:제\s*)?(1|2|여름|겨울|하계|동계)(?:\s*학기)?(?:\s*\])?/i;
+      const reInLineSemester = /(19\d{2}|20[0-3]\d)\s*[-/.년]\s*(1|2|여름|겨울|하계|동계)(?:\s*학기)?/i;
 
-      const GRADE_TOKENS = ['A+', 'A0', 'A', 'B+', 'B0', 'B', 'C+', 'C0', 'C', 'D+', 'D0', 'D', 'F', 'P', 'NP', 'N/P', 'S', 'U', '수강중', '수강', 'ING'];
-      const reCreditToken = /^(?:[0-6](?:\.0|\.5)?)$/;
+      const reCreditToken = /^(?:[1-6](?:\.0|\.5)?|0\.5)$/;
+      const reGpaToken = /^(?:[0-4]\.[0-9]{1,2})$/;
       const reCodeToken = /^(?:[0-9]{5,7}|[A-Za-z]{2,5}[0-9]{3,5}|biz_[a-z]+_\d+|sw_[a-z]+_\d+)$/;
-      const reCatToken = /^(전필|전공필수|전선|전공선택|전공|교필|교양필수|교선|교양선택|교양|균특|일선|일반선택|자율선택|기초교양|심화교양|소프트웨어_기초|소프트웨어_전선|경영_전선|경영_전필)$/;
+      const reCatToken = /^(전필|전공필수|전선|전공선택|전공|교필|교양필수|교선|교양선택|교양|균특|일선|일반선택|자율선택|기초교양|심화교양|전공기초|전기|소프트웨어_기초|소프트웨어_전선|경영_전선|경영_전필)$/;
+
+      function splitStuckTokens(rawLine) {
+        let s = String(rawLine || '').replace(/[\t|,]/g, ' ');
+        // Separate stuck Korean/English title + credit + grade (e.g. 마케팅원론3.0Bt -> 마케팅원론 3.0 Bt)
+        s = s.replace(/([가-힣A-Za-z)])([1-6]\.0)(?=\s|$|[A-Za-z가-힣])/g, '$1 $2 ');
+        s = s.replace(/([1-6](?:\.0|\.5)?)(A\+|A0|B\+|B0|C\+|C0|D\+|D0|At|Ao|Bt|Bo|Ct|Co|Dt|Do|406|NP|P|F)(?=\s|$)/gi, '$1 $2');
+        return s.trim().split(/\s+/).filter(Boolean);
+      }
 
       for (let lineIdx = 0; lineIdx < allLines.length; lineIdx++) {
         const line = allLines[lineIdx];
 
-        // 1. 표 헤더 및 서식 안내 문구 필터링
-        if (line.includes('이수년도') || line.includes('교과목명') || line.includes('학수번호') ||
-            line.includes('취득학점계') || line.includes('평점평균') || line.includes('신청학점') ||
-            line.includes('한림대학교') || line.includes('성적증명서') || line.includes('총이수학점') ||
-            line.includes('직인생략') || line.includes('발급번호') || line.includes('PAGE BREAK')) {
-          continue;
-        }
-
-        // 2. 학기 블록 헤더 감지
+        // 1. 학기 블록 헤더 우선 감지 (예: 2025학년도 2학기, [2026학년도 1학기], 1학년 2025학년도 2학기)
         const semMatch = line.match(reSemesterHeader);
-        if (semMatch && !line.match(/\b(?:A\+|A0|B\+|B0|C\+|C0|D\+|D0|F|P|NP)\b/)) {
+        const hasExplicitGradeInLine = /(?:^|\s)(?:A\+|A0|B\+|B0|C\+|C0|D\+|D0|At|Ao|Bt|Bo|406|NP|P|F|수강중)(?:\s|$)/i.test(line);
+        if (semMatch && !hasExplicitGradeInLine && line.length <= 40) {
           const year = semMatch[1];
-          let term = semMatch[2].replace('학기', '');
+          let term = semMatch[2];
           if (term === '하계') term = '여름';
           if (term === '동계') term = '겨울';
           currentSemester = `${year}-${term}`;
           continue;
         }
 
-        let tokens = line.split(/\s+/).filter(t => t.length > 0);
+        // 2. 비과목 행정·문서·푸터·요약 문구 강력 필터링
+        if (isTranscriptNoiseLine(line) || line.includes('PAGE BREAK')) {
+          continue;
+        }
+
+        let tokens = splitStuckTokens(line);
         if (tokens.length < 2) {
           unparsedLines.push({ lineIndex: lineIdx + 1, text: line, reason: '토큰 부족 (2단어 미만)' });
           continue;
         }
 
-        // 3. 인라인 학기 추출
+        // 3. 인라인 학기 추출 (없으면 직전 학기 헤더 자동 연결)
         let lineSemester = currentSemester;
         const inlineSemMatch = line.match(reInLineSemester);
         if (inlineSemMatch) {
-          let term = inlineSemMatch[2].replace('학기', '');
+          let term = inlineSemMatch[2];
           if (term === '하계') term = '여름';
           if (term === '동계') term = '겨울';
           lineSemester = `${inlineSemMatch[1]}-${term}`;
-          tokens = tokens.filter(t => !t.match(reInLineSemester));
+          tokens = tokens.filter(t => !reInLineSemester.test(t));
         }
 
-        // 4. 성적 토큰 우측 우선 탐색
+        // 4. 성적 토큰 우측 우선 탐색 (OCR 오타 Bt/At/Ao/406 보정 포함)
         let foundGrade = null;
         let gradeTokenIdx = -1;
+        let ocrCorrected = false;
 
         for (let i = tokens.length - 1; i >= 0; i--) {
-          const upperToken = tokens[i].toUpperCase();
-          if (GRADE_TOKENS.includes(upperToken) || upperToken === '수강중' || upperToken === '수강') {
-            foundGrade = normalizeGrade(upperToken);
+          const gRes = normalizeOcrGradeToken(tokens[i]);
+          if (gRes.grade) {
+            foundGrade = gRes.grade;
             gradeTokenIdx = i;
+            ocrCorrected = gRes.corrected;
             break;
           }
         }
 
-        // 5. 학점 및 이수구분 탐색
-        let foundCredits = 3;
+        // 5. 학점·평점 숫자 및 이수구분 탐색 (3.0 / 2.0 / 1.0 등 소수 학점 정상 인식!)
+        let foundCredits = null;
         let creditTokenIdx = -1;
-        let foundCat = '전선';
+        let foundGpaNumeric = false;
+        let gpaTokenIdx = -1;
+        let foundCat = '';
         let catTokenIdx = -1;
 
-        if (gradeTokenIdx !== -1) {
-          for (let i = gradeTokenIdx - 1; i >= Math.max(0, gradeTokenIdx - 3); i--) {
-            const tok = tokens[i];
-            if (/^[0-4]\.[0-9]$/.test(tok)) continue; // GPA 숫자 건너뜀
-            if (reCreditToken.test(tok) && creditTokenIdx === -1) {
-              foundCredits = parseFloat(tok) || 3;
-              creditTokenIdx = i;
-              continue;
-            }
-            if (reCatToken.test(tok) && catTokenIdx === -1) {
-              foundCat = tok;
-              catTokenIdx = i;
-              continue;
-            }
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          if (i === gradeTokenIdx) continue;
+          const tok = tokens[i];
+          if (reCatToken.test(tok) && catTokenIdx === -1) {
+            foundCat = tok;
+            catTokenIdx = i;
+            continue;
+          }
+          // GPA(예: 4.5, 3.5, 4.0) vs 학점(예: 3.0, 2.0, 1.0, 3, 2, 1) 구분:
+          // 성적 오른쪽에 오는 소수(4.5 등)는 평점, 성적 왼쪽의 정수/x.0은 학점으로 우선 인식
+          if (gradeTokenIdx !== -1 && i > gradeTokenIdx && reGpaToken.test(tok) && gpaTokenIdx === -1) {
+            foundGpaNumeric = true;
+            gpaTokenIdx = i;
+            continue;
+          }
+          if (reCreditToken.test(tok) && creditTokenIdx === -1 && (gradeTokenIdx === -1 || i < gradeTokenIdx)) {
+            foundCredits = parseFloat(tok);
+            creditTokenIdx = i;
+            continue;
+          }
+          if (reGpaToken.test(tok) && gpaTokenIdx === -1) {
+            foundGpaNumeric = true;
+            gpaTokenIdx = i;
           }
         }
 
-        // 6. 학수번호/과목코드 탐색 (좌측 1~2번째 토큰)
+        // 6. 학수번호/과목코드 탐색 (PDF에 실제 있을 때만 추출, 없으면 공백 유지!)
         let foundCode = '';
         let codeTokenIdx = -1;
         if (tokens.length > 0 && reCodeToken.test(tokens[0])) {
@@ -9330,52 +9488,61 @@
           codeTokenIdx = 1;
         }
 
-        // 7. 과목명 추출 (지정된 메타 토큰 제외)
+        // 7. 과목명 추출 (메타 토큰 및 평점/학점 숫자 제외)
         const titleTokens = [];
         for (let i = 0; i < tokens.length; i++) {
-          if (i === codeTokenIdx || i === gradeTokenIdx || i === creditTokenIdx || i === catTokenIdx) continue;
-          if (/^[0-4]\.[0-9]$/.test(tokens[i])) continue; // GPA 숫자 제외
+          if (i === codeTokenIdx || i === gradeTokenIdx || i === creditTokenIdx || i === catTokenIdx || i === gpaTokenIdx) continue;
+          if (/^[0-4]\.[0-9]{1,2}$/.test(tokens[i])) continue;
           titleTokens.push(tokens[i]);
         }
 
         let titleCandidate = titleTokens.join(' ').trim();
         titleCandidate = titleCandidate.replace(/^[\-·•\s]+|[\-·•\s]+$/g, '').trim();
 
-        // 8. DB 매칭 확인 (과목명 또는 학수번호)
+        // 8. DB 매칭 확인 (과목코드가 PDF에 없으면 절대 임의로 채우지 않음!)
         const dbCourse = findMatchingCourse(titleCandidate, foundCode);
         if (dbCourse) {
           if (foundCode || norm(titleCandidate) === norm(dbCourse.title)) {
             titleCandidate = dbCourse.title;
           }
-          if (!foundCode && dbCourse.code) foundCode = dbCourse.code;
-          if (creditTokenIdx === -1 && dbCourse.credits) foundCredits = dbCourse.credits;
-          if (catTokenIdx === -1 && dbCourse.cat) foundCat = dbCourse.cat;
+          if (foundCredits === null && dbCourse.credits) foundCredits = dbCourse.credits;
+          if (!foundCat && dbCourse.cat) foundCat = dbCourse.cat;
         }
 
-        if (titleCandidate && titleCandidate.length >= 2 && (foundGrade || dbCourse)) {
-          const finalGrade = foundGrade || '수강중';
-          const finalCat = classifyCategory(foundCat, titleCandidate, userMajor, studentType);
+        const hasValidTitle = !!(titleCandidate && titleCandidate.length >= 2 && /[가-힣A-Za-z]{2,}/.test(titleCandidate) && !isTranscriptNoiseLine(titleCandidate));
+        const hasCreditOrGpa = (foundCredits !== null || foundGpaNumeric || !!dbCourse);
+        const hasGradeOrStatus = !!foundGrade;
+
+        // 9. 구조적 과목 행 4조건 충족 시에만 등록
+        if (hasValidTitle && hasCreditOrGpa && hasGradeOrStatus) {
+          const finalCredits = Math.round(foundCredits !== null ? foundCredits : 3);
+          const finalCat = classifyCategory(foundCat || '전선', titleCandidate, userMajor, studentType);
+          const missingCat = !foundCat && !dbCourse;
+          const missingSem = !lineSemester;
+          const needsReview = !!(ocrCorrected || !dbCourse || missingCat || missingSem || foundGrade === '수강중');
 
           parsedCourses.push({
             id: `parsed_${parsedCourses.length + 1}`,
             lineIndex: lineIdx + 1,
             code: foundCode || '',
             title: titleCandidate,
-            semester: lineSemester,
+            semester: lineSemester || '',
             cat: finalCat,
-            catRaw: foundCat,
-            credits: Math.round(foundCredits),
-            grade: finalGrade,
-            confidence: dbCourse ? 'high' : 'medium',
+            catRaw: foundCat || '',
+            credits: finalCredits,
+            grade: foundGrade,
+            confidence: (dbCourse && !ocrCorrected && !missingSem) ? 'high' : (ocrCorrected || missingSem ? 'low' : 'medium'),
+            ocrCorrected: ocrCorrected,
             source: 'rule',
-            needsReview: (!dbCourse || finalGrade === '수강중'),
+            needsReview: needsReview,
+            selected: true,
             rawLine: line
           });
         } else {
           unparsedLines.push({
             lineIndex: lineIdx + 1,
             text: line,
-            reason: !titleCandidate ? '과목명 식별 불가' : (!foundGrade ? '성적 정보 없음' : '패턴 불일치')
+            reason: !hasValidTitle ? '비과목/과목명 식별 불가' : (!hasGradeOrStatus ? '성적 정보 없음' : '학점·평점 숫자 없음')
           });
         }
       }

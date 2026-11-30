@@ -185,14 +185,14 @@ if (!isPdfItemNeedsReview({ title: '', semester: '2025-1', confidence: 'high' })
   console.error("[FAIL] Case D: missing title must be flagged as needsReview");
   process.exit(1);
 }
-if (isPdfItemNeedsReview({ title: '경영학원론', semester: '2025-1', confidence: 'high', needsReview: false })) {
+if (isPdfItemNeedsReview({ title: '경영학원론', semester: '2025-1', grade: 'A0', confidence: 'high', needsReview: false })) {
   console.error("[FAIL] Case D: clean high-confidence item should not be flagged as needsReview");
   process.exit(1);
 }
 
 const sumFail = buildPdfReviewSummary([], []);
-const sumWarn = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', confidence: 'low', isDuplicate: true }], ['unparsed line']);
-const sumOk = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', confidence: 'high', needsReview: false, isDuplicate: false }], []);
+const sumWarn = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', grade: 'B+', confidence: 'low', isDuplicate: true }], ['unparsed line']);
+const sumOk = buildPdfReviewSummary([{ title: '경영학원론', semester: '2025-1', grade: 'A0', confidence: 'high', needsReview: false, isDuplicate: false }], []);
 if (sumFail.level !== 'error' || sumWarn.level !== 'warn' || sumOk.level !== 'ok') {
   console.error("[FAIL] Case D: buildPdfReviewSummary levels mismatch", sumFail.level, sumWarn.level, sumOk.level);
   process.exit(1);
@@ -230,6 +230,83 @@ if (!lastAlertMsg.includes('저장 전 검토')) {
   process.exit(1);
 }
 console.log("[PASS] Case D: PDF 업로드 안내·과목코드 편집·확인 필요 배지·실패/일부/중복 경고·저장 전 검토 단계 검증 완료");
+
+// Test Case E: Structured OCR Transcript Parser v2 (Noise Filtering, Stuck Tokens, OCR Grade Correction, Semester Linking, 7-Step Portal Guide)
+console.log("\n--- 5. Structured OCR Transcript Parser v2 & 7-Step Portal Guide ---");
+const noisyOcrText = [
+  '한림대학교 성적증명서',
+  '원본확인번호: 9876-5432-1098',
+  '문서번호: HALLYM-2026-00112',
+  '2026-11-30',
+  '학번: 20250000 성명: 유아미',
+  '2025학년도 2학기',
+  '마케팅원론 3.0 B+',
+  '회계원리3.0Bt',
+  '경영통계학 3.0 At',
+  '취득학점 9.0 평균평점 4.17',
+  '2026학년도 1학기',
+  '컴퓨팅사고 2.0 Ao',
+  '소비자행동론 3.0 406',
+  '영어사용수업 교과 안내',
+  '총 이수학기수: 2학기  총 평점평균: 4.10',
+  '--- 이하여백 ---',
+  '위 사실을 증명합니다. 한림대학교 총장 직인생략'
+].join('\n');
+
+const ocrParsed = parseTranscriptText(noisyOcrText, '경영학과', '재학생');
+if (!ocrParsed.success || ocrParsed.courses.length !== 5) {
+  console.error(`[FAIL] Case E: Expected exactly 5 real courses (0 noise), got ${ocrParsed.courses.length}:`, ocrParsed.courses.map(c => c.title));
+  process.exit(1);
+}
+
+const c1 = ocrParsed.courses[0]; // 마케팅원론 3.0 B+
+const c2 = ocrParsed.courses[1]; // 회계원리3.0Bt -> B+ (OCR)
+const c3 = ocrParsed.courses[2]; // 경영통계학 3.0 At -> A+ (OCR)
+const c4 = ocrParsed.courses[3]; // 컴퓨팅사고 2.0 Ao -> A0 (OCR)
+const c5 = ocrParsed.courses[4]; // 소비자행동론 3.0 406 -> A0 (OCR)
+
+if (c1.title !== '마케팅원론' || c1.credits !== 3 || c1.grade !== 'B+' || c1.semester !== '2025-2' || c1.code !== '') {
+  console.error('[FAIL] Case E: 마케팅원론 parsing mismatch:', c1);
+  process.exit(1);
+}
+if (c2.title !== '회계원리' || c2.credits !== 3 || c2.grade !== 'B+' || !c2.ocrCorrected || !c2.needsReview || c2.semester !== '2025-2') {
+  console.error('[FAIL] Case E: 회계원리3.0Bt OCR correction mismatch:', c2);
+  process.exit(1);
+}
+if (c3.grade !== 'A+' || !c3.ocrCorrected || !c3.needsReview) {
+  console.error('[FAIL] Case E: At -> A+ OCR correction mismatch:', c3);
+  process.exit(1);
+}
+if (c4.credits !== 2 || c4.grade !== 'A0' || !c4.ocrCorrected || c4.semester !== '2026-1') {
+  console.error('[FAIL] Case E: Ao -> A0 & 2026-1 semester linking mismatch:', c4);
+  process.exit(1);
+}
+if (c5.grade !== 'A0' || !c5.ocrCorrected || c5.semester !== '2026-1') {
+  console.error('[FAIL] Case E: 406 -> A0 OCR correction mismatch:', c5);
+  process.exit(1);
+}
+if (!isLikelyNonCourse({ title: '원본확인번호 1234' }) || !isLikelyNonCourse({ title: '---' }) || isLikelyNonCourse({ title: '마케팅원론' })) {
+  console.error('[FAIL] Case E: isLikelyNonCourse detection mismatch');
+  process.exit(1);
+}
+
+const portalGuideTokens = [
+  '한림대학교 포털 접속',
+  '[학사행정]',
+  '[성적관리]',
+  '[전체성적조회/출력]',
+  '[PDF로 저장]',
+  '다운로드 폴더',
+  '실제 화면에 따라 다를 수 있습니다',
+  '과목 아님·삭제 권장'
+];
+for (const tok of portalGuideTokens) {
+  if (!html.includes(tok)) {
+    console.error(`[FAIL] Case E: Missing portal guide / non-course token: ${tok}`);
+    process.exit(1);
+  }
+}
+console.log("[PASS] Case E: 노이즈 12종 차단·학기 자동 연결·붙은 토큰 분리·OCR 오타 보정(Bt/At/Ao/406→확인 필요)·포털 7단계 안내 검증 완료");
 
 console.log("\n==============================================");
 console.log(" ALL SAMPLE QUICK-FILL TESTS PASSED (100%)! ");
