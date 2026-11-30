@@ -308,6 +308,106 @@ for (const tok of portalGuideTokens) {
 }
 console.log("[PASS] Case E: 노이즈 12종 차단·학기 자동 연결·붙은 토큰 분리·OCR 오타 보정(Bt/At/Ao/406→확인 필요)·포털 7단계 안내 검증 완료");
 
+// ------------------------------------------------------------------
+// Case F: 성적표 PDF 파서 v3 — 14과목 고재현율(누락 방지)·불확실 행 '검토 필요' 보존·건수 불일치 경고 검증
+// ------------------------------------------------------------------
+const fourteenCourseTranscript = [
+  '한림대학교 성적증명서',
+  '원본확인번호: 2026-9988-7766',
+  '성명: 홍길동  학번: 20241234',
+  '전공: 경영학과',
+  '2025학년도 1학기',
+  '전공필수 마케팅원론 3.0 B+',
+  '전공선택 회계원리 3.0 A0',
+  '전선 재무관리 3.0 A+',
+  '교필 컴퓨팅사고 2.0 A0',
+  '교선 글쓰기와말하기 2.0 B+',
+  '전선 기업재무론 3.0',                      // 6. 성적 누락/미인식 -> 삭제하지 않고 검토 필요 유지
+  '교선 현대사회와윤리 A+',                   // 7. 학점 누락/미인식 -> 삭제하지 않고 검토 필요 유지
+  '2025학년도 2학기 전선 인적자원관리 3.0 B+', // 8. 학기 헤더 + 과목 같은 줄
+  '전선 경영정보시스템 3,0 A＋',              // 9. 콤마 학점(3,0) + 전각 A＋
+  '교필 오디세이세미나1 1.0 합격',            // 10. 한글 '합격' -> P
+  '교선 사회봉사 0.0 P.',                     // 11. 0학점 + 구두점 P.
+  '전선 생산운영관리 3.0 A0   교선 스포츠와건강 2.0 A+', // 12, 13. 2단(좌우 병렬) 배치
+  '국제경영론',                               // 14. 2줄 줄바꿈 분리
+  '3.0 B0',
+  '취득학점: 36.0  평균평점: 3.95',
+  '--- 이하여백 ---',
+  '위 사실을 증명합니다. 한림대학교 총장 직인생략'
+].join('\n');
+
+const v3Res = parseTranscriptText(fourteenCourseTranscript, '경영학과', '재학생');
+if (!v3Res.success || v3Res.courses.length !== 14) {
+  console.error(`[FAIL] Case F: Expected all 14 real courses without drops (0 noise), got ${v3Res.courses.length}:`, v3Res.courses.map(c => `${c.title}(${c.credits}/${c.grade}/${c.semester})`));
+  process.exit(1);
+}
+
+// 1) 전공필수/전공선택으로 시작하는 과목이 노이즈로 차단되지 않았는지 확인
+const titlesV3 = v3Res.courses.map(c => c.title);
+if (!titlesV3.includes('마케팅원론') || !titlesV3.includes('회계원리')) {
+  console.error('[FAIL] Case F: 전공필수/전공선택 rows were dropped:', titlesV3);
+  process.exit(1);
+}
+
+// 2) 성적 누락 행(기업재무론) & 학점 누락 행(현대사회와윤리)이 삭제되지 않고 검토 필요로 유지되는지 확인
+const missingGradeCourse = v3Res.courses.find(c => c.title === '기업재무론');
+if (!missingGradeCourse || !missingGradeCourse.isUncertain || !missingGradeCourse.needsReview || missingGradeCourse.grade !== '' || !missingGradeCourse.reviewReason.includes('성적 미인식')) {
+  console.error('[FAIL] Case F: Missing-grade course should be retained as uncertain/needsReview:', missingGradeCourse);
+  process.exit(1);
+}
+const missingCreditCourse = v3Res.courses.find(c => c.title === '현대사회와윤리');
+if (!missingCreditCourse || !missingCreditCourse.isUncertain || !missingCreditCourse.needsReview || !missingCreditCourse.reviewReason.includes('학점 미인식')) {
+  console.error('[FAIL] Case F: Missing-credit course should be retained as uncertain/needsReview:', missingCreditCourse);
+  process.exit(1);
+}
+
+// 3) 학기+과목 같은 줄, 콤마학점+전각A+, 합격->P, 0학점 P., 2단 분할, 2줄 병합 검증
+const inlineSemCourse = v3Res.courses.find(c => c.title === '인적자원관리');
+if (!inlineSemCourse || inlineSemCourse.semester !== '2025-2' || inlineSemCourse.grade !== 'B+') {
+  console.error('[FAIL] Case F: Same-line semester + course failed:', inlineSemCourse);
+  process.exit(1);
+}
+const fullWidthCourse = v3Res.courses.find(c => c.title === '경영정보시스템');
+if (!fullWidthCourse || fullWidthCourse.credits !== 3 || fullWidthCourse.grade !== 'A+') {
+  console.error('[FAIL] Case F: Comma credit + full-width A＋ failed:', fullWidthCourse);
+  process.exit(1);
+}
+const passKorCourse = v3Res.courses.find(c => c.title === '오디세이세미나1');
+if (!passKorCourse || passKorCourse.grade !== 'P' || passKorCourse.credits !== 1) {
+  console.error('[FAIL] Case F: Korean 합격 -> P failed:', passKorCourse);
+  process.exit(1);
+}
+const zeroCreditCourse = v3Res.courses.find(c => c.title === '사회봉사');
+if (!zeroCreditCourse || zeroCreditCourse.credits !== 0 || zeroCreditCourse.grade !== 'P') {
+  console.error('[FAIL] Case F: 0.0 credit + P. failed:', zeroCreditCourse);
+  process.exit(1);
+}
+if (!titlesV3.includes('생산운영관리') || !titlesV3.includes('스포츠와건강')) {
+  console.error('[FAIL] Case F: 2-column split failed:', titlesV3);
+  process.exit(1);
+}
+const wrappedCourse = v3Res.courses.find(c => c.title === '국제경영론');
+if (!wrappedCourse || wrappedCourse.credits !== 3 || wrappedCourse.grade !== 'B0') {
+  console.error('[FAIL] Case F: 2-line wrapped course merge failed:', wrappedCourse);
+  process.exit(1);
+}
+
+// 4) 감지 건수 vs 확정 건수 불일치 경고 문구 검증 (14개 감지 / 10개 확정 -> 4개 검토)
+const mock14Items = [
+  ...Array.from({ length: 10 }, (_, i) => ({ title: `확정과목${i + 1}`, semester: '2025-1', grade: 'A0', credits: 3, needsReview: false, confidence: 'high' })),
+  ...Array.from({ length: 4 }, (_, i) => ({ title: `검토과목${i + 1}`, semester: '2025-1', grade: '', credits: 3, needsReview: true, isUncertain: true, confidence: 'low' }))
+];
+const mismatchSummary = buildPdfReviewSummary(mock14Items, []);
+if (mismatchSummary.level !== 'warn' || mismatchSummary.detectedCount !== 14 || mismatchSummary.confirmedCount !== 10 || mismatchSummary.pendingCount !== 4) {
+  console.error('[FAIL] Case F: Count mismatch summary numbers wrong:', mismatchSummary);
+  process.exit(1);
+}
+if (!mismatchSummary.messages.some(m => m.includes('PDF에서 14개 과목이 감지되었지만 10개만 확정되었습니다. 4개 항목을 검토해주세요.'))) {
+  console.error('[FAIL] Case F: Expected count-mismatch warning message not found:', mismatchSummary.messages);
+  process.exit(1);
+}
+console.log("[PASS] Case F: 14과목 전량 인식(전공필수/누락성적/누락학점/전각/합격/0학점/2단/2줄병합)·불확실 행 검토필요 유지·14/10/4 건수 불일치 경고 검증 완료");
+
 console.log("\n==============================================");
 console.log(" ALL SAMPLE QUICK-FILL TESTS PASSED (100%)! ");
 console.log("==============================================");
