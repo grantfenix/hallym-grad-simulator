@@ -85,11 +85,17 @@ const domMock = {
   createElement: (tag) => makeEl(tag)
 };
 
+const memStore = {};
 const sandbox = {
-  window: { addEventListener: () => {} },
+  window: { addEventListener: () => {}, innerWidth: 360, innerHeight: 780 },
   document: domMock,
   console,
-  localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {}, clear: () => {} },
+  localStorage: {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null),
+    setItem: (k, v) => { memStore[k] = String(v); },
+    removeItem: (k) => { delete memStore[k]; },
+    clear: () => { Object.keys(memStore).forEach(k => delete memStore[k]); }
+  },
   setTimeout,
   clearTimeout,
   fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
@@ -163,5 +169,75 @@ console.log('[PASS] 5. 다국어(EN 등) 라벨·출처 표시 유지 검증 완
 assert(!/(haram|hari|하람|하리|심볼마크|시그니처)\.(png|jpg|jpeg|svg|webp)/i.test(html), 'Official brand/mascot assets forbidden');
 assert(!/chart\.js|echarts|highcharts|apexcharts|plotly/i.test(html), 'External chart libraries forbidden');
 console.log('[PASS] 6. 금지 사항(공식 심볼·마스코트·외부 차트 라이브러리 미사용) 확인');
+
+// 6. RAG Drag (Mouse + Touch + Boundary Clamping + Mobile 360px Bottom Sheet)
+assert(html.includes('id="rag-modal-header"'), 'Missing draggable #rag-modal-header');
+assert(html.includes('id="btn-rag-clear-history"'), 'Missing #btn-rag-clear-history button');
+assert(html.includes('id="rag-history-list"'), 'Missing #rag-history-list container');
+assert(html.includes('touch-action: none;'), 'Draggable header must have touch-action: none');
+assert(html.includes('align-items: flex-end;'), 'Mobile 360px RAG modal must default to bottom sheet');
+
+const clampRagModalPosition = vm.runInContext('clampRagModalPosition', sandbox);
+const mobileClamped = clampRagModalPosition(-50, -30, 340, 500, 360, 780);
+assert.strictEqual(mobileClamped.left, 4);
+assert.strictEqual(mobileClamped.top, 4);
+const deskClamped = clampRagModalPosition(900, 900, 680, 600, 1280, 800);
+assert.strictEqual(deskClamped.left, 592);
+assert.strictEqual(deskClamped.top, 192);
+console.log('[PASS] 7. AI 도우미 드래그 경계 제한(PC/모바일 360px) 및 하단 시트 기본 레이아웃 검증');
+
+// 7. RAG Chat History Persistence + Privacy Masking + Clear
+const maskRagPrivacyText = vm.runInContext('maskRagPrivacyText', sandbox);
+const appendRagChatHistory = vm.runInContext('appendRagChatHistory', sandbox);
+const loadRagChatHistory = vm.runInContext('loadRagChatHistory', sandbox);
+const restoreRagChatHistory = vm.runInContext('restoreRagChatHistory', sandbox);
+const clearRagChatHistory = vm.runInContext('clearRagChatHistory', sandbox);
+
+const masked = maskRagPrivacyText('20251234 홍길동 졸업학점 알려줘', { studentId: '20251234', name: '홍길동' });
+assert(masked.includes('2025****') && !masked.includes('20251234') && !masked.includes('홍길동'),
+  `Privacy masking failed: ${masked}`);
+
+vm.runInContext(`currentUser = { studentId: '20251234', name: '홍길동', major: '경영학과' };`, sandbox);
+appendRagChatHistory('20251234 홍길동 졸업학점?', mockResult);
+appendRagChatHistory('교양 필수 과목은?', mockResult);
+const savedHist = loadRagChatHistory();
+assert.strictEqual(savedHist.length, 2);
+assert(!JSON.stringify(savedHist).includes('20251234') && !JSON.stringify(savedHist).includes('홍길동'),
+  'Saved RAG chat history must keep studentId & name masked');
+
+restoreRagChatHistory();
+assert.strictEqual(domMock.getElementById('rag-history-list').style.display, 'flex');
+
+clearRagChatHistory();
+assert.strictEqual(loadRagChatHistory().length, 0);
+assert.strictEqual(domMock.getElementById('rag-history-list').style.display, 'none');
+console.log('[PASS] 8. AI 도우미 localStorage 대화 저장·개인정보 마스킹·복원·초기화 검증');
+
+// 8. Register Validation & Login Remember-ID (Opt-in ONLY, Zero Plaintext Password)
+assert(html.includes('id="login-remember-id"'), 'Missing #login-remember-id checkbox');
+assert(html.includes('id="login-security-note"'), 'Missing #login-security-note');
+assert(html.includes('브라우저 비밀번호 관리자'), 'Missing browser password manager guidance');
+assert(html.includes('비밀번호는 저장되지 않습니다'), 'Missing no-password-storage notice');
+assert(html.includes('id="reg-pw-confirm-feedback"'), 'Missing inline register feedback');
+
+const validateRegisterInput = vm.runInContext('validateRegisterInput', sandbox);
+const syncSavedStudentId = vm.runInContext('syncSavedStudentId', sandbox);
+const restoreSavedStudentId = vm.runInContext('restoreSavedStudentId', sandbox);
+
+const existingUsers = { '20250000': { studentId: '20250000', name: '유아미' } };
+assert.strictEqual(validateRegisterInput({ id: '', name: '홍길동', pw: '1234', pwConfirm: '1234' }, existingUsers).valid, false);
+assert.strictEqual(validateRegisterInput({ id: '20250000', name: '홍길동', pw: '1234', pwConfirm: '1234' }, existingUsers).firstKey, 'id');
+assert.strictEqual(validateRegisterInput({ id: '20259999', name: '', pw: '1234', pwConfirm: '1234' }, existingUsers).firstKey, 'name');
+assert.strictEqual(validateRegisterInput({ id: '20259999', name: '홍길동', pw: '123', pwConfirm: '123' }, existingUsers).firstKey, 'pw');
+assert.strictEqual(validateRegisterInput({ id: '20259999', name: '홍길동', pw: '1234', pwConfirm: '5678' }, existingUsers).firstKey, 'pwConfirm');
+assert.strictEqual(validateRegisterInput({ id: '20259999', name: '홍길동', pw: '1234', pwConfirm: '1234' }, existingUsers).valid, true);
+
+syncSavedStudentId('20259999', true);
+restoreSavedStudentId();
+assert.strictEqual(domMock.getElementById('login-id').value, '20259999');
+assert.strictEqual(domMock.getElementById('login-remember-id').checked, true);
+syncSavedStudentId('20259999', false);
+assert.strictEqual(sandbox.localStorage.getItem('hallym_saved_student_id'), null);
+console.log('[PASS] 9. 회원가입 한국어 사전 검증(중복·불일치·누락) 및 학번 저장(동의 전용·비밀번호 미저장) 검증');
 
 console.log('\n>>> ALL PHASE 3-8b AI ASSISTANT REDESIGN TESTS PASSED! <<<');

@@ -250,6 +250,50 @@
       margin-top: 0.3rem;
       line-height: 1.4;
     }
+    .auth-field-feedback {
+      font-size: 0.75rem;
+      margin-top: 0.28rem;
+      line-height: 1.4;
+      font-weight: 600;
+      min-height: 0;
+    }
+    .auth-field-feedback.is-error {
+      color: #be123c;
+    }
+    .auth-field-feedback.is-ok {
+      color: #047857;
+    }
+    .auth-remember-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      margin-top: -0.25rem;
+      margin-bottom: 0.45rem;
+      touch-action: manipulation;
+    }
+    .auth-remember-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #0369a1;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .auth-security-note {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      background: #f6f8fb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: #475569;
+      line-height: 1.52;
+    }
     .auth-segmented {
       display: flex;
       gap: 0.5rem;
@@ -2300,6 +2344,11 @@
       flex-direction: column;
       overflow: hidden;
     }
+    .rag-modal-window.rag-dragged {
+      position: fixed;
+      margin: 0;
+      animation: none;
+    }
     .rag-modal-header {
       display: flex;
       align-items: center;
@@ -2309,6 +2358,55 @@
       border-bottom: 1px solid #e5e7eb;
       gap: 0.5rem;
       flex-shrink: 0;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .rag-modal-header.is-dragging {
+      cursor: grabbing;
+      background: #f8fbff;
+    }
+    .rag-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+    .rag-clear-btn {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      color: #475569;
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+      min-height: 36px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .rag-clear-btn:hover {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+    .rag-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-bottom: 2px;
+    }
+    .rag-history-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748b;
+      text-align: center;
     }
     .rag-modal-body {
       padding: 0.9rem 1.15rem 1.05rem;
@@ -2684,13 +2782,27 @@
         padding: 0.55rem 0.82rem;
         font-size: 0.78rem;
       }
+      #rag-assistant-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
       .rag-modal-window {
-        width: 96%;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 18px 18px 0 0;
         max-height: 92vh;
         max-height: 92dvh;
       }
+      .rag-modal-window.rag-dragged {
+        width: 96%;
+        border-radius: 16px;
+      }
       .rag-modal-header {
         padding: 0.8rem 0.9rem;
+      }
+      .rag-clear-btn {
+        min-height: 44px;
+        padding: 0.35rem 0.65rem;
       }
       .rag-modal-body {
         padding: 0.75rem 0.85rem 0.95rem;
@@ -2898,9 +3010,17 @@
           <label class="auth-label" for="login-pw">비밀번호</label>
           <input type="password" id="login-pw" class="input" style="width: 100%;" placeholder="비밀번호 입력" autocomplete="current-password" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();handleLogin(event);}" />
         </div>
-        <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.4rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+        <label for="login-remember-id" class="auth-remember-row">
+          <input type="checkbox" id="login-remember-id" onchange="handleRememberIdToggle(this.checked)" />
+          <span>학번 저장 (동의 시 이 브라우저에 학번만 저장)</span>
+        </label>
+        <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
           <span>로그인</span>
         </button>
+        <div id="login-security-note" class="auth-security-note">
+          <div>🔒 비밀번호는 저장되지 않습니다. 비밀번호 자동완성은 <strong>브라우저 비밀번호 관리자</strong>를 이용해주세요.</div>
+          <div style="margin-top: 0.2rem;">⏱️ 로그인 유지 기간: <strong>로그아웃</strong> 또는 브라우저 저장소 삭제 시까지 유지됩니다.</div>
+        </div>
 
         <!-- DEMO ACCOUNT SECTION (HIDDEN FOR REGULAR USERS, PROTECTED BY PASSWORD) -->
         <div id="demo-account-container" style="display: none; margin-top: 1rem;">
@@ -2921,26 +3041,31 @@
       </form>
 
       <!-- FORM 2: 회원가입 -->
-      <form id="form-register" style="display: none;" onsubmit="handleRegister(event)">
+      <form id="form-register" style="display: none;" onsubmit="handleRegister(event)" novalidate>
         <div class="auth-field">
-          <label class="auth-label" for="reg-id">학번 (아이디) <span style="color: var(--danger);">*</span></label>
-          <input type="text" id="reg-id" class="input" style="width: 100%;" placeholder="학번 8~10자리 입력 (예: 20241234)" oninput="handleRegIdInput(this.value)" />
+          <label class="auth-label" for="reg-id">1. 학번 (아이디) <span style="color: var(--danger);">*</span></label>
+          <input type="text" id="reg-id" class="input" style="width: 100%;" placeholder="숫자 4~10자리 입력 (예: 20251234)" autocomplete="username" inputmode="numeric" oninput="handleRegIdInput(this.value); validateRegisterLive();" />
           <div class="auth-hint">한림대학교 학번을 입력하세요. (앞 4자리 입력 시 입학연도 자동 선택)</div>
+          <div id="reg-id-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
         <div class="auth-field">
-          <label class="auth-label" for="reg-name">이름 <span style="color: var(--danger);">*</span></label>
-          <input type="text" id="reg-name" class="input" style="width: 100%;" placeholder="이름 입력" />
+          <label class="auth-label" for="reg-name">2. 이름 <span style="color: var(--danger);">*</span></label>
+          <input type="text" id="reg-name" class="input" style="width: 100%;" placeholder="실명 또는 닉네임 입력" autocomplete="name" oninput="validateRegisterLive()" />
+          <div id="reg-name-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
         <div class="auth-field">
-          <label class="auth-label" for="reg-pw">비밀번호 <span style="color: var(--danger);">*</span></label>
-          <input type="password" id="reg-pw" class="input" style="width: 100%;" placeholder="비밀번호 4자리 이상" />
+          <label class="auth-label" for="reg-pw">3. 비밀번호 <span style="color: var(--danger);">*</span></label>
+          <input type="password" id="reg-pw" class="input" style="width: 100%;" placeholder="비밀번호 4자리 이상" autocomplete="new-password" oninput="validateRegisterLive()" />
+          <div class="auth-hint">비밀번호는 SHA-256 해시로 암호화되어 이 브라우저에만 저장됩니다.</div>
+          <div id="reg-pw-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
         <div class="auth-field">
-          <label class="auth-label" for="reg-pw-confirm">비밀번호 확인 <span style="color: var(--danger);">*</span></label>
-          <input type="password" id="reg-pw-confirm" class="input" style="width: 100%;" placeholder="비밀번호 재입력" />
+          <label class="auth-label" for="reg-pw-confirm">4. 비밀번호 확인 <span style="color: var(--danger);">*</span></label>
+          <input type="password" id="reg-pw-confirm" class="input" style="width: 100%;" placeholder="비밀번호를 한 번 더 입력하세요" autocomplete="new-password" oninput="validateRegisterLive()" />
+          <div id="reg-pw-confirm-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
         <!-- 입학연도(학번) 선택 -->
@@ -3109,14 +3234,18 @@
   <!-- AI Academic RAG Assistant Modal (🤖 한림 AI 학사 도우미) - 최상위 배치, 기존 4탭과 독립 -->
   <div id="rag-assistant-modal" class="modal-backdrop no-print" style="display: none; z-index: 2600;" onclick="handleRagModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="rag-modal-title">
     <div class="modal-window rag-modal-window" onclick="event.stopPropagation()">
-      <div class="rag-modal-header">
+      <div id="rag-modal-header" class="rag-modal-header" title="드래그하여 창 위치를 이동할 수 있습니다">
         <div style="min-width: 0;">
           <div id="rag-modal-title" class="modal-title" style="font-size: 0.98rem; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
+            <span style="color: #94a3b8; font-size: 0.9rem;" aria-hidden="true">⠿</span>
             <span>🤖 AI 학사 도우미</span>
             <span style="font-size: 0.66rem; background: #0284c7; color: #fff; padding: 0.1rem 0.42rem; border-radius: 9999px; font-weight: 700;">KO·EN·RU·ZH</span>
           </div>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeRagModal()" aria-label="AI 학사 도우미 닫기">✕</button>
+        <div class="rag-header-actions">
+          <button id="btn-rag-clear-history" type="button" class="rag-clear-btn" onclick="clearRagChatHistory()" aria-label="대화 기록 초기화" title="저장된 AI 대화 기록을 초기화합니다">🗑️ 초기화</button>
+          <button type="button" class="modal-close-btn" onclick="closeRagModal()" aria-label="AI 학사 도우미 닫기">✕</button>
+        </div>
       </div>
 
       <div class="rag-modal-body">
@@ -3130,8 +3259,10 @@
           <div id="rag-faq-chips" class="rag-faq-chips"></div>
         </div>
 
-        <!-- 채팅형 대화 영역 (Phase 3-8b) -->
+        <!-- 채팅형 대화 영역 (Phase 3-8b + 대화 기록 유지) -->
         <div class="rag-chat-thread">
+          <!-- 이전 대화 기록 (localStorage 복원 · 개인정보 마스킹) -->
+          <div id="rag-history-list" class="rag-history-list" style="display: none;"></div>
           <!-- 사용자 질문 말풍선 (우측 정렬) -->
           <div id="rag-user-bubble-wrap" class="rag-msg-row rag-msg-user" style="display: none;">
             <div id="rag-user-bubble" class="rag-user-bubble"></div>
@@ -6461,6 +6592,9 @@
         saveUsers(users);
       }
 
+      const rememberEl = document.getElementById('login-remember-id');
+      syncSavedStudentId(idInput, !!(rememberEl && rememberEl.checked));
+
       setLoginButtonState('success', '로그인 성공');
       showAuthAlert(`환영합니다, ${user.name || idInput}님! 메인 화면으로 이동합니다.`, 'success');
 
@@ -6637,8 +6771,119 @@
       } catch (e) {}
     }
 
+    const SAVED_STUDENT_ID_KEY = 'hallym_saved_student_id';
+
+    function syncSavedStudentId(studentId, shouldSave) {
+      try {
+        if (shouldSave && studentId) {
+          safeStorageSet(SAVED_STUDENT_ID_KEY, String(studentId).trim());
+        } else {
+          localStorage.removeItem(SAVED_STUDENT_ID_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function handleRememberIdToggle(checked) {
+      if (!checked) {
+        syncSavedStudentId('', false);
+      }
+    }
+
+    function restoreSavedStudentId() {
+      const savedId = safeStorageGet(SAVED_STUDENT_ID_KEY, '');
+      const idEl = document.getElementById('login-id');
+      const chkEl = document.getElementById('login-remember-id');
+      if (savedId && typeof savedId === 'string') {
+        if (idEl) idEl.value = savedId;
+        if (chkEl) chkEl.checked = true;
+      } else if (chkEl) {
+        chkEl.checked = false;
+      }
+    }
+
+    function validateRegisterInput(fields, usersMap) {
+      const id = String((fields && fields.id) || '').trim();
+      const name = String((fields && fields.name) || '').trim();
+      const pw = String((fields && fields.pw) || '');
+      const pwConfirm = String((fields && fields.pwConfirm) || '');
+      const users = usersMap || {};
+      const errors = {};
+
+      if (!id) {
+        errors.id = '학번(아이디)을 입력해주세요.';
+      } else if (!/^\d{4,10}$/.test(id)) {
+        errors.id = '학번은 숫자 4~10자리로 입력해주세요.';
+      } else if (users[id]) {
+        errors.id = `학번 [${id}]은(는) 이미 등록된 계정입니다. 로그인 탭을 이용해주세요.`;
+      }
+
+      if (!name) {
+        errors.name = '이름을 입력해주세요.';
+      }
+
+      if (!pw) {
+        errors.pw = '비밀번호를 입력해주세요.';
+      } else if (pw.length < 4) {
+        errors.pw = '비밀번호는 최소 4자리 이상 입력해주세요.';
+      }
+
+      if (!pwConfirm) {
+        errors.pwConfirm = '비밀번호 확인을 입력해주세요.';
+      } else if (pw !== pwConfirm) {
+        errors.pwConfirm = '비밀번호와 비밀번호 확인이 일치하지 않습니다.';
+      }
+
+      const firstKey = Object.keys(errors)[0] || null;
+      return {
+        valid: !firstKey,
+        firstKey,
+        firstMessage: firstKey ? errors[firstKey] : '',
+        errors
+      };
+    }
+
+    function setFieldFeedback(elId, msg, isError) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = 'auth-field-feedback' + (msg ? (isError ? ' is-error' : ' is-ok') : '');
+    }
+
+    function validateRegisterLive() {
+      const idEl = document.getElementById('reg-id');
+      const nameEl = document.getElementById('reg-name');
+      const pwEl = document.getElementById('reg-pw');
+      const pwcEl = document.getElementById('reg-pw-confirm');
+      const id = idEl ? idEl.value.trim() : '';
+      const name = nameEl ? nameEl.value.trim() : '';
+      const pw = pwEl ? pwEl.value : '';
+      const pwConfirm = pwcEl ? pwcEl.value : '';
+      const users = getUsers();
+      const res = validateRegisterInput({ id, name, pw, pwConfirm }, users);
+
+      if (id) {
+        setFieldFeedback('reg-id-feedback', res.errors.id || '사용 가능한 학번입니다.', !!res.errors.id);
+      } else {
+        setFieldFeedback('reg-id-feedback', '', false);
+      }
+      if (name) {
+        setFieldFeedback('reg-name-feedback', '', false);
+      }
+      if (pw) {
+        setFieldFeedback('reg-pw-feedback', res.errors.pw || '사용 가능한 비밀번호 길이입니다.', !!res.errors.pw);
+      } else {
+        setFieldFeedback('reg-pw-feedback', '', false);
+      }
+      if (pwConfirm) {
+        setFieldFeedback('reg-pw-confirm-feedback', res.errors.pwConfirm || '비밀번호가 일치합니다.', !!res.errors.pwConfirm);
+      } else {
+        setFieldFeedback('reg-pw-confirm-feedback', '', false);
+      }
+      return res;
+    }
+
     function handleRegister(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const id = document.getElementById('reg-id').value.trim();
       const name = document.getElementById('reg-name').value.trim();
       const pw = document.getElementById('reg-pw').value;
@@ -6648,29 +6893,17 @@
       const hasDouble = document.getElementById('reg-has-double').checked;
       const doubleName = document.getElementById('reg-double-name').value.trim();
 
-      if (!/^\d{4,10}$/.test(id)) {
-        showAuthAlert('학번은 숫자 4~10자리로 입력해주세요.');
-        return;
-      }
-
-      if (!name) {
-        showAuthAlert('이름을 입력해주세요.');
-        return;
-      }
-
-      if (pw.length < 4) {
-        showAuthAlert('비밀번호는 최소 4자리 이상이어야 합니다.');
-        return;
-      }
-
-      if (pw !== pwConfirm) {
-        showAuthAlert('비밀번호와 비밀번호 확인이 일치하지 않습니다.');
-        return;
-      }
-
       const users = getUsers();
-      if (users[id]) {
-        showAuthAlert(`학번 [${id}]은(는) 이미 등록된 계정입니다. 로그인해주세요.`);
+      const check = validateRegisterInput({ id, name, pw, pwConfirm }, users);
+      if (!check.valid) {
+        setFieldFeedback('reg-id-feedback', check.errors.id || '', !!check.errors.id);
+        setFieldFeedback('reg-name-feedback', check.errors.name || '', !!check.errors.name);
+        setFieldFeedback('reg-pw-feedback', check.errors.pw || '', !!check.errors.pw);
+        setFieldFeedback('reg-pw-confirm-feedback', check.errors.pwConfirm || '', !!check.errors.pwConfirm);
+        showAuthAlert(check.firstMessage, 'danger');
+        const focusMap = { id: 'reg-id', name: 'reg-name', pw: 'reg-pw', pwConfirm: 'reg-pw-confirm' };
+        const focusEl = document.getElementById(focusMap[check.firstKey]);
+        if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
         return;
       }
 
@@ -11906,11 +12139,225 @@ ${rawText}`;
       }
     }
 
+    const RAG_CHAT_HISTORY_KEY = 'hallym_rag_chat_history_v1';
+    const RAG_CHAT_HISTORY_MAX = 20;
+
+    function maskRagPrivacyText(rawText, userObj) {
+      let s = String(rawText || '');
+      const u = userObj || (typeof currentUser !== 'undefined' ? currentUser : null);
+      if (u && u.studentId) {
+        const sid = String(u.studentId).trim();
+        const maskedSid = (typeof maskStudentId === 'function') ? maskStudentId(sid) : (sid.slice(0, 4) + '****');
+        if (sid.length >= 4) s = s.split(sid).join(maskedSid);
+      }
+      if (u && u.name) {
+        const uname = String(u.name).trim();
+        const maskedName = (typeof maskStudentName === 'function') ? maskStudentName(uname) : (uname.charAt(0) + '*');
+        if (uname.length >= 2) s = s.split(uname).join(maskedName);
+      }
+      // Generic 8~10 digit student ID masking (e.g. 20251234 -> 2025****)
+      s = s.replace(/\b(20\d{2})\d{4,6}\b/g, '$1****');
+      return s;
+    }
+
+    function loadRagChatHistory() {
+      const list = safeStorageGet(RAG_CHAT_HISTORY_KEY, []);
+      return Array.isArray(list) ? list : [];
+    }
+
+    function saveRagChatHistory(history) {
+      const trimmed = Array.isArray(history) ? history.slice(-RAG_CHAT_HISTORY_MAX) : [];
+      safeStorageSet(RAG_CHAT_HISTORY_KEY, trimmed);
+    }
+
+    function renderRagHistoryList(history) {
+      const listEl = document.getElementById('rag-history-list');
+      if (!listEl) return;
+      const prevItems = Array.isArray(history) && history.length > 1 ? history.slice(0, -1) : [];
+      if (prevItems.length === 0) {
+        listEl.innerHTML = '';
+        listEl.style.display = 'none';
+        return;
+      }
+      listEl.innerHTML =
+        `<div class="rag-history-badge">💬 이전 대화 기록 (${prevItems.length}건 · 개인정보 마스킹 저장)</div>` +
+        prevItems.map(item =>
+          `<div class="rag-msg-row rag-msg-user"><div class="rag-user-bubble">${escapeRagHtml(item.q)}</div></div>` +
+          `<div class="rag-msg-row rag-msg-ai"><div class="rag-answer-card">${formatRagAnswerHtml(item.a)}</div></div>`
+        ).join('');
+      listEl.style.display = 'flex';
+    }
+
+    function appendRagChatHistory(query, result) {
+      const qMasked = maskRagPrivacyText(query);
+      const rawAns = (result && result.sections && result.sections.headline)
+        ? result.sections.headline
+        : ((result && result.answer) ? result.answer : '');
+      const aMasked = maskRagPrivacyText(rawAns);
+      if (!qMasked) return;
+      const history = loadRagChatHistory();
+      history.push({
+        q: qMasked,
+        a: aMasked,
+        result: result ? {
+          grounded: !!result.grounded,
+          outOfScope: !!result.outOfScope,
+          intent: result.intent || '',
+          answer: maskRagPrivacyText(result.answer || ''),
+          sections: result.sections ? {
+            headline: maskRagPrivacyText(result.sections.headline || ''),
+            nextActions: Array.isArray(result.sections.nextActions) ? result.sections.nextActions.map(x => maskRagPrivacyText(x)) : [],
+            remainingSummary: maskRagPrivacyText(result.sections.remainingSummary || ''),
+            disclaimer: result.sections.disclaimer || ''
+          } : null,
+          sources: Array.isArray(result.sources) ? result.sources.slice(0, 5) : [],
+          labels: result.labels || null
+        } : null,
+        ts: new Date().toISOString()
+      });
+      saveRagChatHistory(history);
+      renderRagHistoryList(history);
+    }
+
+    function restoreRagChatHistory() {
+      const history = loadRagChatHistory();
+      if (history.length === 0) {
+        renderRagHistoryList([]);
+        return;
+      }
+      renderRagHistoryList(history);
+      const last = history[history.length - 1];
+      if (last && last.result) {
+        renderRagResult(last.result, last.q);
+      }
+    }
+
+    function clearRagChatHistory() {
+      saveRagChatHistory([]);
+      renderRagHistoryList([]);
+      const userWrapEl = document.getElementById('rag-user-bubble-wrap');
+      const userBubbleEl = document.getElementById('rag-user-bubble');
+      const cardEl = document.getElementById('rag-answer-card');
+      const toggleWrapEl = document.getElementById('rag-sources-toggle-wrap');
+      const srcSecEl = document.getElementById('rag-sources-section');
+      const srcChipsEl = document.getElementById('rag-source-chips');
+      const srcListEl = document.getElementById('rag-sources-list');
+      if (userWrapEl) userWrapEl.style.display = 'none';
+      if (userBubbleEl) userBubbleEl.textContent = '';
+      if (toggleWrapEl) toggleWrapEl.style.display = 'none';
+      if (srcSecEl) srcSecEl.style.display = 'none';
+      if (srcChipsEl) srcChipsEl.innerHTML = '';
+      if (srcListEl) srcListEl.innerHTML = '';
+      if (cardEl) {
+        cardEl.className = 'rag-answer-card';
+        cardEl.innerHTML =
+          '<div style="font-weight: 700; color: #0369a1; margin-bottom: 0.3rem;">👋 무엇이든 편하게 물어보세요!</div>' +
+          '<div style="font-size: 0.82rem; color: #475569; line-height: 1.58;">대화 기록이 초기화되었습니다. 다음 학기 수강 추천, 남은 학점, 낮은 성적, 사이트 사용법을 한국어·영어·러시아어·중국어로 답해드려요.</div>';
+      }
+      if (typeof showToast === 'function') {
+        showToast('AI 학사 도우미 대화 기록을 초기화했습니다.', 'info');
+      }
+    }
+
+    function clampRagModalPosition(left, top, rectW, rectH, viewportW, viewportH) {
+      const pad = viewportW <= 540 ? 4 : 8;
+      const maxLeft = Math.max(pad, viewportW - rectW - pad);
+      const maxTop = Math.max(pad, viewportH - rectH - pad);
+      return {
+        left: Math.min(Math.max(pad, Math.round(left)), Math.round(maxLeft)),
+        top: Math.min(Math.max(pad, Math.round(top)), Math.round(maxTop))
+      };
+    }
+
+    function resetRagModalPosition() {
+      const modal = document.getElementById('rag-assistant-modal');
+      const win = modal && modal.querySelector ? modal.querySelector('.rag-modal-window') : null;
+      if (!win) return;
+      if (win.classList) win.classList.remove('rag-dragged');
+      win.style.left = '';
+      win.style.top = '';
+    }
+
+    let ragDragInitialized = false;
+    function initRagModalDrag() {
+      if (ragDragInitialized) return;
+      const header = document.getElementById('rag-modal-header');
+      const modal = document.getElementById('rag-assistant-modal');
+      const win = modal && modal.querySelector ? modal.querySelector('.rag-modal-window') : null;
+      if (!header || !win || typeof header.addEventListener !== 'function') return;
+      ragDragInitialized = true;
+
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function beginDrag(clientX, clientY, target) {
+        if (target && target.closest && target.closest('button')) return;
+        const rect = win.getBoundingClientRect();
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        win.classList.add('rag-dragged');
+        header.classList.add('is-dragging');
+        const pos = clampRagModalPosition(origLeft, origTop, rect.width, rect.height, window.innerWidth, window.innerHeight);
+        win.style.left = pos.left + 'px';
+        win.style.top = pos.top + 'px';
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!dragging) return;
+        const rect = win.getBoundingClientRect();
+        const pos = clampRagModalPosition(
+          origLeft + (clientX - startX),
+          origTop + (clientY - startY),
+          rect.width,
+          rect.height,
+          window.innerWidth,
+          window.innerHeight
+        );
+        win.style.left = pos.left + 'px';
+        win.style.top = pos.top + 'px';
+      }
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        header.classList.remove('is-dragging');
+      }
+
+      header.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        beginDrag(e.clientX, e.clientY, e.target);
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        moveDrag(e.clientX, e.clientY);
+      });
+      document.addEventListener('mouseup', endDrag);
+
+      header.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        beginDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        e.preventDefault();
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      document.addEventListener('touchend', endDrag);
+      document.addEventListener('touchcancel', endDrag);
+    }
+
     function openRagModal() {
       const modal = document.getElementById('rag-assistant-modal');
       if (!modal) return;
+      resetRagModalPosition();
       renderRagContextAndChips();
+      restoreRagChatHistory();
       modal.style.display = 'flex';
+      initRagModalDrag();
       setTimeout(() => {
         const inp = document.getElementById('rag-query-input');
         if (inp) inp.focus();
@@ -11920,6 +12367,7 @@ ${rawText}`;
     function closeRagModal() {
       const modal = document.getElementById('rag-assistant-modal');
       if (modal) modal.style.display = 'none';
+      resetRagModalPosition();
     }
 
     function handleRagModalBackdrop(e) {
@@ -12092,6 +12540,7 @@ ${rawText}`;
       const basket = (typeof basketCourses !== 'undefined' && Array.isArray(basketCourses)) ? basketCourses : [];
       const result = eng.ask(query, { user: u, courses, basket });
       renderRagResult(result, query);
+      appendRagChatHistory(query, result);
       return result;
     }
 
@@ -12122,6 +12571,7 @@ ${rawText}`;
       } else {
         document.getElementById('auth-container').style.display = 'flex';
         document.getElementById('main-app-container').style.display = 'none';
+        restoreSavedStudentId();
         renderHelpTab();
         setTimeout(() => {
           const el = document.getElementById('login-id');
