@@ -8737,27 +8737,43 @@
       const s = String(rawStr || '').trim();
       if (!s || s.length < 2) return true;
       // 과목명에 나오지 않는 OCR 깨짐 특수기호/말줄임표
-      if (/[!?~;=^`$@]|\.{3,}/.test(s)) return true;
+      if (/[!?~;=^`$@]|\.{2,}/.test(s)) return true;
+
+      const korChars = (s.match(/[가-힣]/g) || []).length;
       const hasKorWord = /[가-힣]{2,}/.test(s);
       const tokens = s.split(/\s+/).filter(Boolean);
-      // 1~2글자 파편이 과반을 차지하고 한글 2글자 이상 단어가 없는 경우 (예: '2 eS el ee 2 그')
+      const latinWords = s.match(/[A-Za-z]{2,}/g) || [];
+      const shortLatinTokens = tokens.filter(t => /^[A-Za-z]{1,2}$/.test(t) && !/^(?:AI|IT|SW|DB|OS|UI|UX|HR|PR|IR|AR|VR|3D|C|R|P|F|A|B|D)$/i.test(t));
+      const singleCharTokens = tokens.filter(t => t.length === 1);
+
+      // 1) 1~2글자 파편이 많고 정상 한글 과목 단어가 없는 경우 (예: '2 eS el ee 2 그')
+      if (!hasKorWord && (shortLatinTokens.length >= 2 || singleCharTokens.length >= 3)) return true;
       if (!hasKorWord && tokens.length >= 3) {
         const tinyCount = tokens.filter(t => t.length <= 2).length;
         if (tinyCount / tokens.length >= 0.5) return true;
       }
-      // 한글이 전혀 없는 순수 영문/기호 문자열: 정상 영문 과목 키워드가 없고 DB 매칭도 없으면 OCR 노이즈로 간주
-      if (!/[가-힣]/.test(s)) {
+
+      // 2) 영문 위주 문자열 (한글이 0~2글자만 섞인 OCR 깨짐 포함: 'SEVEN EELE!', 'estes asas', 'awezos 그')
+      if (!hasKorWord && latinWords.length >= 1) {
         if (!PDF_VALID_ENG_COURSE_RE.test(s)) {
           const matched = (typeof findMatchingCourse === 'function') ? findMatchingCourse(s, '') : null;
           if (!matched) return true;
         }
       }
-      // 숫자·특수문자 비율이 과도하게 높은 깨진 문자열
+
+      // 3) 영문 단어 2개 이상이면서 비정상 대소문자 혼용(eS 등)이나 한글 1~2자 노이즈만 동반
+      if (korChars <= 2 && latinWords.length >= 2 && !PDF_VALID_ENG_COURSE_RE.test(s)) {
+        const matched = (typeof findMatchingCourse === 'function') ? findMatchingCourse(s, '') : null;
+        if (!matched) return true;
+      }
+
+      // 4) 숫자·특수문자 비율이 과도하게 높은 문자열 (정상 한글 과목명 + 학수번호/학점 숫자는 제외)
       const compact = s.replace(/\s+/g, '');
       const validLetters = (compact.match(/[가-힣A-Za-z]/g) || []).length;
-      if (!hasKorWord && compact.length >= 4 && (validLetters / compact.length) < 0.55) {
-        return true;
-      }
+      if (!hasKorWord && compact.length >= 4 && (validLetters / compact.length) < 0.55) return true;
+      const specialCount = (compact.match(/[^가-힣A-Za-z0-9()\-./+]/g) || []).length;
+      if (compact.length >= 4 && (specialCount / compact.length) >= 0.3) return true;
+
       return false;
     }
 
@@ -8765,22 +8781,22 @@
       let s = String(rawTitle || '').trim();
       let extractedCat = '';
 
-      // 1) 괄호 내 내부 분류코드/이수구분 태그 추출 및 제거 (예: (경영_전선), (경영_전필), (전선), (교양_정보소통))
-      const parenCatRe = /\(([^()]*(?:_전필|_전선|_기초|교양_[^()]+|전공필수|전공선택|전공기초|교양필수|교양선택|일반선택|자유선택|전필|전선|교필|교선|일선)[^()]*)\)/g;
-      s = s.replace(parenCatRe, (_, inner) => {
-        if (!extractedCat) extractedCat = inner.trim();
+      // 1) 괄호·대괄호 내 내부 분류코드/이수구분/트랙 태그 추출 및 제거 (예: (경영_전선), [경영_전필], (전공 선택), (교양_정보소통))
+      const bracketCatRe = /[(\[]([^()\[\]]*(?:_전필|_전선|_기초|교양_[^()\[\]]+|전공\s*필수|전공\s*선택|전공\s*기초|전공\s*심화|교양\s*필수|교양\s*선택|공통\s*교양|핵심\s*교양|균형\s*교양|일반\s*선택|자유\s*선택|복수\s*전공|부\s*전공|융합\s*전공|전필|전선|교필|교선|일선|트랙)[^()\[\]]*)[)\]]/g;
+      s = s.replace(bracketCatRe, (_, inner) => {
+        if (!extractedCat) extractedCat = inner.replace(/\s+/g, '').trim();
         return ' ';
       });
 
-      // 2) 학과/학부/전공/스쿨 + 이수구분 분류 텍스트 추출 및 제거 (예: '경영학과 전공선택', '소프트웨어학부 전필')
-      const deptCatRe = /(?:[가-힣]{2,12}(?:학과|학부|전공|스쿨|계열|대학)\s+)?(전공필수|전공선택|전공기초|교양필수|교양선택|일반선택|자유선택|기초교양|심화교양|전필|전선|교필|교선|일선|균특)(?=\s|$|\()/g;
+      // 2) 학과/학부/전공/스쿨/트랙 + 이수구분 분류 텍스트 추출 및 제거 (예: '경영학과 전공선택', '경영 학과 전공 선택')
+      const deptCatRe = /(?:[가-힣]{1,12}\s*(?:학과|학부|전공|스쿨|계열|대학|트랙)\s+)?(전공\s*필수|전공\s*선택|전공\s*기초|전공\s*심화|교양\s*필수|교양\s*선택|공통\s*교양|핵심\s*교양|균형\s*교양|일반\s*선택|자유\s*선택|기초\s*교양|심화\s*교양|복수\s*전공|부\s*전공|전필|전선|교필|교선|일선|균특)(?=\s|$|[(\[])/g;
       s = s.replace(deptCatRe, (_, catTok) => {
-        if (!extractedCat) extractedCat = catTok.trim();
+        if (!extractedCat) extractedCat = catTok.replace(/\s+/g, '').trim();
         return ' ';
       });
 
-      // 3) 단독 학과명만 남은 경우 제거 (예: '경영학과')
-      s = s.replace(/^[가-힣]{2,12}(?:학과|학부|스쿨)\s*$/, '').trim();
+      // 3) 단독 학과·스쿨·트랙 분류명만 남은 경우 제거 (예: '경영학과', '경영학과 트랙')
+      s = s.replace(/^[가-힣]{2,12}\s*(?:학과|학부|스쿨|계열|트랙)(?:\s*트랙)?\s*$/, '').trim();
 
       // 4) 공백·구두점 정리
       s = s.replace(/\s+/g, ' ').replace(/^[\-·•:,|\s]+|[\-·•:,|\s]+$/g, '').trim();
@@ -8863,7 +8879,9 @@
       const dupCount = list.filter(i => !!i.isDuplicate).length;
       const courseLikeUnparsedCount = unparsed.filter(u => {
         const txt = String((u && u.text) || '').trim();
-        return txt.length >= 2 && !isTranscriptNoiseLine(txt) && /[가-힣A-Za-z]{2,}/.test(txt);
+        if (txt.length < 2 || isTranscriptNoiseLine(txt) || isOcrGibberishText(txt)) return false;
+        const stripped = stripClassificationFromTitle(txt);
+        return !!(stripped.cleanTitle && stripped.cleanTitle.length >= 2 && /[가-힣A-Za-z]{2,}/.test(stripped.cleanTitle));
       }).length;
       const detectedCount = validList.length + courseLikeUnparsedCount;
       const pendingCount = Math.max(0, detectedCount - confirmedCount);
@@ -9549,8 +9567,9 @@
         let s = normalizeLineSymbols(rawLine).replace(/[\t|,]/g, ' ');
         // Separate stuck category prefix (e.g. 전선마케팅원론 -> 전선 마케팅원론)
         s = s.replace(/^(전필|전공필수|전선|전공선택|전공기초|전기|교필|교양필수|교선|교양선택|균특|일선|일반선택)([가-힣A-Za-z])/g, '$1 $2');
-        // Separate stuck Korean/English title + credit (e.g. 마케팅원론3.0Bt, 회계원리3B+)
+        // Separate stuck Korean/English title + credit (e.g. 마케팅원론3.0Bt, 회계원리3B+, 스포츠-요가10)
         s = s.replace(/([가-힣A-Za-z)])([0-6]\.[05])(?=\s|$|[A-Za-z가-힣+])/g, '$1 $2 ');
+        s = s.replace(/([가-힣)])(10|20|30)(?=\s|$|[A-Za-z])/g, '$1 $2 ');
         s = s.replace(/([가-힣)])([1-6])(?=(?:A\+|A0|B\+|B0|C\+|C0|D\+|D0|At|Ao|Bt|Bo|Ct|Co|Dt|Do|406|NP|PASS|FAIL|P|F|수강중)(?:\s|$))/gi, '$1 $2 ');
         // Separate stuck credit + grade (e.g. 3.0Bt -> 3.0 Bt, 3B+ -> 3 B+)
         s = s.replace(/([0-6](?:\.[05])?)(A\+|A0|B\+|B0|C\+|C0|D\+|D0|At|Ao|Bt|Bo|Ct|Co|Dt|Do|406|NP|PASS|FAIL|P|F|수강중)(?=\s|$|[.,)])/gi, '$1 $2');
@@ -9608,23 +9627,31 @@
       for (let lineIdx = 0; lineIdx < allLines.length; lineIdx++) {
         let line = allLines[lineIdx];
 
-        // 1-1. 학기 헤더 감지 (같은 줄에 과목이 함께 있으면 학기 갱신 후 과목 파싱 지속)
+        // 1-1. 학기 헤더 우선 감지 (요약 문구 예: '2025학년도 1학기 취득학점 18.0'가 함께 있어도 학기는 반드시 갱신!)
         const semMatch = line.match(reSemesterHeader);
-        if (semMatch && !isTranscriptNoiseLine(line)) {
-          const remainder = line
-            .replace(reSemesterHeader, '')
-            .replace(/(?:\d\s*학년|계절학기|\[|\]|\(|\)|-|·|:)/g, '')
-            .trim();
+        if (semMatch) {
           const year = semMatch[1];
           let term = semMatch[2];
           if (term === '하계') term = '여름';
           if (term === '동계') term = '겨울';
+          const parsedSem = `${year}-${term}`;
+
+          // 학기 헤더 + 행정 요약 문구가 한 줄에 있는 경우: 학기만 갱신하고 행은 건너뜀
+          if (isTranscriptNoiseLine(line)) {
+            currentSemester = parsedSem;
+            continue;
+          }
+
+          const remainder = line
+            .replace(reSemesterHeader, '')
+            .replace(/(?:\d\s*학년|계절학기|\[|\]|\(|\)|-|·|:)/g, '')
+            .trim();
 
           if (remainder.length <= 2) {
-            currentSemester = `${year}-${term}`;
+            currentSemester = parsedSem;
             continue;
           } else {
-            currentSemester = `${year}-${term}`;
+            currentSemester = parsedSem;
             line = remainder;
           }
         }
@@ -9792,19 +9819,30 @@
         const hasValidTitle = !!(
           titleCandidate &&
           titleCandidate.length >= 2 &&
-          /[가-힣A-Za-z]{2,}/.test(titleCandidate) &&
+          (/[가-힣]{2,}/.test(titleCandidate) || PDF_VALID_ENG_COURSE_RE.test(titleCandidate) || !!dbCourse) &&
           !isTranscriptNoiseLine(titleCandidate) &&
           !isOcrGibberishText(titleCandidate)
         );
         const hasCreditOrGpa = (foundCredits !== null || foundGpaNumeric || !!dbCourse);
         const hasGradeOrStatus = !!foundGrade;
-        const hasAnyCourseSignal = (hasCreditOrGpa || hasGradeOrStatus || !!foundCat || !!foundCode || !!dbCourse);
+        const hasExplicitMultiCharGrade = !!(foundGrade && (foundGrade.length >= 2 || foundGrade === 'P' || foundGrade === 'F') && !ocrCorrected);
 
-        if (!hasValidTitle || !hasAnyCourseSignal) {
+        // v5 엄격한 과목 행 판정:
+        // (1) 표준 과목 행: 유효 교과목명 + 학점/평점 + 성적/이수상태 모두 충족
+        // (2) OCR 손상 실제 과목 보존:
+        //     - 유효 교과목명 + 명시적 학점(또는 10/20/30 보정 학점) + (비정상 성적 꼬리 '6' | OCR 학점 보정 | 이수구분 | DB 일치)
+        //     - 유효 교과목명 + 명시적 성적(A+/A0/B+ 등) + (이수구분 | DB 일치)
+        const passesStrictStandard = (hasValidTitle && hasCreditOrGpa && hasGradeOrStatus);
+        const passesDamagedCourseException = hasValidTitle && (
+          (foundCredits !== null && (invalidGradeTokenIdx !== -1 || creditOcrCorrected || !!foundCat || !!dbCourse)) ||
+          (hasExplicitMultiCharGrade && (!!foundCat || !!dbCourse))
+        );
+
+        if (!passesStrictStandard && !passesDamagedCourseException) {
           unparsedLines.push({
             lineIndex: cand.lineIdx + 1,
             text: cand.rawLine,
-            reason: !hasValidTitle ? '비과목/과목명 식별 불가' : '과목 신호(학점·성적·구분) 없음'
+            reason: !hasValidTitle ? '비과목/과목명 식별 불가' : (!hasCreditOrGpa ? '학점·평점 패턴 없음' : '성적·이수상태 패턴 없음')
           });
           continue;
         }

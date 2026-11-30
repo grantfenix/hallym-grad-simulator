@@ -481,6 +481,65 @@ if (severeSummary.level !== 'warn' || !severeSummary.messages.some(m => m.includ
 
 console.log("[PASS] Case G: 2단계 파서 v4(OCR 깨짐 차단·학과/분류 텍스트 제거·스포츠-요가 10·비정상 성적 6·4등급 분류·심각 불일치 경고) 검증 완료");
 
+// ------------------------------------------------------------------
+// Case H: 성적표 PDF/OCR 파서 v5 — 엄격 과목 행 판정·요약결합 학기헤더·한글혼입 OCR깨짐 차단·단독 손상행 정확 분류
+// ------------------------------------------------------------------
+const v5StrictTranscript = [
+  '한림대학교 성적증명서',
+  '원본확인번호: 2026-7788-9900',
+  'SEVEN EELE! 그',
+  'estes asas 이',
+  'awezos 학',
+  '2 eS el ee 2 그',
+  '경영 학과 전공 선택 [경영_전선]',
+  '임의텍스트만있는줄',
+  '단순안내문구 3',
+  '2025학년도 1학기 신청학점: 15 취득학점: 15 평점평균: 4.10', // 학기 헤더 + 요약 문구 결합!
+  '전공필수 마케팅원론 3.0 B+',
+  '전공선택 회계원리 3.0 A0',
+  '경영 학과 전공 선택 [경영_전선] 재무관리 3.0 A+',
+  '스포츠-요가 10',                                            // 이수구분 없이 단독으로 등장
+  '인터넷비즈니스(종합설계) 3.0 6',                            // 이수구분 없이 단독으로 등장
+  '--- 이하여백 ---',
+  '위 사실을 증명합니다. 한림대학교 총장 직인생략'
+].join('\n');
+
+const v5Res = parseTranscriptText(v5StrictTranscript, '경영학과', '재학생');
+if (!v5Res.success || v5Res.courses.length !== 5) {
+  console.error(`[FAIL] Case H: Expected exactly 5 real courses (0 gibberish/stray), got ${v5Res.courses.length}:`, v5Res.courses.map(c => `${c.title}[${c.classification}](${c.credits}/${c.grade}/${c.semester})`));
+  process.exit(1);
+}
+if (v5Res.confirmedCount !== 3) {
+  console.error(`[FAIL] Case H: Expected 3 confirmed courses after summary-combined semester header, got ${v5Res.confirmedCount}:`, v5Res.courses);
+  process.exit(1);
+}
+const hFin = v5Res.courses.find(c => c.title === '재무관리');
+if (!hFin || hFin.semester !== '2025-1' || hFin.cat !== '경영_전선' || hFin.classification !== 'confirmed') {
+  console.error('[FAIL] Case H: Spaced/bracketed classification strip or semester link failed:', hFin);
+  process.exit(1);
+}
+const hYoga = v5Res.courses.find(c => c.title === '스포츠-요가');
+if (!hYoga || hYoga.credits !== 1 || hYoga.grade !== '' || hYoga.classification !== 'ocr_review' || hYoga.semester !== '2025-1') {
+  console.error('[FAIL] Case H: Bare 스포츠-요가 10 failed:', hYoga);
+  process.exit(1);
+}
+const hNet = v5Res.courses.find(c => c.title === '인터넷비즈니스(종합설계)');
+if (!hNet || hNet.credits !== 3 || hNet.grade !== '' || hNet.classification !== 'needs_review' || !hNet.reviewReason.includes('성적 미인식·확인 필요')) {
+  console.error('[FAIL] Case H: Bare 인터넷비즈니스(종합설계) 3.0 6 failed:', hNet);
+  process.exit(1);
+}
+// buildPdfReviewSummary에서 OCR 깨짐/미인식 비과목이 detectedCount를 부풀리지 않는지 검증
+const v5Summary = buildPdfReviewSummary(v5Res.courses, [
+  { lineIndex: 3, text: 'SEVEN EELE! 그', reason: 'OCR 깨짐' },
+  { lineIndex: 4, text: 'estes asas 이', reason: 'OCR 깨짐' },
+  { lineIndex: 7, text: '경영 학과 전공 선택 [경영_전선]', reason: '분류 전용' }
+]);
+if (v5Summary.detectedCount !== 5 || v5Summary.confirmedCount !== 3 || v5Summary.pendingCount !== 2) {
+  console.error('[FAIL] Case H: Gibberish/classification inflated detectedCount:', v5Summary);
+  process.exit(1);
+}
+console.log("[PASS] Case H: 파서 v5 엄격 판정·요약결합 학기헤더(확정 3건)·한글혼입 OCR깨짐 차단·단독 스포츠-요가 10/비정상성적 6·감지건수 부풀림 방지 검증 완료");
+
 console.log("\n==============================================");
 console.log(" ALL SAMPLE QUICK-FILL TESTS PASSED (100%)! ");
 console.log("==============================================");
