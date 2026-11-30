@@ -408,6 +408,79 @@ if (!mismatchSummary.messages.some(m => m.includes('PDF에서 14개 과목이 �
 }
 console.log("[PASS] Case F: 14과목 전량 인식(전공필수/누락성적/누락학점/전각/합격/0학점/2단/2줄병합)·불확실 행 검토필요 유지·14/10/4 건수 불일치 경고 검증 완료");
 
+// ------------------------------------------------------------------
+// Case G: 성적표 PDF/OCR 파서 v4 — 2단계 파싱·OCR 깨짐 차단·분류 텍스트 분리·스포츠-요가 10·비정상 성적 6·4등급 분류·심각 불일치 경고
+// ------------------------------------------------------------------
+const v4RealWorldOcr = [
+  '한림대학교 성적증명서',
+  '원본확인번호: 2026-5544-3322',
+  '2026-11-30',
+  'SEVEN EELE!',
+  'estes asas...',
+  'awezos...',
+  '2 eS el ee 2 그',
+  '경영학과 전공선택 (경영_전선)',                        // 단독 분류 헤더 -> 후보 제외
+  '2025학년도 2학기',
+  '경영학과 전공선택 (경영_전선) 경영통계학 3.0 A0',       // 1. 확정 과목 + 과목명에서 학과·이수구분 제거
+  '전선 마케팅원론 3.0 B+',                                // 2. 확정 과목
+  '전선 디지털마케팅특강 3.0 A+',                          // 3. DB 미등록이어도 완전한 행은 확정 과목!
+  '교선 스포츠-요가 10',                                   // 4. 확인 필요(OCR): 1.0 / 성적 미인식
+  '교선 스포츠-필라테스 10 P',                             // 5. 확인 필요(OCR): 1.0 / P
+  '전선 인터넷비즈니스(종합설계) 3.0 6',                   // 6. 검토 필요: 성적 추정 금지 -> 성적 미인식·확인 필요
+  '취득학점: 14.0  평균평점: 4.00',
+  '--- 이하여백 ---',
+  '위 사실을 증명합니다. 한림대학교 총장 직인생략'
+].join('\n');
+
+const v4Res = parseTranscriptText(v4RealWorldOcr, '경영학과', '재학생');
+if (!v4Res.success || v4Res.courses.length !== 6) {
+  console.error(`[FAIL] Case G: Expected exactly 6 real courses (0 gibberish/noise), got ${v4Res.courses.length}:`, v4Res.courses.map(c => `${c.title}[${c.classification}](${c.credits}/${c.grade})`));
+  process.exit(1);
+}
+
+const gStats = v4Res.courses.find(c => c.title === '경영통계학');
+if (!gStats || gStats.classification !== 'confirmed' || gStats.cat !== '경영_전선' || gStats.credits !== 3 || gStats.grade !== 'A0') {
+  console.error('[FAIL] Case G: Classification stripping from title failed:', gStats);
+  process.exit(1);
+}
+
+const gNonDbClean = v4Res.courses.find(c => c.title === '디지털마케팅특강');
+if (!gNonDbClean || gNonDbClean.classification !== 'confirmed' || gNonDbClean.needsReview !== false) {
+  console.error('[FAIL] Case G: Complete non-DB course should be confirmed:', gNonDbClean);
+  process.exit(1);
+}
+
+const gYoga = v4Res.courses.find(c => c.title === '스포츠-요가');
+if (!gYoga || gYoga.credits !== 1 || gYoga.grade !== '' || !gYoga.ocrCorrected || gYoga.classification !== 'ocr_review') {
+  console.error('[FAIL] Case G: 스포츠-요가 10 -> 1.0 / 확인 필요(OCR) failed:', gYoga);
+  process.exit(1);
+}
+
+const gPilates = v4Res.courses.find(c => c.title === '스포츠-필라테스');
+if (!gPilates || gPilates.credits !== 1 || gPilates.grade !== 'P' || !gPilates.ocrCorrected || gPilates.classification !== 'ocr_review') {
+  console.error('[FAIL] Case G: 스포츠-필라테스 10 P -> 1.0 / P / 확인 필요(OCR) failed:', gPilates);
+  process.exit(1);
+}
+
+const gInternet = v4Res.courses.find(c => c.title === '인터넷비즈니스(종합설계)');
+if (!gInternet || gInternet.credits !== 3 || gInternet.grade !== '' || gInternet.classification !== 'needs_review' || !gInternet.reviewReason.includes('성적 미인식·확인 필요')) {
+  console.error('[FAIL] Case G: 인터넷비즈니스(종합설계) 3.0 6 invalid grade handling failed:', gInternet);
+  process.exit(1);
+}
+
+// 심각한 건수 불일치 경고 검증 (14개 감지 중 4개만 확정)
+const severeItems = [
+  ...Array.from({ length: 4 }, (_, i) => ({ title: `확정과목${i + 1}`, semester: '2025-2', grade: 'A0', credits: 3, classification: 'confirmed', needsReview: false, confidence: 'high' })),
+  ...Array.from({ length: 10 }, (_, i) => ({ title: `검토과목${i + 1}`, semester: '2025-2', grade: '', credits: 3, classification: 'needs_review', needsReview: true, isUncertain: true, confidence: 'low' }))
+];
+const severeSummary = buildPdfReviewSummary(severeItems, []);
+if (severeSummary.level !== 'warn' || !severeSummary.messages.some(m => m.includes('차이가 큽니다'))) {
+  console.error('[FAIL] Case G: Severe count-mismatch warning missing:', severeSummary.messages);
+  process.exit(1);
+}
+
+console.log("[PASS] Case G: 2단계 파서 v4(OCR 깨짐 차단·학과/분류 텍스트 제거·스포츠-요가 10·비정상 성적 6·4등급 분류·심각 불일치 경고) 검증 완료");
+
 console.log("\n==============================================");
 console.log(" ALL SAMPLE QUICK-FILL TESTS PASSED (100%)! ");
 console.log("==============================================");
