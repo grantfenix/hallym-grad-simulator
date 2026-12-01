@@ -2605,14 +2605,27 @@
       text-align: center;
     }
     .rag-modal-body {
-      padding: 0.9rem 1.15rem 1.05rem;
+      padding: 0.85rem 1.05rem 0.95rem;
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
-      flex: 1;
+      gap: 0.7rem;
+      flex: 1 1 auto;
       min-height: 0;
       background: #ffffff;
+    }
+    .rag-input-dock {
+      flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      padding: 0.65rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
     }
     .rag-profile-badge {
       display: flex;
@@ -2683,7 +2696,7 @@
       border-color: #7dd3fc;
       color: #0369a1;
     }
-    /* Phase 3-8b: Chat-bubble conversation thread */
+    /* Phase 3-8b: Chat-bubble conversation thread (scrollable full text, never clipped) */
     .rag-chat-thread {
       background: #f6f8fb;
       border: 1px solid #e5e7eb;
@@ -2692,11 +2705,15 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      min-height: 140px;
+      flex: 1 0 auto;
+      min-height: 0;
+      overflow: visible;
     }
     .rag-msg-row {
       display: flex;
       width: 100%;
+      flex-shrink: 0;
+      overflow: visible;
     }
     .rag-msg-user {
       justify-content: flex-end;
@@ -2750,6 +2767,9 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       word-break: break-word;
       overflow-wrap: anywhere;
+      overflow: visible;
+      max-height: none;
+      flex-shrink: 0;
     }
     .rag-answer-card.rag-grounded {
       border-color: #dbeafe;
@@ -3036,19 +3056,30 @@
         min-height: 44px;
         touch-action: manipulation;
       }
+      .rag-input-dock {
+        padding: 0.55rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      }
       .rag-input-form {
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.4rem;
       }
       .rag-input-form input {
         font-size: 16px;
-        width: 100%;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
       }
       .rag-input-form button {
-        width: 100%;
-        min-height: 42px;
+        width: auto;
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: 0 0.95rem;
       }
       .rag-modal-footer {
-        padding: 0.55rem 0.9rem;
+        padding: 0.35rem 0.85rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
+        font-size: 0.68rem;
       }
     }
 
@@ -3191,7 +3222,7 @@
   <div id="auth-container" class="auth-overlay">
     <div class="auth-card">
       <div class="auth-header">
-        <span id="auth-badge-secret" class="auth-badge" onclick="handleSecretDemoToggle()" style="cursor: pointer; user-select: none;" title="한림대학교 학생 전용">한림대학교 학생 전용</span>
+        <span class="auth-badge" title="한림대학교 학생 전용">한림대학교 학생 전용</span>
         <h1 class="auth-title">수강 바구니 + 졸업 시뮬레이터</h1>
         <p class="auth-subtitle">
           로그인 후 내 이수 내역을 등록하고, 실시간 졸업 요건과 잔여 학점을 확인하세요.
@@ -3233,22 +3264,7 @@
           <div style="margin-top: 0.2rem;">⏱️ 로그인 유지 기간: <strong>로그아웃</strong> 또는 브라우저 저장소 삭제 시까지 유지됩니다.</div>
         </div>
 
-        <!-- DEMO ACCOUNT SECTION (HIDDEN FOR REGULAR USERS, PROTECTED BY PASSWORD) -->
-        <div id="demo-account-container" style="display: none; margin-top: 1rem;">
-          <div class="auth-divider">
-            <span>데모 관리자 전용</span>
-          </div>
-          <button id="btn-demo-login" type="button" class="btn-demo" onclick="handleDemoLoginWithPrompt()" style="cursor: pointer;">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; pointer-events: none; flex-wrap: wrap;">
-              <span>🚀</span>
-              <span>데모 계정 (20250000 유아미)으로 체험하기</span>
-              <span style="font-size: 0.72rem; color: #0284c7; font-weight: 700;">[🔒 비밀번호 보호]</span>
-            </div>
-            <div style="font-size: 0.72rem; color: var(--gray-500); font-weight: 500; margin-top: 0.1rem; pointer-events: none;">
-              관리자 전용 체험 모드 · 비밀번호 인증 후 접속
-            </div>
-          </button>
-        </div>
+
       </form>
 
       <!-- FORM 2: 회원가입 -->
@@ -3410,35 +3426,38 @@
     </footer>
   </div>
 
-  <!-- Demo Auth Modal (🔒 데모 관리자 인증) - 최상위 배치하여 로그인 화면에서도 정상 팝업 -->
-  <div id="demo-auth-modal" class="modal-backdrop" style="display: none; z-index: 3000;" onclick="handleDemoModalBackdrop(event)">
-    <div class="modal-window" onclick="event.stopPropagation()" style="max-width: 400px; width: 92%;">
+  <!-- Password Change Modal (비밀번호 변경 - 브라우저 로컬 저장소 전용) -->
+  <div id="pw-change-modal" class="modal-backdrop no-print" style="display: none; z-index: 3000;" role="dialog" aria-modal="true" aria-labelledby="pw-change-title" onclick="handlePwChangeModalBackdrop(event)">
+    <div class="modal-window" style="max-width: 420px;" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-title">🔒 데모 관리자 인증</div>
-        <button type="button" class="modal-close-btn" onclick="closeDemoAuthModal()" aria-label="닫기">✕</button>
+        <div id="pw-change-title" class="modal-title" style="font-size: 1.02rem;">🔑 비밀번호 변경</div>
+        <button type="button" class="modal-close-btn" onclick="closePasswordChangeModal()" aria-label="비밀번호 변경 창 닫기">✕</button>
       </div>
-      <div class="modal-body" style="padding: 1.25rem;">
-        <p style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1rem; line-height: 1.5;">
-          데모 계정(유아미 학생) 접속을 위한 관리자 비밀번호를 입력해주세요.
+      <form id="form-pw-change" onsubmit="handlePasswordChange(event)" style="padding: 1.2rem 1.4rem 1.4rem;" novalidate>
+        <p style="font-size: 0.8rem; color: var(--gray-600); margin: 0 0 0.9rem 0; line-height: 1.5;">
+          비밀번호는 외부 서버로 전송되지 않으며, 현재 브라우저 내부 저장소에만 안전하게 해시 처리되어 갱신됩니다.
         </p>
         <div style="margin-bottom: 0.75rem;">
-          <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0.35rem;" for="demo-pw-input">
-            관리자 비밀번호
-          </label>
-          <input type="password" id="demo-pw-input" class="input" style="width: 100%; font-size: 0.95rem; padding: 0.65rem 0.85rem;" placeholder="비밀번호 입력" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitDemoAuth();}" />
+          <label class="auth-label" for="pw-change-current">현재 비밀번호</label>
+          <input type="password" id="pw-change-current" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="현재 비밀번호 입력" autocomplete="current-password" />
         </div>
-        <div id="demo-auth-error" class="alert alert-danger" style="display: none; font-size: 0.78rem; padding: 0.55rem 0.75rem; margin-bottom: 0.75rem; align-items: center; gap: 0.4rem;">
-          <span>⚠️</span> <div id="demo-auth-error-msg">비밀번호가 일치하지 않습니다. 관리자 비밀번호를 다시 확인해주세요.</div>
+        <div style="margin-bottom: 0.75rem;">
+          <label class="auth-label" for="pw-change-new">새 비밀번호 (최소 8자 이상)</label>
+          <input type="password" id="pw-change-new" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="새 비밀번호 입력 (8자 이상, 영문·숫자 조합 권장)" autocomplete="new-password" oninput="updatePwChangeStrengthHint()" />
+          <div id="pw-change-strength-hint" style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.28rem; line-height: 1.4;">
+            최소 8자 이상 입력해야 하며, 영문과 숫자 조합을 권장합니다.
+          </div>
         </div>
-        <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.2rem;">
-          <button type="button" class="btn btn-outline" onclick="closeDemoAuthModal()" style="padding: 0.55rem 1rem;">
-            취소
-          </button>
-          <button id="btn-demo-auth-submit" type="button" class="btn btn-primary" onclick="submitDemoAuth()" style="padding: 0.55rem 1.15rem; min-width: 110px; display: flex; align-items: center; justify-content: center;">
-            인증 및 접속
-          </button>
+        <div style="margin-bottom: 0.9rem;">
+          <label class="auth-label" for="pw-change-confirm">새 비밀번호 확인</label>
+          <input type="password" id="pw-change-confirm" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="새 비밀번호 재입력" autocomplete="new-password" />
         </div>
-      </div>
+        <div id="pw-change-feedback" class="alert" style="display: none; font-size: 0.78rem; padding: 0.55rem 0.75rem; margin-bottom: 0.9rem;" role="alert"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" onclick="closePasswordChangeModal()" style="min-height: 42px; padding: 0.5rem 1rem;">취소</button>
+          <button id="btn-pw-change-submit" type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.5rem 1.15rem; font-weight: 700;">비밀번호 변경</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3459,7 +3478,7 @@
         </div>
       </div>
 
-      <div class="rag-modal-body">
+      <div id="rag-modal-body" class="rag-modal-body">
         <!-- 현재 학적 배지 -->
         <div id="rag-profile-badge" class="rag-profile-badge">
           <span class="rag-profile-pill">🎓 학적 정보 로딩 중...</span>
@@ -3470,8 +3489,8 @@
           <div id="rag-faq-chips" class="rag-faq-chips"></div>
         </div>
 
-        <!-- 채팅형 대화 영역 (Phase 3-8b + 대화 기록 유지) -->
-        <div class="rag-chat-thread">
+        <!-- 채팅형 대화 영역 (Phase 3-8b + 대화 기록 유지, 상단 독립 스크롤) -->
+        <div id="rag-chat-thread" class="rag-chat-thread">
           <!-- 이전 대화 기록 (localStorage 복원 · 개인정보 마스킹) -->
           <div id="rag-history-list" class="rag-history-list" style="display: none;"></div>
           <!-- 사용자 질문 말풍선 (우측 정렬) -->
@@ -3505,8 +3524,10 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 질문 입력창 -->
+      <!-- 하단 고정 질문 입력 도크 (답변 스크롤과 완전 분리) -->
+      <div id="rag-input-dock" class="rag-input-dock">
         <form id="rag-query-form" class="rag-input-form" onsubmit="handleRagSubmit(event)">
           <input
             type="text"
@@ -3551,6 +3572,11 @@
             <span>🤖</span><span class="rag-header-label">AI 학사 도우미</span>
           </button>
 
+          <!-- Password Change Button -->
+          <button id="btn-open-pw-change" type="button" class="btn btn-outline header-logout-btn" style="font-size: 0.8rem; padding: 0.4rem 0.7rem;" onclick="openPasswordChangeModal()" title="비밀번호 변경">
+            🔑 비밀번호 변경
+          </button>
+
           <!-- Logout Button -->
           <button class="btn btn-outline header-logout-btn" style="font-size: 0.8rem; padding: 0.4rem 0.75rem;" onclick="handleLogout()" title="현재 계정 로그아웃">
             🚪 로그아웃
@@ -3560,6 +3586,9 @@
           <div class="more-menu-wrapper">
             <button id="btn-more-menu" class="btn-more-dots" onclick="toggleMoreMenu(event)" aria-label="더보기 메뉴" title="더보기">⋮</button>
             <div id="more-dropdown" class="more-dropdown-menu" style="display: none;">
+              <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); openPasswordChangeModal();">
+                <span>🔑</span> 비밀번호 변경
+              </button>
               <button class="more-menu-item" onclick="openRagModal(); closeMoreMenu();"><span style="font-size: 1rem;">🤖</span> AI 학사 도우미</button>
               <button class="more-menu-item" onclick="openSettingsModal()"><span style="font-size: 1rem;">⚙️</span> 프로필 및 설정</button>
               <button class="more-menu-item" onclick="switchTab(4)"><span style="font-size: 1rem;">📖</span> 도움말</button>
@@ -5872,39 +5901,7 @@
       return safeStorageSet('hallym_users', users);
     }
 
-    function ensureDefaultDemoUser() {
-      const users = getUsers();
-      const demoId = '20250000';
-      if (!users[demoId]) {
-        users[demoId] = {
-          studentId: demoId,
-          name: '유아미',
-          password: sha256('1234'),
-          admissionYear: 2025,
-          major: '경영학과',
-          studentType: '재학생',
-          hasDoubleMajor: false,
-          doubleMajorName: '',
-          createdAt: new Date().toISOString()
-        };
-        saveUsers(users);
-      } else {
-        let changed = false;
-        if (users[demoId].name === '김한림') {
-          users[demoId].name = '유아미';
-          changed = true;
-        }
-        if (users[demoId].password === '1234') {
-          users[demoId].password = sha256('1234');
-          changed = true;
-        }
-        if (!users[demoId].admissionYear) {
-          users[demoId].admissionYear = 2025;
-          changed = true;
-        }
-        if (changed) saveUsers(users);
-      }
-    }
+    // 데모 계정 자동 생성 및 하드코딩 비밀번호는 보안 원칙에 따라 제거됨 (실제 학번·비밀번호 가입/로그인 전용)
 
     // Per-user courses CRUD in localStorage
     function getUserCourses(studentId) {
@@ -6844,10 +6841,7 @@
       }
 
       const hashedInput = sha256(pwInput);
-      const isDemoAccount = (idInput === '20250000' || idInput === '20258044');
-      const isMatch = (user.password === hashedInput) ||
-                      (user.password === pwInput) ||
-                      (isDemoAccount && typeof verifyDemoPassword === 'function' && verifyDemoPassword(pwInput));
+      const isMatch = (user.password === hashedInput) || (user.password === pwInput);
 
       if (!isMatch) {
         showAuthAlert('비밀번호가 올바르지 않습니다.', 'danger');
@@ -6864,7 +6858,7 @@
         return;
       }
 
-      if (user.password === pwInput && !isDemoAccount) {
+      if (user.password === pwInput) {
         user.password = hashedInput;
         saveUsers(users);
       }
@@ -6885,167 +6879,153 @@
     }
 
     /* =========================================================================
-       DEMO ACCOUNT PROTECTION & STEALTH MODE
+       LOCAL PASSWORD CHANGE (브라우저 내부 localStorage 해시 갱신 전용)
        ========================================================================= */
-    const DEMO_PW_HASHES = [
-      '568d6630d34e9d8d7f5aa4b834ec9496f6a5f05551163c6ef97a1a6b4f18cd92', // demo2026!
-      '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'  // 1234
-    ];
+    function validatePasswordChange(params) {
+      const currentPw = String((params && params.currentPw) || '');
+      const newPw = String((params && params.newPw) || '');
+      const confirmPw = String((params && params.confirmPw) || '');
+      const storedHash = String((params && params.storedHash) || '');
 
-    function verifyDemoPassword(input) {
-      if (!input) return false;
-      const hash = sha256(input.trim());
-      return DEMO_PW_HASHES.includes(hash);
+      if (!currentPw) {
+        return { valid: false, message: '현재 비밀번호를 입력해주세요.' };
+      }
+      const currentMatches = (storedHash === sha256(currentPw)) || (storedHash === currentPw);
+      if (!currentMatches) {
+        return { valid: false, message: '현재 비밀번호가 일치하지 않습니다.' };
+      }
+      if (newPw.length < 8) {
+        return { valid: false, message: '새 비밀번호는 최소 8자 이상 입력해주세요.' };
+      }
+      if (newPw === currentPw) {
+        return { valid: false, message: '현재 비밀번호와 다른 새 비밀번호를 입력해주세요.' };
+      }
+      if (newPw !== confirmPw) {
+        return { valid: false, message: '새 비밀번호와 확인 비밀번호가 일치하지 않습니다.' };
+      }
+      const hasAlpha = /[A-Za-z]/.test(newPw);
+      const hasDigit = /[0-9]/.test(newPw);
+      const recommendedCombo = hasAlpha && hasDigit;
+      return {
+        valid: true,
+        recommendedCombo,
+        message: recommendedCombo
+          ? '비밀번호가 성공적으로 변경되었습니다.'
+          : '비밀번호가 변경되었습니다. 보안을 위해 다음 변경 시 영문·숫자 조합을 권장합니다.'
+      };
     }
 
-    function openDemoAuthModal() {
-      const modal = document.getElementById('demo-auth-modal');
-      const input = document.getElementById('demo-pw-input');
-      const errorBox = document.getElementById('demo-auth-error');
-      const errorMsg = document.getElementById('demo-auth-error-msg');
-      const btnSubmit = document.getElementById('btn-demo-auth-submit');
+    function updatePwChangeStrengthHint() {
+      const newEl = document.getElementById('pw-change-new');
+      const hintEl = document.getElementById('pw-change-strength-hint');
+      if (!newEl || !hintEl) return;
+      const val = String(newEl.value || '');
+      if (!val) {
+        hintEl.style.color = 'var(--gray-500)';
+        hintEl.textContent = '최소 8자 이상 입력해야 하며, 영문과 숫자 조합을 권장합니다.';
+        return;
+      }
+      const hasLen = val.length >= 8;
+      const hasCombo = /[A-Za-z]/.test(val) && /[0-9]/.test(val);
+      if (!hasLen) {
+        hintEl.style.color = '#b91c1c';
+        hintEl.textContent = `현재 ${val.length}자입니다. 최소 8자 이상 입력해주세요.`;
+      } else if (!hasCombo) {
+        hintEl.style.color = '#b45309';
+        hintEl.textContent = '8자 이상 충족됨 · 보안을 위해 영문과 숫자 조합을 권장합니다.';
+      } else {
+        hintEl.style.color = '#047857';
+        hintEl.textContent = '안전한 비밀번호 조건(8자 이상 · 영문·숫자 조합)을 충족했습니다.';
+      }
+    }
 
-      if (input) input.value = '';
-      if (errorBox) {
-        errorBox.style.display = 'none';
-        if (errorMsg) errorMsg.textContent = '비밀번호가 일치하지 않습니다. 관리자 비밀번호를 다시 확인해주세요.';
+    function openPasswordChangeModal() {
+      const modal = document.getElementById('pw-change-modal');
+      const curEl = document.getElementById('pw-change-current');
+      const newEl = document.getElementById('pw-change-new');
+      const cfmEl = document.getElementById('pw-change-confirm');
+      const fbEl = document.getElementById('pw-change-feedback');
+      if (curEl) curEl.value = '';
+      if (newEl) newEl.value = '';
+      if (cfmEl) cfmEl.value = '';
+      if (fbEl) {
+        fbEl.style.display = 'none';
+        fbEl.textContent = '';
       }
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '인증 및 접속';
-      }
+      updatePwChangeStrengthHint();
       if (modal) {
         modal.style.display = 'flex';
-        modal.style.zIndex = '3000';
       }
       setTimeout(() => {
-        if (input) {
-          input.focus();
-          try { input.select(); } catch (e) {}
-        }
-      }, 100);
+        if (curEl && typeof curEl.focus === 'function') curEl.focus();
+      }, 60);
     }
 
-    function closeDemoAuthModal() {
-      const modal = document.getElementById('demo-auth-modal');
+    function closePasswordChangeModal() {
+      const modal = document.getElementById('pw-change-modal');
       if (modal) modal.style.display = 'none';
     }
 
-    function handleDemoModalBackdrop(e) {
-      if (e.target.id === 'demo-auth-modal') closeDemoAuthModal();
+    function handlePwChangeModalBackdrop(e) {
+      if (e && e.target && e.target.id === 'pw-change-modal') {
+        closePasswordChangeModal();
+      }
     }
 
-    function submitDemoAuth() {
-      const input = document.getElementById('demo-pw-input');
-      const errorBox = document.getElementById('demo-auth-error');
-      const errorMsg = document.getElementById('demo-auth-error-msg');
-      const btnSubmit = document.getElementById('btn-demo-auth-submit');
-      const pw = input ? input.value : '';
-
-      if (!pw || pw.trim() === '') {
-        if (errorBox) {
-          if (errorMsg) errorMsg.textContent = '비밀번호를 입력해주세요.';
-          errorBox.style.display = 'flex';
-        }
-        if (input) input.focus();
-        return;
-      }
-
-      // 로딩 상태 피드백
-      if (btnSubmit) {
-        btnSubmit.disabled = true;
-        btnSubmit.innerHTML = '<span style="display:inline-block; width:13px; height:13px; border:2px solid #ffffff; border-top-color:transparent; border-radius:50%; animation:spin 0.6s linear infinite; vertical-align:middle; margin-right:5px;"></span> 인증 중...';
-      }
-
-      setTimeout(() => {
-        if (verifyDemoPassword(pw)) {
-          if (btnSubmit) {
-            btnSubmit.innerHTML = '✅ 접속 성공!';
-          }
-          if (typeof showToast === 'function') {
-            showToast('🔓 관리자 인증 성공: 데모 계정으로 로그인합니다.', 'success');
-          }
-          setTimeout(() => {
-            closeDemoAuthModal();
-            handleDemoLogin();
-          }, 150);
-        } else {
-          if (btnSubmit) {
-            btnSubmit.disabled = false;
-            btnSubmit.innerHTML = '인증 및 접속';
-          }
-          if (errorBox) {
-            if (errorMsg) errorMsg.textContent = '비밀번호가 일치하지 않습니다. 관리자 비밀번호를 다시 확인해주세요.';
-            errorBox.style.display = 'flex';
-          }
-          if (input) {
-            input.value = '';
-            input.focus();
-          }
-        }
-      }, 100);
-    }
-
-    function handleDemoLoginWithPrompt(directPw) {
-      if (typeof window !== 'undefined' && window.event) {
-        try {
-          window.event.preventDefault();
-          window.event.stopPropagation();
-        } catch(e) {}
-      }
-      if (directPw !== undefined && directPw !== null) {
-        if (verifyDemoPassword(directPw)) {
-          handleDemoLogin();
-        }
-        return;
-      }
-      openDemoAuthModal();
-    }
-
-    function handleDemoLogin() {
-      ensureDefaultDemoUser();
-      const users = getUsers();
-      const demoUser = (users && (users['20250000'] || users['20258044'])) || {
-        studentId: '20250000',
-        name: '유아미',
-        admissionYear: 2025,
-        major: '경영학과',
-        studentType: '재학생',
-        hasDoubleMajor: false,
-        doubleMajorName: ''
+    function handlePasswordChange(e) {
+      if (e) e.preventDefault();
+      const fbEl = document.getElementById('pw-change-feedback');
+      const setFeedback = (msg, isSuccess) => {
+        if (!fbEl) return;
+        fbEl.className = isSuccess ? 'alert alert-success' : 'alert alert-danger';
+        fbEl.textContent = msg;
+        fbEl.style.display = 'flex';
       };
-      completeLogin(demoUser);
-    }
 
-    let secretClickCount = 0;
-    let secretClickTimer = null;
-    function handleSecretDemoToggle() {
-      secretClickCount++;
-      if (secretClickTimer) clearTimeout(secretClickTimer);
-      secretClickTimer = setTimeout(() => { secretClickCount = 0; }, 1500);
-
-      if (secretClickCount >= 3) {
-        secretClickCount = 0;
-        const demoBox = document.getElementById('demo-account-container');
-        if (demoBox) {
-          const isHidden = (demoBox.style.display === 'none' || demoBox.style.display === '');
-          demoBox.style.display = isHidden ? 'block' : 'none';
-          if (typeof showToast === 'function') {
-            showToast(isHidden ? '🔓 데모 관리자 모드가 활성화되었습니다.' : '🔒 데모 모드가 숨김 처리되었습니다.', 'info');
-          }
-        }
+      if (!currentUser || !currentUser.studentId) {
+        setFeedback('로그인 상태에서만 비밀번호를 변경할 수 있습니다.', false);
+        return false;
       }
-    }
 
-    function checkDemoModeUrl() {
-      if (typeof window === 'undefined' || !window.location) return;
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('demo') === 'true' || params.get('demo') === '1' || params.get('mode') === 'admin') {
-          const demoBox = document.getElementById('demo-account-container');
-          if (demoBox) demoBox.style.display = 'block';
-        }
-      } catch (e) {}
+      const curPw = document.getElementById('pw-change-current') ? document.getElementById('pw-change-current').value : '';
+      const newPw = document.getElementById('pw-change-new') ? document.getElementById('pw-change-new').value : '';
+      const confirmPw = document.getElementById('pw-change-confirm') ? document.getElementById('pw-change-confirm').value : '';
+
+      const users = getUsers();
+      const userRecord = users[currentUser.studentId];
+      if (!userRecord) {
+        setFeedback('현재 계정 정보를 찾을 수 없습니다. 다시 로그인해주세요.', false);
+        return false;
+      }
+
+      const check = validatePasswordChange({
+        currentPw: curPw,
+        newPw: newPw,
+        confirmPw: confirmPw,
+        storedHash: userRecord.password || ''
+      });
+
+      if (!check.valid) {
+        setFeedback(check.message, false);
+        return false;
+      }
+
+      const newHash = sha256(newPw);
+      userRecord.password = newHash;
+      userRecord.passwordUpdatedAt = new Date().toISOString();
+      users[currentUser.studentId] = userRecord;
+      const saved = saveUsers(users);
+      if (!saved) {
+        setFeedback('브라우저 저장소 오류로 비밀번호 변경에 실패했습니다.', false);
+        return false;
+      }
+
+      currentUser.password = newHash;
+      setFeedback(check.message, true);
+      if (typeof showToast === 'function') {
+        showToast('비밀번호가 변경되었습니다.', 'success');
+      }
+      return true;
     }
 
     const SAVED_STUDENT_ID_KEY = 'hallym_saved_student_id';
@@ -13462,6 +13442,50 @@ ${rawText}`;
         if (toggleWrapEl) toggleWrapEl.style.display = 'none';
         if (srcListEl) srcListEl.innerHTML = '';
       }
+      if (typeof scrollRagThreadToLatest === 'function') {
+        scrollRagThreadToLatest();
+      }
+    }
+
+    function scrollRagThreadToLatest() {
+      const bodyEl = document.getElementById('rag-modal-body');
+      const userWrapEl = document.getElementById('rag-user-bubble-wrap');
+      if (!bodyEl) return;
+      if (userWrapEl && userWrapEl.style && userWrapEl.style.display !== 'none' && typeof userWrapEl.scrollIntoView === 'function') {
+        try {
+          userWrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        } catch (e) {}
+      }
+      if (typeof bodyEl.scrollTop === 'number' && typeof bodyEl.scrollHeight === 'number') {
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+      }
+    }
+
+    function syncRagModalForKeyboard() {
+      const modal = document.getElementById('rag-assistant-modal');
+      if (!modal || !modal.style || modal.style.display === 'none') return;
+      const vw = window.innerWidth || 1024;
+      if (vw > 640) return;
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const innerH = window.innerHeight || vv.height;
+      const keyboardHeight = Math.max(0, Math.round(innerH - vv.height - (vv.offsetTop || 0)));
+      if (keyboardHeight > 80) {
+        const availH = Math.max(240, Math.round(vv.height - 12));
+        modal.style.bottom = keyboardHeight + 'px';
+        modal.style.maxHeight = availH + 'px';
+        modal.style.height = Math.min(Math.round(vv.height * 0.78), availH) + 'px';
+      } else {
+        modal.style.bottom = '';
+        modal.style.maxHeight = '';
+        modal.style.height = '';
+      }
+    }
+
+    if (typeof window !== 'undefined' && window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+      window.visualViewport.addEventListener('resize', syncRagModalForKeyboard);
+      window.visualViewport.addEventListener('scroll', syncRagModalForKeyboard);
     }
 
     function askRagQuestion(query) {
@@ -13510,8 +13534,7 @@ ${rawText}`;
       await loadCourseDatabase();
       await loadGraduationRules();
       await loadGyoyangRules();
-      ensureDefaultDemoUser();
-      checkDemoModeUrl();
+      // 데모 계정 자동 생성 제거됨 (실제 학번·비밀번호 로그인 전용)
       restoreRagFabPosition();
       initRagFabDrag();
 

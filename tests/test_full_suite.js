@@ -142,7 +142,6 @@ async function runTestSuite() {
   await loadCourseDatabase();
   await loadGraduationRules();
   await loadGyoyangRules();
-  ensureDefaultDemoUser();
 
   console.log(`Courses loaded: ${courseDatabase.length}`);
   console.log(`Graduation rule depts: ${Object.keys(graduationRules).length}`);
@@ -196,10 +195,10 @@ async function runTestSuite() {
     const loginPass = currentUser && currentUser.studentId === '20241111';
     recordResult('1-5. 정상 로그인 및 사용자 세션 생성', loginPass);
 
-    // 1-6. 데모 로그인
-    handleDemoLogin();
-    const demoLoginPass = currentUser && (currentUser.studentId === '20250000' || currentUser.studentId === '20258044') && activeUserCourses.length >= 20;
-    recordResult('1-6. 데모 계정(20250000) 원클릭 로그인 및 기이수 과목 로드', demoLoginPass);
+    // 1-6. 실제 학번(20258044) 로그인 및 기이수 과목 로드
+    completeLogin({ studentId: '20258044', name: '유아미', admissionYear: 2025, major: '경영학과', studentType: '재학생' });
+    const realLoginPass = currentUser && currentUser.studentId === '20258044' && activeUserCourses.length >= 20;
+    recordResult('1-6. 실제 학번(20258044) 로그인 및 기이수 과목 로드', realLoginPass);
 
     // 1-7. 로그아웃
     confirmResponse = true;

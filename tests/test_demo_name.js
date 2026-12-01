@@ -1,3 +1,4 @@
+const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -17,13 +18,19 @@ const mockElements = {
   'summary-conf-credits': { textContent: '' },
   'summary-curr-credits': { textContent: '' },
   'summary-exp-credits': { textContent: '' },
-  'summary-remain-credits': { textContent: '' }
+  'summary-remain-credits': { textContent: '' },
+  'pw-change-modal': { style: { display: 'none' } },
+  'pw-change-current': { value: '', focus() {} },
+  'pw-change-new': { value: '' },
+  'pw-change-confirm': { value: '' },
+  'pw-change-strength-hint': { textContent: '', style: {} },
+  'pw-change-feedback': { textContent: '', className: '', style: { display: 'none' } }
 };
 
 const domMock = {
-  getElementById: (id) => mockElements[id] || { innerHTML: '', textContent: '', style: {}, classList: { toggle: () => {} }, appendChild: () => {} },
+  getElementById: (id) => mockElements[id] || { innerHTML: '', textContent: '', value: '', style: {}, classList: { toggle: () => {}, add: () => {}, remove: () => {} }, appendChild: () => {}, remove: () => {} },
   addEventListener: () => {},
-  createElement: () => ({ innerHTML: '', textContent: '', style: {}, classList: { toggle: () => {} }, appendChild: () => {} })
+  createElement: () => ({ innerHTML: '', textContent: '', style: {}, classList: { toggle: () => {}, add: () => {}, remove: () => {} }, appendChild: () => {}, remove: () => {} })
 };
 
 const mockStorage = {};
@@ -31,59 +38,82 @@ const sandbox = {
   window: {},
   document: domMock,
   addEventListener: () => {},
+  setTimeout: () => 0,
+  clearTimeout: () => {},
   localStorage: {
-    getItem: (k) => mockStorage[k] || null,
-    setItem: (k, v) => { mockStorage[k] = v; },
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(mockStorage, k) ? mockStorage[k] : null),
+    setItem: (k, v) => { mockStorage[k] = String(v); },
     removeItem: (k) => { delete mockStorage[k]; }
   },
-  console: console
+  console
 };
 sandbox.window = sandbox;
 
 vm.createContext(sandbox);
 vm.runInContext(mainScript, sandbox);
 
-console.log('Testing Demo User Name Update ("김한림" -> "유아미")...');
+console.log('Testing Demo Removal, Real Student ID (20258044) Login & Password Change...');
 
-// 1. Check Button in HTML
-console.log('\n--- 1. Login Screen Demo Button ---');
-const btnMatch = htmlContent.match(/class="btn-demo"[\s\S]*?<\/button>/);
-console.log('Demo Button HTML:', btnMatch ? btnMatch[0].replace(/\s+/g, ' ') : 'NOT FOUND');
-if (!btnMatch || !btnMatch[0].includes('유아미') || btnMatch[0].includes('김한림')) {
-  throw new Error('Demo button must contain 유아미 and not contain 김한림');
-}
-console.log('[PASS] Demo button contains 유아미');
+// 1. Demo button & hardcoded demo hashes must be completely removed
+assert(!htmlContent.includes('id="btn-demo-login"'), 'Demo login button must be removed');
+assert(!htmlContent.includes('id="demo-account-container"'), 'Demo account container must be removed');
+assert(!htmlContent.includes('id="demo-auth-modal"'), 'Demo auth modal must be removed');
+assert(!htmlContent.includes('DEMO_PW_HASHES'), 'Hardcoded demo password hashes must be removed');
+assert(!htmlContent.includes('ensureDefaultDemoUser'), 'Auto demo user seeding must be removed');
+assert(htmlContent.includes('placeholder="예: 20250000"'), 'Login placeholder must use generic example 예: 20250000');
+const authSection = htmlContent.slice(htmlContent.indexOf('id="auth-container"'), htmlContent.indexOf('id="pw-change-modal"'));
+assert(!authSection.includes('20258044'), 'Real studentId 20258044 must NOT be exposed in login screen / placeholders');
+console.log('[PASS] 1. 데모 계정·데모 로그인 버튼·하드코딩 비밀번호 해시 완전 제거 및 로그인 예시(예: 20250000)·실학번 비노출 확인');
 
-// 2. Check Fresh Creation
-console.log('\n--- 2. ensureDefaultDemoUser Fresh Creation ---');
-sandbox.ensureDefaultDemoUser();
-const usersAfterFresh = JSON.parse(mockStorage['hallym_users']);
-const demoFresh = usersAfterFresh['20250000'] || usersAfterFresh['20258044'];
-console.log('Created Demo User:', demoFresh.name, demoFresh.studentId);
-if (demoFresh.name !== '유아미') throw new Error(`Expected name '유아미', got '${demoFresh.name}'`);
-if (demoFresh.studentId !== '20250000') throw new Error(`Expected studentId '20250000', got '${demoFresh.studentId}'`);
-console.log('[PASS] Fresh user name is 유아미 (studentId: 20250000)');
+// 2. Profile display on login for real user 20258044
+const user20258044 = {
+  studentId: '20258044',
+  name: '유아미',
+  password: sandbox.sha256('oldPass123'),
+  admissionYear: 2025,
+  major: '경영학과',
+  studentType: '재학생'
+};
+mockStorage['hallym_users'] = JSON.stringify({ '20258044': user20258044 });
+sandbox.completeLogin(user20258044);
+assert(mockElements['profile-display-text'].innerHTML.includes('20258044'), 'Profile header must display 20258044');
+assert(mockElements['profile-display-text'].innerHTML.includes('유아미'), 'Profile header must display 유아미');
+console.log('[PASS] 2. 실제 학번(20258044) 로그인 프로필 표시 확인');
 
-// 3. Check Legacy Migration ('김한림' in localStorage upgraded to '유아미')
-console.log('\n--- 3. ensureDefaultDemoUser Legacy Migration ---');
-mockStorage['hallym_users'] = JSON.stringify({
-  '20250000': { studentId: '20250000', name: '김한림', major: '경영학과' }
-});
-sandbox.ensureDefaultDemoUser();
-const usersAfterMigrate = JSON.parse(mockStorage['hallym_users']);
-const demoMigrated = usersAfterMigrate['20250000'] || usersAfterMigrate['20258044'];
-console.log('Migrated Demo User:', demoMigrated.name);
-if (demoMigrated.name !== '유아미') throw new Error(`Expected migrated name '유아미', got '${demoMigrated.name}'`);
-console.log('[PASS] Legacy user auto-upgraded to 유아미');
+// 3. Password change validation & local browser storage update
+assert(htmlContent.includes('id="pw-change-modal"'), 'Password change modal must exist');
+assert(htmlContent.includes('id="btn-open-pw-change"'), 'Password change header button must exist');
 
-// 4. Check completeLogin Profile Display
-console.log('\n--- 4. Profile Display Update on Login ---');
-sandbox.completeLogin(demoMigrated);
-const profileText = mockElements['profile-display-text'].innerHTML;
-console.log('Profile Header Text:', profileText);
-if (!profileText.includes('유아미') || profileText.includes('김한림')) {
-  throw new Error('Profile text must include 유아미 and not include 김한림');
-}
-console.log('[PASS] Profile header correctly displays 유아미');
+// 3a. Wrong current password -> fail
+mockElements['pw-change-current'].value = 'wrongPass1';
+mockElements['pw-change-new'].value = 'newPass2026';
+mockElements['pw-change-confirm'].value = 'newPass2026';
+assert.strictEqual(sandbox.handlePasswordChange(), false);
+assert(mockElements['pw-change-feedback'].textContent.includes('현재 비밀번호가 일치하지 않습니다'));
 
-console.log('\n ALL DEMO USER TESTS PASSED (100%)!');
+// 3b. Too short (< 8 chars) -> fail
+mockElements['pw-change-current'].value = 'oldPass123';
+mockElements['pw-change-new'].value = 'short1';
+mockElements['pw-change-confirm'].value = 'short1';
+assert.strictEqual(sandbox.handlePasswordChange(), false);
+assert(mockElements['pw-change-feedback'].textContent.includes('최소 8자 이상'));
+
+// 3c. Confirm mismatch -> fail
+mockElements['pw-change-current'].value = 'oldPass123';
+mockElements['pw-change-new'].value = 'newPass2026';
+mockElements['pw-change-confirm'].value = 'diffPass2026';
+assert.strictEqual(sandbox.handlePasswordChange(), false);
+assert(mockElements['pw-change-feedback'].textContent.includes('일치하지 않습니다'));
+
+// 3d. Valid change (>= 8 chars, alpha + digit) -> success & localStorage updated with hash only
+mockElements['pw-change-current'].value = 'oldPass123';
+mockElements['pw-change-new'].value = 'newPass2026';
+mockElements['pw-change-confirm'].value = 'newPass2026';
+assert.strictEqual(sandbox.handlePasswordChange(), true);
+assert(mockElements['pw-change-feedback'].textContent.includes('성공적으로 변경되었습니다'));
+const updatedUsers = JSON.parse(mockStorage['hallym_users']);
+assert.strictEqual(updatedUsers['20258044'].password, sandbox.sha256('newPass2026'));
+assert(!mockStorage['hallym_users'].includes('newPass2026'), 'Plaintext password must NEVER be stored');
+console.log('[PASS] 3. 비밀번호 변경(현재 확인·최소 8자·영문/숫자 권장·확인 일치·로컬 해시 저장·오류/완료 안내) 검증 완료');
+
+console.log('\n ALL AUTH & PASSWORD CHANGE TESTS PASSED (100%)!');

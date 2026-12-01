@@ -96,7 +96,7 @@ const exportGraduationData = vm.runInContext('exportGraduationData', sandbox);
 assert.strictEqual(maskStudentId('20251234'), '2025****');
 assert.strictEqual(maskStudentName('홍길동'), '홍*동');
 assert.strictEqual(maskStudentName('김철'), '김*');
-const fn = buildExportFilename('경영학과', 'csv', new Date('2026-11-30T00:00:00Z'));
+const fn = buildExportFilename('경영학과', 'csv', vm.runInContext("new Date('2026-11-30T00:00:00Z')", sandbox));
 assert.strictEqual(fn, 'hallym_grad_경영학과_20261130.csv');
 assert(!fn.includes('20251234') && !fn.includes('홍길동'), 'Filename must NEVER contain studentId or name');
 console.log('[PASS] 2. 학번·성명 마스킹 및 파일명 규칙(전공+날짜 전용) 검증 완료');
