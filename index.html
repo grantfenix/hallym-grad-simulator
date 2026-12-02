@@ -4174,6 +4174,61 @@
       }
     }
 
+  
+    /* =========================================================
+       PHASE B3: HELP TAB SUB-TAB CHIPS (NON-STICKY, MOBILE-FIRST)
+       ========================================================= */
+    #tab-content-4 .doc-subtabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0;
+      position: static;
+    }
+    #tab-content-4 .doc-subtabs::-webkit-scrollbar {
+      display: none;
+    }
+    #tab-content-4 .doc-subtab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    #tab-content-4 .doc-subtab-btn[aria-selected="true"] {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    #tab-content-4 .doc-subtab-btn:focus-visible {
+      outline: 2px solid #0284c7;
+      outline-offset: 2px;
+    }
+    #tab-content-4 .doc-panel-visible {
+      animation: helpPanelFadeIn 150ms ease;
+    }
+    @keyframes helpPanelFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tab-content-4 .doc-subtab-btn,
+      #tab-content-4 .doc-panel-visible {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -5503,6 +5558,18 @@
             </div>
           </div>
 
+          <!-- 하위 절 선택 칩 (비고정, 가로 스크롤) -->
+          <div id="help-subtabs" class="doc-subtabs" role="tablist" aria-label="도움말 절 선택" onkeydown="handleHelpSubtabsKeydown(event)">
+            <button type="button" class="doc-subtab-btn" id="help-subtab-1" role="tab" aria-selected="true" aria-controls="doc-sec-1" tabindex="0" onclick="selectHelpSubtab(1)">1절 졸업 요약</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-2" role="tab" aria-selected="false" aria-controls="help-acc-biz" tabindex="-1" onclick="selectHelpSubtab(2)">2절 학과 요건</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-3" role="tab" aria-selected="false" aria-controls="doc-sec-3" tabindex="-1" onclick="selectHelpSubtab(3)">3절 공통 교양</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-4" role="tab" aria-selected="false" aria-controls="help-panel-4" tabindex="-1" onclick="selectHelpSubtab(4)">4절 외국인 기준</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-5" role="tab" aria-selected="false" aria-controls="doc-sec-5" tabindex="-1" onclick="selectHelpSubtab(5)">5절 한도·재이수</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-6" role="tab" aria-selected="false" aria-controls="help-steps-card" tabindex="-1" onclick="selectHelpSubtab(6)">6절 이용 방법</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-7" role="tab" aria-selected="false" aria-controls="help-ref-accordion" tabindex="-1" onclick="selectHelpSubtab(7)">7절 참고</button>
+            <button type="button" class="doc-subtab-btn" id="help-subtab-8" role="tab" aria-selected="false" aria-controls="help-acc-course-db" tabindex="-1" onclick="selectHelpSubtab(8)">8절 기술 사양</button>
+          </div>
+
           <!-- 1~5절 동적 공식 규정 본문 (renderHelpOfficialDoc 통합 렌더링) -->
           <div id="help-rules-accordion">
             <div id="help-rules-list" class="doc-rules-container">
@@ -5511,7 +5578,7 @@
           </div>
 
           <!-- 6. 서비스 이용 방법 -->
-          <section id="help-steps-card" class="doc-section">
+          <section id="help-steps-card" class="doc-section" role="tabpanel" aria-labelledby="help-subtab-6" hidden>
             <h3 class="doc-section-title">6. 서비스 이용 방법</h3>
             <p class="doc-intro">기이수 과목 등록부터 졸업 요건 진단, 다음 학기 수강 바구니 시뮬레이션까지 3단계로 진행합니다.</p>
             <div class="doc-steps-list">
@@ -5552,7 +5619,7 @@
           </section>
 
           <!-- 7. 참고 (기본 접힘) -->
-          <details id="help-ref-accordion" class="doc-details">
+          <details id="help-ref-accordion" class="doc-details" role="tabpanel" aria-labelledby="help-subtab-7" hidden>
             <summary>
               <span>7. 참고 (학생정보시스템 비교 · AI와 규칙 코드 역할 분담)</span>
               <span class="ui-accordion-chevron">▾</span>
@@ -5640,7 +5707,7 @@
           </details>
 
           <!-- 8. 시스템 기술 사양 (문서 최하단, 기본 접힘) -->
-          <details id="help-acc-course-db" class="doc-details">
+          <details id="help-acc-course-db" class="doc-details" role="tabpanel" aria-labelledby="help-subtab-8" hidden>
             <summary>
               <span>8. 시스템 기술 사양</span>
               <span class="ui-accordion-chevron">▾</span>
@@ -5670,7 +5737,7 @@
                     </tr>
                     <tr>
                       <td data-label="항목">사용자 추가 과목 저장 위치</td>
-                      <td data-label="내용">DB에 없는 과목 직접 추가 시 브라우저 <code>localStorage</code>(현재 사용 중인 브라우저 내부 저장소)에 영구 보관</td>
+                      <td data-label="내용">목록에 없는 과목 직접 추가 시 브라우저 <code>localStorage</code>(현재 사용 중인 브라우저 내부 저장소)에 영구 보관</td>
                     </tr>
                     <tr>
                       <td data-label="항목">개인정보 처리</td>
@@ -5679,7 +5746,7 @@
                   </tbody>
                 </table>
               </div>
-              <p class="doc-source">※ 본 서비스는 한림대학교 공식 시스템이 아닌 학습·연구용 프로젝트입니다.</p>
+              <p class="doc-source">※ 프로젝트 성격 및 최종 사정 안내는 상단 머리말 유의사항을 참조하시기 바랍니다.</p>
             </div>
           </details>
 
@@ -13833,7 +13900,7 @@ ${rawText}`;
       ` : '';
 
       const sec1Html = `
-        <section class="doc-section" id="doc-sec-1">
+        <section class="doc-section" id="doc-sec-1" role="tabpanel" aria-labelledby="help-subtab-1">
           <h3 class="doc-section-title">1. 졸업 기준 요약</h3>
           <p class="doc-intro">현재 프로필(<strong>${curMajor} ${isDoubleMajor ? '복수' : '단일'}전공 기준</strong> · ${admYear}학번)에 적용되는 핵심 졸업 요건 요약입니다.</p>
           <div class="doc-table-wrap">
@@ -13896,7 +13963,7 @@ ${rawText}`;
         : `
             <tr>
               <td data-label="과목명">별도 지정 전공필수 없음</td>
-              <td data-label="학점">—</td>
+              <td data-label="학점">※ 확인 필요</td>
               <td data-label="적용 비고">해당 학번·학과의 필수 지정 과목은 별도 없으며 전공학점 총량(${reqMajor}학점) 충족 중심입니다.</td>
             </tr>
           `;
@@ -13960,7 +14027,7 @@ ${rawText}`;
       ` : '');
 
       const sec2Html = `
-        <section class="doc-section" id="help-acc-biz">
+        <section class="doc-section" id="help-acc-biz" role="tabpanel" aria-labelledby="help-subtab-2" hidden>
           <h3 class="doc-section-title">2. 학과 졸업 요건 (${curMajor})</h3>
           <div class="doc-subsection">
             <h4 class="doc-subsection-title">2-1. 지정 전공필수</h4>
@@ -14025,7 +14092,7 @@ ${rawText}`;
         : '2023학번 이후 필수 지정 영어 포함 / 2022학번 이전 의무 없음';
 
       const sec3Html = `
-        <section class="doc-section" id="doc-sec-3">
+        <section class="doc-section" id="doc-sec-3" role="tabpanel" aria-labelledby="help-subtab-3" hidden>
           <h3 class="doc-section-title">3. 대학 공통 교양 기준</h3>
           <p class="doc-intro">현재 적용 기준(<strong>${cohortName}</strong>)에 따른 영역별 교양 필수 학점 배분표입니다.</p>
           <div class="doc-table-wrap">
@@ -14083,7 +14150,7 @@ ${rawText}`;
                       <td data-label="영역">의사소통</td>
                       <td data-label="2023학번 이후">3학점</td>
                       <td data-label="2022학번 이전">3학점</td>
-                      <td data-label="비고">—</td>
+                      <td data-label="비고">※ 확인 필요(학교 포털·학과 사무실)</td>
                     </tr>
                     <tr>
                       <td data-label="영역">글로벌소통</td>
@@ -14120,7 +14187,7 @@ ${rawText}`;
 
       // 4절: 외국인 유학생 적용 기준 (외국인 유학생일 때만 기본 펼침, 그 외 접힘)
       const sec4InnerHtml = `
-        <p class="doc-intro">외국인 유학생 특별 학사 기준에 따른 한국어 교양 필수 과목 및 졸업 요건입니다.</p>
+        <p class="doc-intro">외국인 유학생 특별 학사 기준에 따른 글로벌소통 영역 한국어 교과목 이수 및 졸업 요건입니다.</p>
         <div class="doc-table-wrap">
           <table class="doc-table">
             <thead>
@@ -14133,40 +14200,70 @@ ${rawText}`;
             </thead>
             <tbody>
               <tr>
-                <td data-label="구분">한국어 교양 필수</td>
+                <td data-label="구분">한국어 이수 대상</td>
+                <td data-label="항목">대학한국어1</td>
+                <td data-label="기준">3학점</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
+              </tr>
+              <tr>
+                <td data-label="구분">한국어 이수 대상</td>
                 <td data-label="항목">대학한국어2</td>
                 <td data-label="기준">3학점</td>
-                <td data-label="비고">의사소통·글로벌소통 영역 충족 인정</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
               </tr>
               <tr>
-                <td data-label="구분">한국어 교양 필수</td>
-                <td data-label="항목">대학한국어3</td>
+                <td data-label="구분">한국어 필수이수</td>
+                <td data-label="항목"><strong>대학한국어3</strong></td>
+                <td data-label="기준">3학점 (필수이수)</td>
+                <td data-label="비고">2025년 8월 졸업대상자부터 필수이수 반영</td>
+              </tr>
+              <tr>
+                <td data-label="구분">한국어 이수 대상</td>
+                <td data-label="항목">대학한국어4</td>
                 <td data-label="기준">3학점</td>
-                <td data-label="비고">의사소통·글로벌소통 영역 충족 인정</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
               </tr>
               <tr>
-                <td data-label="구분">한국어 교양 필수</td>
+                <td data-label="구분">한국어 이수 대상</td>
+                <td data-label="항목">(외국인)읽기와쓰기1</td>
+                <td data-label="기준">3학점</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
+              </tr>
+              <tr>
+                <td data-label="구분">한국어 이수 대상</td>
                 <td data-label="항목">(외국인)읽기와쓰기2</td>
                 <td data-label="기준">3학점</td>
-                <td data-label="비고">의사소통·글로벌소통 영역 충족 인정</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
               </tr>
               <tr>
-                <td data-label="구분">한국어 교양 필수</td>
+                <td data-label="구분">한국어 이수 대상</td>
+                <td data-label="항목">(외국인)발표와토론1</td>
+                <td data-label="기준">3학점</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
+              </tr>
+              <tr>
+                <td data-label="구분">한국어 이수 대상</td>
                 <td data-label="항목">(외국인)발표와토론2</td>
                 <td data-label="기준">3학점</td>
-                <td data-label="비고">의사소통·글로벌소통 영역 충족 인정</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
+              </tr>
+              <tr>
+                <td data-label="구분">한국어 이수 대상</td>
+                <td data-label="항목">고급한국어</td>
+                <td data-label="기준">3학점</td>
+                <td data-label="비고">글로벌소통 영역 선택필수 대상</td>
               </tr>
               <tr class="doc-row-total">
                 <td data-label="구분">한국어 교양 합계</td>
-                <td data-label="항목">지정 한국어 교양</td>
-                <td data-label="기준">합계 12학점</td>
-                <td data-label="비고">일반 영어 대신 지정 외국인 한국어 과목 이수로 충족 인정</td>
+                <td data-label="항목">글로벌소통 영역 내 이수</td>
+                <td data-label="기준">합계 12학점 이상</td>
+                <td data-label="비고">입학시 TOPIK 수준 구분 없이 12학점 이상 이수(단, 대학한국어3은 필수이수 · 2024년 8월 졸업생부터 적용)</td>
               </tr>
               <tr>
                 <td data-label="구분">졸업 어학 요건</td>
                 <td data-label="항목">한국어능력시험(TOPIK)</td>
-                <td data-label="기준">TOPIK 4급 이상 취득 등</td>
-                <td data-label="비고">비교과·대체 인증은 포털·국제교류처 별도 확인</td>
+                <td data-label="기준">TOPIK 4급 이상</td>
+                <td data-label="비고">※ 확인 필요(학교 포털·학과 사무실)</td>
               </tr>
               <tr>
                 <td data-label="구분">전공 이수</td>
@@ -14178,20 +14275,22 @@ ${rawText}`;
           </table>
         </div>
         <div class="doc-notes">
-          <p class="doc-note-check">※ 확인 필요: 외국인 유학생의 일반 영어 지정과목 의무 적용 여부는 원문에 명시되지 않아 국제교류처·학과 사무실 확인이 필요합니다.</p>
-          <p class="doc-note-check">※ 확인 필요: 원문 안내의 '등' 표기와 관련하여 위 4과목 외 추가 인정 한국어 교과목 범위는 학교 포털·국제교류처 기준을 확인하시기 바랍니다.</p>
+          <p class="doc-note-check">※ 확인 필요(학교 포털·학과 사무실): 외국인 유학생의 일반 영어 지정과목 의무 적용 여부 및 학과별 대체 어학 인증 기준</p>
         </div>
-        <p class="doc-source">출처: 외국인 모집요강 · 학번별 교양 졸업 기준 · 졸업사정 기준</p>
+        <p class="doc-source">출처: 졸업사정 기준 (외국인 학부생 글로벌소통영역 졸업 이수 기준) · 학과별 졸업 기준</p>
       `;
 
       const sec4Html = isForeigner
         ? `
+          <div id="help-panel-4" role="tabpanel" aria-labelledby="help-subtab-4" hidden>
           <section class="doc-section" id="help-acc-foreign">
             <h3 class="doc-section-title">4. 외국인 유학생 적용 기준 <span class="doc-label">현재 적용</span></h3>
             ${sec4InnerHtml}
           </section>
+          </div>
         `
         : `
+          <div id="help-panel-4" role="tabpanel" aria-labelledby="help-subtab-4" hidden>
           <details class="doc-details" id="help-acc-foreign">
             <summary>
               <span>4. 외국인 유학생 적용 기준 (참고)</span>
@@ -14201,11 +14300,12 @@ ${rawText}`;
               ${sec4InnerHtml}
             </div>
           </details>
+          </div>
         `;
 
       // 5절: 수강 학점 한도 및 재이수 (표 2개 허용)
       const sec5Html = `
-        <section class="doc-section" id="doc-sec-5">
+        <section class="doc-section" id="doc-sec-5" role="tabpanel" aria-labelledby="help-subtab-5" hidden>
           <h3 class="doc-section-title">5. 수강 학점 한도 및 재이수</h3>
 
           <div class="doc-subsection" id="help-acc-credit-limit">
@@ -14258,7 +14358,7 @@ ${rawText}`;
                 <tbody>
                   <tr>
                     <td data-label="항목">이전 성적</td>
-                    <td data-label="기준">동일 과목 재수강 시 이전 성적 무효화</td>
+                    <td data-label="기준">성적 취득과 동시에 이전에 취득한 성적은 무효가 되며, 총 성적평점평균 계산에 산입하지 않음</td>
                   </tr>
                   <tr>
                     <td data-label="항목">졸업학점</td>
@@ -14266,21 +14366,69 @@ ${rawText}`;
                   </tr>
                   <tr>
                     <td data-label="항목">성적 상한</td>
-                    <td data-label="기준">재이수 취득 성적은 최대 <strong>A0</strong>로 제한</td>
+                    <td data-label="기준">재이수/대체재이수하여 취득한 성적은 <strong>A0</strong>를 넘을 수 없음</td>
                   </tr>
                   <tr>
                     <td data-label="항목">대상</td>
-                    <td data-label="기준">기존 취득 성적이 <strong>C+ 이하(C+, C0, D+, D0, F, NP)</strong>인 과목</td>
+                    <td data-label="기준">취득한 성적의 등급이 <strong>C+ 이하</strong>인 교과목</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="doc-source">출처: 2026 대학안내책자 p.326 · 재이수 및 대체재이수 안내 (내장 과목 DB 1,706개 기준 — 기술 사양은 8절 참조)</p>
+            <p class="doc-source">출처: 재이수 및 대체재이수 안내 · 성적 규정 (지원 과목 1,706개 기준 · 8절 참조)</p>
           </div>
         </section>
       `;
 
       rulesList.innerHTML = sec1Html + sec2Html + sec3Html + sec4Html + sec5Html;
+      selectHelpSubtab(1);
+    }
+
+    const HELP_SUBTAB_PANEL_IDS = [
+      'doc-sec-1',
+      'help-acc-biz',
+      'doc-sec-3',
+      'help-panel-4',
+      'doc-sec-5',
+      'help-steps-card',
+      'help-ref-accordion',
+      'help-acc-course-db'
+    ];
+    let currentHelpSubtabNum = 1;
+
+    function selectHelpSubtab(num) {
+      let idx = parseInt(num, 10);
+      if (isNaN(idx) || idx < 1 || idx > HELP_SUBTAB_PANEL_IDS.length) idx = 1;
+      currentHelpSubtabNum = idx;
+      for (let i = 1; i <= HELP_SUBTAB_PANEL_IDS.length; i++) {
+        const isActive = (i === idx);
+        const btn = document.getElementById(`help-subtab-${i}`);
+        const panel = document.getElementById(HELP_SUBTAB_PANEL_IDS[i - 1]);
+        if (btn && typeof btn.setAttribute === 'function') {
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.setAttribute('tabindex', isActive ? '0' : '-1');
+        }
+        if (panel) {
+          panel.hidden = !isActive;
+          if (panel.classList && typeof panel.classList.toggle === 'function') {
+            panel.classList.toggle('doc-panel-visible', isActive);
+          }
+          if (isActive && panel.tagName === 'DETAILS') {
+            panel.open = true;
+          }
+        }
+      }
+    }
+
+    function handleHelpSubtabsKeydown(e) {
+      if (!e || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      const total = HELP_SUBTAB_PANEL_IDS.length;
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      const next = ((currentHelpSubtabNum - 1 + dir + total) % total) + 1;
+      selectHelpSubtab(next);
+      const nextBtn = document.getElementById(`help-subtab-${next}`);
+      if (nextBtn && typeof nextBtn.focus === 'function') nextBtn.focus();
     }
 
     function renderHelpTab() {
