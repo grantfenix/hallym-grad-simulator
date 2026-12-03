@@ -1037,12 +1037,12 @@
 
       // 5. Basket status (always preserve 1 slot when basket has items, keeping max 4 total bullets)
       if (progress.basketCount > 0) {
-        const warn = progress.basketOverLimit ? ' ⚠️ >18' : '';
+        const warn = progress.basketOverLimit ? ' >18' : '';
         const basketLine =
           lang === 'en' ? `Basket: ${progress.basketCount} courses (${progress.basketValidCredits} valid cr)${warn}` :
           lang === 'ru' ? `В корзине: ${progress.basketCount} предм. (${progress.basketValidCredits} кр.)${warn}` :
           lang === 'zh' ? `选课篮已加 ${progress.basketCount}门 (${progress.basketValidCredits}学分)${warn}` :
-          `수강바구니: ${progress.basketCount}과목(${progress.basketValidCredits}학점 인정)${progress.basketOverLimit ? ' ⚠️ 18학점 초과' : ''}`;
+          `수강바구니: ${progress.basketCount}과목(${progress.basketValidCredits}학점 인정)${progress.basketOverLimit ? ' 18학점 초과' : ''}`;
         return [...items.slice(0, 3), basketLine];
       }
 
@@ -1255,7 +1255,7 @@
             headline: '이수한 과목은 **[내 정보]** 탭에서 바로 추가할 수 있어요.',
             steps: [
               '1. 상단 **[내 정보]** 탭으로 이동하세요.',
-              '2. **[➕ 과목 직접 추가]** 버튼을 누르세요.',
+              '2. **[과목 직접 추가]** 버튼을 누르세요.',
               '3. 과목명(자동완성 지원), 이수구분, 학점, 학기, 성적을 입력하고 **[저장]**을 누르면 졸업 진단이 즉시 반영돼요.'
             ]
           },
@@ -1263,7 +1263,7 @@
             headline: 'You can add completed or current courses in the **[My Info]** tab.',
             steps: [
               '1. Open the **[My Info (내 정보)]** tab.',
-              '2. Click **[➕ Add Course (과목 직접 추가)]**.',
+              '2. Click **[Add Course (과목 직접 추가)]**.',
               '3. Enter course title (autocomplete supported), category, credits, semester, and grade, then click **Save**.'
             ]
           },
@@ -1271,7 +1271,7 @@
             headline: 'Добавить пройденный предмет можно во вкладке **[Мои данные (내 정보)]**.',
             steps: [
               '1. Перейдите во вкладку **[내 정보]**.',
-              '2. Нажмите кнопку **[➕ 과목 직접 추가]**.',
+              '2. Нажмите кнопку **[과목 직접 추가]**.',
               '3. Введите название (есть автоподсказка), категорию, кредиты, семестр и оценку, затем нажмите **Сохранить**.'
             ]
           },
@@ -1279,7 +1279,7 @@
             headline: '您可以在 **[我的信息 (내 정보)]** 标签页中直接添加课程。',
             steps: [
               '1. 点击顶部 **[내 정보]** 标签页。',
-              '2. 点击 **[➕ 과목 직접 추가]** 按钮。',
+              '2. 点击 **[과목 직접 추가]** 按钮。',
               '3. 输入课程名（支持自动补全）、修读类别、学分、学期和成绩后点击保存即可实时更新。'
             ]
           }
@@ -1288,7 +1288,7 @@
           ko: {
             headline: '성적표 PDF·이미지·CSV 파일을 올리면 과목이 자동으로 입력돼요.',
             steps: [
-              '1. **[내 정보]** 탭에서 **[📄 성적표 PDF 업로드]** 버튼을 누르세요.',
+              '1. **[내 정보]** 탭에서 **[성적표 PDF 업로드]** 버튼을 누르세요.',
               '2. 한림대 포털에서 받은 성적표 PDF(또는 사진·CSV)를 선택하세요.',
               '3. 자동 인식 결과 표에서 과목·학점·이수구분을 확인/수정한 뒤 **[내 과목으로 일괄 저장]**을 누르세요.'
             ]
@@ -1296,7 +1296,7 @@
           en: {
             headline: 'Upload your transcript PDF, image, or CSV to auto-import all courses.',
             steps: [
-              '1. In **[My Info (내 정보)]**, click **[📄 Upload Transcript PDF]**.',
+              '1. In **[My Info (내 정보)]**, click **[Upload Transcript PDF]**.',
               '2. Select your Hallym Portal transcript PDF (or photo/CSV).',
               '3. Review/edit the parsed table and click **Save All**.'
             ]
@@ -1304,7 +1304,7 @@
           ru: {
             headline: 'Загрузите транскрипт (PDF, фото или CSV), чтобы предметы добавились автоматически.',
             steps: [
-              '1. Во вкладке **[내 정보]** нажмите **[📄 성적표 PDF 업로드]**.',
+              '1. Во вкладке **[내 정보]** нажмите **[성적표 PDF 업로드]**.',
               '2. Выберите файл транскрипта из портала Халлим (PDF, изображение или CSV).',
               '3. Проверьте распознанную таблицу, при необходимости поправьте и нажмите **Сохранить**.'
             ]
@@ -1312,7 +1312,7 @@
           zh: {
             headline: '上传成绩单 PDF、图片或 CSV 文件即可自动识别并导入课程。',
             steps: [
-              '1. 在 **[내 정보]** 标签页点击 **[📄 성적표 PDF 업로드]**。',
+              '1. 在 **[내 정보]** 标签页点击 **[성적표 PDF 업로드]**。',
               '2. 选择从学校门户下载的成绩单 PDF（或图片/CSV）。',
               '3. 在识别结果表中核对或修改后点击批量保存即可。'
             ]
@@ -1393,7 +1393,7 @@
               '**[내 정보]**: 성적표 PDF 업로드 또는 과목 직접 등록',
               '**[졸업 진단]**: 총 학점·전공·교양 6대 영역·트랙 부족 요건 자동 분석',
               '**[수강 바구니]**: 다음 학기 과목을 담아 18학점 한도 및 졸업 변화 미리 확인',
-              '**[🤖 AI 학사 도우미]**: 공식 자료와 내 이수 현황을 바탕으로 자유 질문 답변'
+              '**[AI 학사 도우미]**: 공식 자료와 내 이수 현황을 바탕으로 자유 질문 답변'
             ]
           },
           en: {
@@ -1402,7 +1402,7 @@
               '**[My Info]**: Upload transcript PDF/photo or add courses manually',
               '**[Graduation Check]**: Auto-check total, major, 6 GE areas & tracks',
               '**[Course Basket]**: Simulate next semester with 18-credit cap alerts',
-              '**[🤖 AI Advisor]**: Ask freely in KO/EN/RU/ZH backed by official Hallym docs'
+              '**[AI Advisor]**: Ask freely in KO/EN/RU/ZH backed by official Hallym docs'
             ]
           },
           ru: {
@@ -1411,7 +1411,7 @@
               '**[내 정보]**: загрузка транскрипта PDF/фото или ручной ввод предметов',
               '**[졸업 진단]**: проверка всех требований к выпуску и недостающих курсов',
               '**[수강 바구니]**: планирование следующего семестра (лимит 18 кредитов)',
-              '**[🤖 ИИ-помощник]**: ответы на вопросы на KO/EN/RU/ZH по официальным документам'
+              '**[ИИ-помощник]**: ответы на вопросы на KO/EN/RU/ZH по официальным документам'
             ]
           },
           zh: {
@@ -1420,7 +1420,7 @@
               '**[내 정보]**：上传成绩单 PDF/图片或手动添加课程',
               '**[졸업 진단]**：自动诊断总学分、专业、6大教养领域及缺修项',
               '**[수강 바구니]**：模拟下学期选课并提醒 18 学分上限',
-              '**[🤖 AI 助手]**：支持中/韩/英/俄提问，基于官方资料精准解答'
+              '**[AI 助手]**：支持中/韩/英/俄提问，基于官方资料精准解答'
             ]
           }
         }
