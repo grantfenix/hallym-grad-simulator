@@ -6287,7 +6287,6 @@
       { id: 'c_26_14', semester: '2026-2', title: '인공지능영어1', cat: '교양_글로벌소통', credits: 3, grade: '수강중' },
       { id: 'c_26_15', semester: '2026-2', title: '응용프로그래밍:R', cat: '일반선택', credits: 3, grade: '수강중' }
     ];
-    const DEMO_COURSES_20258044 = DEMO_COURSES_20250000; // 하위 호환성 유지
 
     /* =========================================================================
        2. MULTI-USER STATE & LOCALSTORAGE MANAGEMENT
@@ -6928,7 +6927,7 @@
           grade: c.grade || c.status || '수강중'
         }));
       }
-      if (studentId === '20250000' || studentId === '20258044') {
+      if (studentId === '20250000') {
         saveUserCourses(studentId, DEMO_COURSES_20250000);
         return JSON.parse(JSON.stringify(DEMO_COURSES_20250000));
       }
@@ -8263,7 +8262,7 @@
 
     function completeLogin(user) {
       try {
-        if (user && (user.studentId === '20250000' || user.studentId === '20258044') && user.name === '김한림') {
+        if (user && user.studentId === '20250000' && user.name === '김한림') {
           user.name = '유아미';
         }
         currentUser = user;

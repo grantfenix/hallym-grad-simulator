@@ -158,7 +158,7 @@ assert.strictEqual(domMock.getElementById('btn-more-menu').attrs['aria-expanded'
 assert.strictEqual(domMock.getElementById('btn-more-menu').focused, true);
 
 // Test #btn-open-pw-change flow opens #pw-change-modal
-sandbox.completeLogin({ studentId: '20258044', name: '유아미', major: '경영학과', admissionYear: 2025, studentType: '재학생' });
+sandbox.completeLogin({ studentId: '20250000', name: '유아미', major: '경영학과', admissionYear: 2025, studentType: '재학생' });
 sandbox.updateProfileBadge();
 assert(domMock.getElementById('profile-display-text').innerHTML.includes('profile-badge-short'), '모바일 축약 프로필 배지 span 존재 필수');
 assert(domMock.getElementById('profile-display-text').innerHTML.includes('유아미 · 경영학과'), '모바일 축약 프로필 형식(이름 · 학과) 확인');

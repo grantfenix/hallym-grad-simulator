@@ -99,7 +99,7 @@ vm.createContext(sandbox);
 vm.runInContext(mainScript, sandbox);
 
 sandbox.completeLogin({
-  studentId: '20258044',
+  studentId: '20250000',
   name: '유아미',
   admissionYear: 2025,
   major: '경영학과',
