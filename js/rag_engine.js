@@ -924,19 +924,26 @@
         }
       }
 
+      const computedGpa = gpaCredits > 0 ? Number((gpaSum / gpaCredits).toFixed(2)) : null;
+      const semMax = (major === '의학과' || reqTotal === 200) ? 26 : 18;
+      const honorMax = semMax + 3;
+      const effectiveSemMax = (computedGpa !== null && computedGpa >= 3.75) ? honorMax : semMax;
+
       return {
         major, admissionYear: admYear, studentType, isDoubleMajor, track, trackTitle, nextTrackCourses,
         hasCourses: rawList.length > 0, courseCount: deduped.length, inProgressCourses,
         failedCount: failedCourses.length, failedTitles: failedCourses.map((c) => c.title), lowGradeCourses,
-        gpa: gpaCredits > 0 ? Number((gpaSum / gpaCredits).toFixed(2)) : null,
+        gpa: computedGpa,
         gpaFormatted: gpaCredits > 0 ? (gpaSum / gpaCredits).toFixed(2) : null,
         reqTotal, confTotal, currTotal, expTotal, remainTotal,
         reqMajor, confMajor, currMajor, expMajor, remainMajor,
         reqGE, confGE, currGE, expGE, remainGE,
         reqGen, confGen, currGen, expGen, remainGen,
         basketCount: rawBasket.length, basketRawCredits, basketValidCredits,
-        basketTitles, basketDuplicateTitles, basketOverLimit: basketRawCredits > 18,
-        remainAfterBasket, estimatedSemesters: remainTotal > 0 ? Math.ceil(remainTotal / 18) : 0,
+        basketTitles, basketDuplicateTitles,
+        semMax, honorMax, effectiveSemMax,
+        basketOverLimit: basketRawCredits > effectiveSemMax,
+        remainAfterBasket, estimatedSemesters: remainTotal > 0 ? Math.ceil(remainTotal / semMax) : 0,
         geAreas, missingGeItems, missingGeStructured, missingMajorCourses, missingMajorDetails,
         passedNormTitles, takenNormTitles, basketNormTitles
       };
@@ -1043,12 +1050,17 @@
 
       // 5. Basket status (always preserve 1 slot when basket has items, keeping max 4 total bullets)
       if (progress.basketCount > 0) {
-        const warn = progress.basketOverLimit ? ' >18' : '';
+        const effMax = progress.effectiveSemMax || 18;
+        const baseMax = progress.semMax || 18;
+        const honMax = progress.honorMax || 21;
+        const honorRange = !progress.basketOverLimit && progress.basketRawCredits > baseMax && progress.gpa !== null && progress.gpa >= 3.75;
+        const warn = progress.basketOverLimit ? ` >${effMax}` : (honorRange ? ` (GPA 3.75+ <=${honMax})` : '');
+        const koWarn = progress.basketOverLimit ? ` ${effMax}학점 초과` : (honorRange ? ` (평점 3.75↑ ${honMax}학점 승인 가능)` : '');
         const basketLine =
           lang === 'en' ? `Basket: ${progress.basketCount} courses (${progress.basketValidCredits} valid cr)${warn}` :
           lang === 'ru' ? `В корзине: ${progress.basketCount} предм. (${progress.basketValidCredits} кр.)${warn}` :
           lang === 'zh' ? `选课篮已加 ${progress.basketCount}门 (${progress.basketValidCredits}学分)${warn}` :
-          `수강바구니: ${progress.basketCount}과목(${progress.basketValidCredits}학점 인정)${progress.basketOverLimit ? ' 18학점 초과' : ''}`;
+          `수강바구니: ${progress.basketCount}과목(${progress.basketValidCredits}학점 인정)${koWarn}`;
         return [...items.slice(0, 3), basketLine];
       }
 
@@ -1843,9 +1855,15 @@
           grounded = false;
           outOfScope = true;
         } else {
+        const baseTitleKey = (title) => normStr(String(title || '').replace(/\([^)]*\)/g, '')) || normStr(title);
+        const hasNumericCode = (c) => /^\d+$/.test(String((c && c.code) || '').trim());
         const takenSet = new Set([
           ...(userCourses || []).map(c => normStr(c.title)),
           ...(basketCourses || []).map(c => normStr(c.title))
+        ]);
+        const takenBaseSet = new Set([
+          ...(userCourses || []).map(c => baseTitleKey(c.title)),
+          ...(basketCourses || []).map(c => baseTitleKey(c.title))
         ]);
         const missingMajorNorms = (progress.missingMajorCourses || []).map(t => normStr(String(t).replace(/\(.*?\)/g, '')));
         const missingGeCats = new Set();
@@ -1861,17 +1879,32 @@
         const isForeignerProfile = progress.studentType === '외국인 유학생';
         const needsKorean3 = isForeignerProfile && (progress.missingGeItems || []).some((x) => x.includes('대학한국어3'));
 
+        // Dedupe catalog by normalized base title (parenthetical subtitle stripped), preferring numeric code
+        const dedupedCatalogMap = new Map();
+        for (let i = 0; i < courses.length; i++) {
+          const c = courses[i];
+          if (!c || !c.title) continue;
+          const nt = normStr(c.title);
+          const bk = baseTitleKey(c.title);
+          if (takenSet.has(nt) || takenBaseSet.has(bk)) continue;
+          const prev = dedupedCatalogMap.get(bk);
+          if (!prev || (!hasNumericCode(prev) && hasNumericCode(c))) {
+            dedupedCatalogMap.set(bk, c);
+          }
+        }
+        const dedupedCatalog = Array.from(dedupedCatalogMap.values());
+
         const bucketKorean3 = [];
         const bucketMand = [];
         const bucketGe = [];
         const bucketElec = [];
         const seen = new Set();
 
-        for (let i = 0; i < (courses || []).length; i++) {
-          const c = courses[i];
-          if (!c || !c.title) continue;
+        for (let i = 0; i < dedupedCatalog.length; i++) {
+          const c = dedupedCatalog[i];
           const nt = normStr(c.title);
-          if (takenSet.has(nt) || seen.has(nt)) continue;
+          const bk = baseTitleKey(c.title);
+          if (seen.has(bk)) continue;
           const catStr = String(c.cat || '');
           const deptStr = normStr(c.dept || '');
           const isMand = missingMajorNorms.some((m) => m && (nt.includes(m) || m.includes(nt))) ||
@@ -1883,21 +1916,21 @@
             const isEnglishTitle = /영어|영미|english/i.test(c.title);
             const isKoreanGlobalTitle = /대학한국어|한국어|읽기와쓰기|발표와토론/.test(c.title) && !isEnglishTitle && !(catStr.includes('전선') || catStr.includes('전필'));
             if (needsKorean3 && nt.includes('대학한국어3')) {
-              seen.add(nt); bucketKorean3.push(c);
+              seen.add(bk); bucketKorean3.push(c);
             } else if (isMand) {
-              seen.add(nt); bucketMand.push(c);
+              seen.add(bk); bucketMand.push(c);
             } else if (missingGeCats.has('교양_글로벌소통') && isKoreanGlobalTitle) {
-              seen.add(nt); bucketGe.push(c);
+              seen.add(bk); bucketGe.push(c);
             } else if (catStr !== '교양_글로벌소통' && missingGeCats.has(catStr) && !isEnglishTitle) {
-              seen.add(nt); bucketGe.push(c);
+              seen.add(bk); bucketGe.push(c);
             } else if (isMajorElec) {
-              seen.add(nt); bucketElec.push(c);
+              seen.add(bk); bucketElec.push(c);
             }
           } else {
             const isMissingGe = missingGeCats.has(catStr);
-            if (isMand) { seen.add(nt); bucketMand.push(c); }
-            else if (isMissingGe) { seen.add(nt); bucketGe.push(c); }
-            else if (isMajorElec) { seen.add(nt); bucketElec.push(c); }
+            if (isMand) { seen.add(bk); bucketMand.push(c); }
+            else if (isMissingGe) { seen.add(bk); bucketGe.push(c); }
+            else if (isMajorElec) { seen.add(bk); bucketElec.push(c); }
           }
         }
 
@@ -1908,12 +1941,11 @@
           ...bucketElec.slice(0, 4)
         ];
         if (!isForeignerProfile && ordered.length === 0) {
-          for (let i = 0; i < (courses || []).length && ordered.length < 4; i++) {
-            const c = courses[i];
-            if (!c || !c.title) continue;
-            const nt = normStr(c.title);
-            if (takenSet.has(nt) || seen.has(nt)) continue;
-            seen.add(nt);
+          for (let i = 0; i < dedupedCatalog.length && ordered.length < 4; i++) {
+            const c = dedupedCatalog[i];
+            const bk = baseTitleKey(c.title);
+            if (seen.has(bk)) continue;
+            seen.add(bk);
             ordered.push(c);
           }
         }

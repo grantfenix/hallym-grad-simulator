@@ -203,4 +203,25 @@ const rForSrc = eng.ask('외국인 유학생 졸업 기준 알려줘', { user: f
 assert.ok(rForSrc.sources.some(s => s.source.includes('졸업사정 기준.txt')), 'D4-5: FOREIGNER_RULES sources must include 졸업사정 기준.txt');
 console.log('[PASS] D4: 브라우저 경로 courses 폴백 / remainingSummary 정리 / 출처 미확인 배지 / RETAKE_RULES 출처 카드 확인');
 
-console.log('\nALL PHASE D2b + D2c + D3 + D4 ACCURACY GUARD TESTS PASSED!');
+// 13. D5-1: FOLLOWUP_OTHER_COURSES dedupes 오디세이세미나2 (006178 vs ge_life_02), prefers numeric code 006178
+const d5LifeOnly = [
+  { code: 'BS000', title: '오디세이세미나3', credits: 1, cat: '경영_전필', grade: 'A0' },
+  { code: 'K1', title: '대학한국어1', credits: 3, cat: '교양_글로벌소통', grade: 'A0' },
+  { code: 'K2', title: '대학한국어2', credits: 3, cat: '교양_글로벌소통', grade: 'A0' },
+  { code: 'K3', title: '대학한국어3', credits: 3, cat: '교양_글로벌소통', grade: 'A0' },
+  { code: 'K4', title: '대학한국어4', credits: 3, cat: '교양_글로벌소통', grade: 'A0' },
+  { code: 'L1', title: '오디세이세미나1', credits: 1, cat: '교양_생애설계', grade: 'A0' },
+  { code: 'SP1', title: '스포츠와건강', credits: 1, cat: '교양_스포츠웰니스', grade: 'A0' }
+];
+const rD5Dedupe = eng.ask('이 과목들 말고 다른 과목 추천해줘', { user: foreignerUser, courses: d5LifeOnly, basket: [] }, { bypassCache: true });
+const od2Matches = (rD5Dedupe.sections.nextActions || []).filter(x => x.includes('오디세이세미나2'));
+assert.strictEqual(od2Matches.length, 1, `D5-1: 오디세이세미나2 must appear once (deduped), got: ${od2Matches}`);
+assert.ok(od2Matches[0].includes('006178') && !od2Matches[0].includes('ge_life_02'), `D5-1: must prefer numeric code 006178: ${od2Matches[0]}`);
+
+// 14. D5-2: Foreigner GE query answer includes both "정보소통" and "교무팀 확인 필요"
+const rD5ForGe = eng.ask('외국인 유학생 교양 요건은?', { user: foreignerUser, courses: [], basket: [] }, { bypassCache: true });
+assert.ok(rD5ForGe.answer.includes('정보소통') && rD5ForGe.answer.includes('교무팀 확인 필요'), `D5-2: answer must contain 정보소통 and 교무팀 확인 필요: ${rD5ForGe.answer}`);
+assert.ok((rD5ForGe.sections.nextActions || []).length >= 2, 'D5-2: FOREIGNER_RULES must keep 2nd nextAction item');
+console.log('[PASS] D5: FOLLOWUP_OTHER_COURSES 오디세이세미나2 중복 제거(006178 우선) / 외국인 교양 요건 정보소통·교무팀 확인 필요 포함 확인');
+
+console.log('\nALL PHASE D2b + D2c + D3 + D4 + D5 ACCURACY GUARD TESTS PASSED!');

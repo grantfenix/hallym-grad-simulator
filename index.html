@@ -5696,7 +5696,7 @@
                         <tr>
                           <td data-label="비교 항목"><strong>4. 수강 신청 사고 예방</strong></td>
                           <td data-label="한림대 스마트캠퍼스 / 학생정보시스템">재이수 학점 제외나 수강 한도 초과를 학생 스스로 점검해야 함</td>
-                          <td data-label="본 졸업 시뮬레이터 (차별점)"><strong>동일 과목 재이수 자동 감지</strong> (취득학점 제외 반영) 및 <strong>학기당 18학점 초과 원천 차단</strong></td>
+                          <td data-label="본 졸업 시뮬레이터 (차별점)"><strong>동일 과목 재이수 자동 감지</strong> (취득학점 제외 반영) 및 <strong>학기당 수강 한도 초과 경고</strong> (일반 18학점·직전학기 평점 3.75 이상 21학점, 의학과 26학점·3.75 이상 29학점)</td>
                         </tr>
                         <tr>
                           <td data-label="비교 항목"><strong>5. 학생 유형별 유연성</strong></td>
@@ -13192,9 +13192,16 @@ ${rawText}`;
       const totalBadge = document.getElementById('sim-plan-total-badge');
       const rawSum = basketCourses.reduce((sum, b) => sum + (Number(b.credits) || 0), 0);
       if (totalBadge) {
-        totalBadge.textContent = `총 ${rawSum}학점 (${basketCourses.length}과목)`;
-        if (rawSum > 18) {
+        const planLim = (typeof getSemesterMaxCredits === 'function') ? getSemesterMaxCredits(currentUser) : { min: 12, max: 18, honorMax: 21 };
+        const planGpaEligible = !!(m && Number(m.gpa) >= 3.75);
+        const planEffectiveMax = planGpaEligible ? planLim.honorMax : planLim.max;
+        totalBadge.textContent = (planGpaEligible && rawSum > planLim.max && rawSum <= planLim.honorMax)
+          ? `총 ${rawSum}학점 (${basketCourses.length}과목 · 평점 3.75↑ ${planLim.honorMax}학점 승인 가능)`
+          : `총 ${rawSum}학점 (${basketCourses.length}과목)`;
+        if (rawSum > planEffectiveMax) {
           totalBadge.className = 'badge badge-danger';
+        } else if (planGpaEligible && rawSum > planLim.max) {
+          totalBadge.className = 'badge badge-warning';
         } else if (rawSum >= 15) {
           totalBadge.className = 'badge badge-success';
         } else {
@@ -13831,11 +13838,21 @@ ${rawText}`;
       const semLimit = getSemesterMaxCredits(currentUser);
       const totalCredits = basketCourses.filter(b => !b.isDuplicate).reduce((sum, b) => sum + (Number(b.credits) || 0), 0);
       const count = basketCourses.length;
+      let curGpaForLimit = 0;
+      try {
+        if (typeof calculateMetrics === 'function' && Array.isArray(activeUserCourses) && activeUserCourses.length > 0) {
+          curGpaForLimit = Number(calculateMetrics(activeUserCourses).gpa) || 0;
+        }
+      } catch (e) { curGpaForLimit = 0; }
+      const honorEligible = curGpaForLimit >= 3.75;
+      const effectiveMax = honorEligible ? semLimit.honorMax : semLimit.max;
 
       if (badge) {
         badge.textContent = `${totalCredits}학점 (${count}과목)`;
-        if (totalCredits > semLimit.max) {
+        if (totalCredits > effectiveMax) {
           badge.className = 'badge badge-danger';
+        } else if (honorEligible && totalCredits > semLimit.max) {
+          badge.className = 'badge badge-warning';
         } else if (totalCredits >= semLimit.min) {
           badge.className = 'badge badge-success';
         } else {
@@ -13844,8 +13861,13 @@ ${rawText}`;
       }
 
       if (warn) {
-        warn.textContent = `⚠️ ${semLimit.max}학점 초과`;
-        warn.style.display = (totalCredits > semLimit.max) ? 'inline-block' : 'none';
+        if (honorEligible && totalCredits > semLimit.max && totalCredits <= semLimit.honorMax) {
+          warn.textContent = `${semLimit.max}학점 초과 (평점 3.75↑ ${semLimit.honorMax}학점 승인 가능)`;
+          warn.style.display = 'inline-block';
+        } else {
+          warn.textContent = `⚠️ ${semLimit.max}학점 초과`;
+          warn.style.display = (totalCredits > semLimit.max) ? 'inline-block' : 'none';
+        }
       }
 
       bar.style.display = 'block';
@@ -14316,10 +14338,10 @@ ${rawText}`;
                 <td data-label="비고">입학시 TOPIK 수준 구분 없이 글로벌소통 영역 내 12학점 이상 이수: 2024년 8월 졸업대상자부터 소급 적용 / 대학한국어3은 필수이수: 2025년 8월 졸업대상자부터 반영</td>
               </tr>
               <tr>
-                <td data-label="구분">졸업 어학 요건</td>
+                <td data-label="구분">졸업 요건(학칙 제42조 5호)</td>
                 <td data-label="항목">한국어능력시험(TOPIK)</td>
-                <td data-label="기준">일부 학과(한중통번역전공 p.238 · 문화산업전공 p.241) TOPIK 4급 이상</td>
-                <td data-label="비고">전 학과 공통 여부는 ※ 확인 필요(학교 포털·학과 사무실)</td>
+                <td data-label="기준">TOPIK 4급 이상 취득(또는 동등 수준 이상 평가 점수·교육과정 이수)</td>
+                <td data-label="비고">2011학번 이후 신입·2009학번 이후 편입 외국인 대상, 졸업논문(시험)심사 시 병행심사 (단, 영어성적 입학 및 영어수업 학과 예외 · 출처: 졸업사정 기준.txt:42-43, 110-112)</td>
               </tr>
               <tr>
                 <td data-label="구분">전공 이수</td>
@@ -14525,9 +14547,9 @@ ${rawText}`;
           gyoyangRules: (typeof gyoyangRulesDB !== 'undefined' && gyoyangRulesDB && Object.keys(gyoyangRulesDB).length > 0)
             ? gyoyangRulesDB
             : (window.GYOYANG_RULES || null),
-          courses: (typeof courseDB !== 'undefined' && Array.isArray(courseDB) && courseDB.length > 0)
-            ? courseDB
-            : (window.COURSE_DB || [])
+          courses: (typeof courseDatabase !== 'undefined' && Array.isArray(courseDatabase) && courseDatabase.length > 0)
+            ? courseDatabase
+            : (window.HALLYM_COURSES || [])
         });
       }
       return ragEngineInstance;
