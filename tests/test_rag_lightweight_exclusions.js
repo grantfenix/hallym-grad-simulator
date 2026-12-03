@@ -116,7 +116,7 @@ regressionQueries.forEach(({ q, expectedSource }) => {
 });
 const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 assert(
-  indexHtml.includes('data/rag_index.js?v=20261130a') && indexHtml.includes('js/rag_engine.js?v=20261130a'),
+  indexHtml.includes('data/rag_index.js?v=20261130a') && indexHtml.includes('js/rag_engine.js?v=20261203a'),
   'index.html must include updated cache-busting query for RAG v1.2.0'
 );
 console.log('[PASS] 5. 회귀 테스트 — 휴학·복학/자퇴·제적/재입학/장애학생지원 근거·출처 및 캐시 버스팅 검증 완료');
