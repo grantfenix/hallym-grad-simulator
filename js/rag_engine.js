@@ -481,9 +481,14 @@
       if (typeof window !== 'undefined' && (window.HALLYM_GYOYANG_RULES || window.GYOYANG_RULES)) gyoyangRules = window.HALLYM_GYOYANG_RULES || window.GYOYANG_RULES;
       else if (typeof require !== 'undefined') { try { gyoyangRules = require('../data/gyoyang_rules.json'); } catch (e) {} }
     }
-    if (!coursesList) {
-      if (typeof window !== 'undefined' && window.COURSE_DB) coursesList = window.COURSE_DB;
-      else if (typeof require !== 'undefined') {
+    if (!Array.isArray(coursesList) || coursesList.length === 0) {
+      if (typeof window !== 'undefined' && Array.isArray(window.HALLYM_COURSES) && window.HALLYM_COURSES.length > 0) {
+        coursesList = window.HALLYM_COURSES;
+      } else if (typeof window !== 'undefined' && Array.isArray(window.COURSE_DB) && window.COURSE_DB.length > 0) {
+        coursesList = window.COURSE_DB;
+      } else if (typeof globalThis !== 'undefined' && Array.isArray(globalThis.HALLYM_COURSES) && globalThis.HALLYM_COURSES.length > 0) {
+        coursesList = globalThis.HALLYM_COURSES;
+      } else if (!Array.isArray(coursesList) && typeof require !== 'undefined') {
         try {
           const rawC = require('../data/courses.json');
           coursesList = Array.isArray(rawC) ? rawC : (rawC.courses || []);
@@ -924,6 +929,7 @@
         hasCourses: rawList.length > 0, courseCount: deduped.length, inProgressCourses,
         failedCount: failedCourses.length, failedTitles: failedCourses.map((c) => c.title), lowGradeCourses,
         gpa: gpaCredits > 0 ? Number((gpaSum / gpaCredits).toFixed(2)) : null,
+        gpaFormatted: gpaCredits > 0 ? (gpaSum / gpaCredits).toFixed(2) : null,
         reqTotal, confTotal, currTotal, expTotal, remainTotal,
         reqMajor, confMajor, currMajor, expMajor, remainMajor,
         reqGE, confGE, currGE, expGE, remainGE,
@@ -1050,26 +1056,72 @@
     }
 
     function buildRemainingSummary(progress, lang) {
+      const isForeigner = progress.studentType === '외국인 유학생';
+      const foreignGeNote =
+        lang === 'en' ? 'GE total credit rule applies separately to international students; confirmation needed (total omitted in 졸업사정 기준.txt:113-118)' :
+        lang === 'ru' ? 'Общая норма кредитов 교양 для иностранцев применяется отдельно, требуется уточнение (итог не указан в 졸업사정 기준.txt:113-118)' :
+        lang === 'zh' ? '留学生教养总学分标准另行适用，需确认（졸업사정 기준.txt:113-118未列总计）' :
+        '교양 총학점 기준은 외국인 별도 적용, 확인 필요(졸업사정 기준.txt:113-118에 총계 미기재)';
+
       if (!progress.hasCourses && progress.basketCount === 0) {
-        if (lang === 'en') return `Target: ${progress.reqTotal} cr (Major ${progress.reqMajor} · GE ${progress.reqGE}). Add courses for live tracking.`;
-        if (lang === 'ru') return `Норма: ${progress.reqTotal} кр. (Спец. ${progress.reqMajor} · Общ. ${progress.reqGE}). Добавьте предметы для точного расчёта.`;
-        if (lang === 'zh') return `目标：总${progress.reqTotal}学分（专业${progress.reqMajor} · 教养${progress.reqGE}），录入课程后自动计算。`;
-        return `기준 총 ${progress.reqTotal}학점 (전공 ${progress.reqMajor} · 교양 ${progress.reqGE}) — 과목 등록 시 자동 계산`;
+        if (lang === 'en') return `Target: ${progress.reqTotal} cr (Major ${progress.reqMajor} · ${isForeigner ? foreignGeNote : `GE ${progress.reqGE}`}). Add courses for live tracking.`;
+        if (lang === 'ru') return `Норма: ${progress.reqTotal} кр. (Спец. ${progress.reqMajor} · ${isForeigner ? foreignGeNote : `Общ. ${progress.reqGE}`}). Добавьте предметы для точного расчёта.`;
+        if (lang === 'zh') return `目标：总${progress.reqTotal}学分（专业${progress.reqMajor} · ${isForeigner ? foreignGeNote : `教养${progress.reqGE}`}），录入课程后自动计算。`;
+        return `기준 총 ${progress.reqTotal}학점 (전공 ${progress.reqMajor} · ${isForeigner ? foreignGeNote : `교양 ${progress.reqGE}`}) — 과목 등록 시 자동 계산`;
       }
+      const hasMissingGeArea = Array.isArray(progress.missingGeStructured) && progress.missingGeStructured.length > 0;
+      const majorKnown = typeof progress.remainMajor === 'number' && !isNaN(progress.remainMajor);
+      const geKnown = typeof progress.remainGE === 'number' && !isNaN(progress.remainGE);
+      const confRemainTotal = Math.max(0, progress.reqTotal - progress.confTotal);
+
       if (lang === 'en') {
+        const split = progress.currTotal > 0
+          ? `confirmed ${progress.confTotal} + in-progress ${progress.currTotal} → expected ${progress.expTotal}/${progress.reqTotal}`
+          : `confirmed ${progress.confTotal}/${progress.reqTotal}`;
+        const lead = progress.currTotal > 0
+          ? `Confirmed remaining **${confRemainTotal} cr** · Expected remaining **${progress.remainTotal} cr** if in-progress completed`
+          : `**${progress.remainTotal} cr left**`;
+        const majTxt = !majorKnown ? 'Major uncalculable (check rules)' : (progress.remainMajor > 0 ? `Major short ${progress.remainMajor} cr` : 'Major met');
+        const geTxt = progress.studentType === '편입생' ? 'GE exempt' : (isForeigner ? foreignGeNote : (!geKnown ? 'GE uncalculable (check rules)' : (progress.remainGE > 0 ? `GE short ${progress.remainGE} cr` : (hasMissingGeArea ? 'GE area shortfall check needed' : 'GE total met'))));
         const b = progress.basketCount > 0 ? ` · After basket: **${progress.remainAfterBasket} cr**` : '';
-        return `**${progress.remainTotal} cr left** (${progress.expTotal}/${progress.reqTotal}) · Major ${progress.remainMajor} left · GE ${progress.remainGE} left${b}`;
+        return `${lead} (${split}) · ${majTxt} · ${geTxt}${b}`;
       }
       if (lang === 'ru') {
+        const split = progress.currTotal > 0
+          ? `зачтено ${progress.confTotal} + в процессе ${progress.currTotal} → ожидается ${progress.expTotal}/${progress.reqTotal}`
+          : `зачтено ${progress.confTotal}/${progress.reqTotal}`;
+        const lead = progress.currTotal > 0
+          ? `По зачтённым осталось **${confRemainTotal} кр.** · При завершении текущих ожидается остаток **${progress.remainTotal} кр.**`
+          : `Осталось **${progress.remainTotal} кр.**`;
+        const majTxt = !majorKnown ? 'Спец.: расчёт невозможен (проверьте правила)' : (progress.remainMajor > 0 ? `Спец.: не хватает ${progress.remainMajor} кр.` : 'Спец.: норма выполнена');
+        const geTxt = progress.studentType === '편입생' ? 'Общ.: освобождение' : (isForeigner ? foreignGeNote : (!geKnown ? 'Общ.: расчёт невозможен (проверьте правила)' : (progress.remainGE > 0 ? `Общ.: не хватает ${progress.remainGE} кр.` : (hasMissingGeArea ? 'Общ.: требуется проверка по областям' : 'Общ.: общая норма выполнена'))));
         const b = progress.basketCount > 0 ? ` · С корзиной: **${progress.remainAfterBasket} кр.**` : '';
-        return `Осталось **${progress.remainTotal} кр.** (${progress.expTotal}/${progress.reqTotal}) · Спец. ${progress.remainMajor} · Общ. ${progress.remainGE}${b}`;
+        return `${lead} (${split}) · ${majTxt} · ${geTxt}${b}`;
       }
       if (lang === 'zh') {
+        const split = progress.currTotal > 0
+          ? `已确定${progress.confTotal} + 在修${progress.currTotal} → 预计${progress.expTotal}/${progress.reqTotal}`
+          : `已确定${progress.confTotal}/${progress.reqTotal}`;
+        const lead = progress.currTotal > 0
+          ? `按已确定剩余 **${confRemainTotal}学分** · 若在修全部通过预计剩余 **${progress.remainTotal}学分**`
+          : `共剩 **${progress.remainTotal}学分**`;
+        const majTxt = !majorKnown ? '专业无法计算（需确认规定）' : (progress.remainMajor > 0 ? `专业不足${progress.remainMajor}学分` : '专业已达标');
+        const geTxt = progress.studentType === '편입생' ? '教养免修' : (isForeigner ? foreignGeNote : (!geKnown ? '教养无法计算（需确认规定）' : (progress.remainGE > 0 ? `教养不足${progress.remainGE}学分` : (hasMissingGeArea ? '教养分领域需核对' : '教养总学分达标'))));
         const b = progress.basketCount > 0 ? ` · 含选课篮剩 **${progress.remainAfterBasket}学分**` : '';
-        return `共剩 **${progress.remainTotal}学分** (${progress.expTotal}/${progress.reqTotal}) · 专业剩${progress.remainMajor} · 教养剩${progress.remainGE}${b}`;
+        return `${lead} (${split}) · ${majTxt} · ${geTxt}${b}`;
       }
+      const split = progress.currTotal > 0
+        ? `취득 확정 ${progress.confTotal}학점 · 이번 학기 수강 중 ${progress.currTotal}학점 · 예상 ${progress.expTotal}/${progress.reqTotal}학점`
+        : `취득 확정 ${progress.confTotal}/${progress.reqTotal}학점`;
+      const lead = progress.currTotal > 0
+        ? `취득 확정 기준 잔여 **${confRemainTotal}학점** · 수강 중 모두 이수 시 예상 잔여 **${progress.remainTotal}학점**`
+        : `총 **잔여 ${progress.remainTotal}학점**`;
+      const majTxt = !majorKnown ? '전공 산출 불가(규정 확인 필요)' : (progress.remainMajor > 0 ? `전공 부족 ${progress.remainMajor}학점` : '전공 기준 충족');
+      const geTxt = progress.studentType === '편입생'
+        ? '교양 면제'
+        : (isForeigner ? foreignGeNote : (!geKnown ? '교양 산출 불가(규정 확인 필요)' : (progress.remainGE > 0 ? `교양 부족 ${progress.remainGE}학점` : (hasMissingGeArea ? '교양 세부영역 부족 확인 필요' : '교양 총학점 충족'))));
       const b = progress.basketCount > 0 ? ` · 바구니 반영 시 **${progress.remainAfterBasket}학점**` : '';
-      return `총 **잔여 ${progress.remainTotal}학점** (${progress.expTotal}/${progress.reqTotal}) · 전공 ${progress.remainMajor} · ${progress.studentType === '편입생' ? '교양 면제' : `교양 ${progress.remainGE}`}${b}`;
+      return `${lead} (${split}) · ${majTxt} · ${geTxt}${b}`;
     }
 
     function buildCitations(searchResults, queryWords, maxCitations) {
@@ -1190,13 +1242,45 @@
         return 'PORTAL_CHECK_ONLY';
       }
 
-      // 4. Low grades / retake
+      // 3.9 Retake rules (D2-4 & D2b — before LOW_GRADES_CHECK; narrow exclusion to personal low-grade queries)
+      if (/(재수강|재이수|대체재이수|retake|пересда|重修)/i.test(q) &&
+          /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|어떻게|rule|policy|limit|max|condition|how\s+many|правил|услови|максим|сколько\s+раз|规定|条件|几次|最高)/i.test(q) &&
+          !/(내\s*(성적|낮은|재수강|재이수|과목)|제\s*(성적|낮은|과목)|낮은\s*성적|성적.*낮|(F|D)\s*과목.*있)/i.test(q)) {
+        return 'RETAKE_RULES';
+      }
+
+      // 3.95 Semester course load limit (D2-5 & D2b — 수강신청.txt:39-42; exclude course recommendation queries)
+      if (/(한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|credit\s+limit|max.*credits.*semester|semester.*limit|максим.*кредит.*семестр|лимит\s+кредит|每学期.*学分|选课.*上限)/i.test(q) &&
+          /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|上限|最多|超修)/i.test(q) &&
+          !/(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|total\s+credits\s+to\s+graduat)/i.test(q)) {
+        return 'COURSE_LOAD_LIMIT';
+      }
+
+      // 4. Low grades / retake (personal check)
       if (/성적.*낮|낮은\s*성적|재이수|재수강|F\s*과목|F\s*학점|F\s*받|D\s*학점|low\s+grade|retake|failed\s+course|низк.*оценк|пересда|плох.*оценк|低分|挂科|重修/i.test(q)) {
         return 'LOW_GRADES_CHECK';
       }
 
+      // 4.5 Course difficulty / easy courses (D5 — not in official dataset)
+      if (/난이도|쉬운\s*과목|꿀강|학점\s*따기\s*쉬운|어려운가요|어려운\s*과목|빡센|easy\s+course|difficulty|hardest|easiest|по\s+уровню\s+сложност|сложност|лёгк.*предмет|легк.*предмет|сложн.*предмет|难度|简单.*课|容易.*课|水课/i.test(q)) {
+        return 'COURSE_DIFFICULTY_UNSUPPORTED';
+      }
+
+      // 4.6 Unconfirmed policy queries (D2 & D2-7 — require info-comm/coding keyword, never standalone 면제)
+      if (
+        (/(외국인|유학생|foreign|international|иностран|留学生)/i.test(q) && /(정보소통|컴퓨팅사고|창의코딩|coding|computing|информатик|信息沟通)/i.test(q)) ||
+        (/(교양|교양학점|general\s+education|общ)/i.test(q) && /(초과|넘치|남는|타\s*영역|다른\s*영역|일반선택.*인정|이월)/i.test(q))
+      ) {
+        return 'UNCONFIRMED_POLICY';
+      }
+
+      // 4.7 Follow-up "other courses / besides these" (D6 — do not repeat NEXT_SEMESTER_PLAN)
+      if (/이\s*과목들?\s*말고|다른\s*과목|그거\s*말고|말고\s*다른|대신\s*들을|other\s+courses?|anything\s+else|besides\s+these|другие\s+предмет|кроме\s+этих|вместо\s+этих|除了这些|其他课程|换.*课/i.test(q)) {
+        return 'FOLLOWUP_OTHER_COURSES';
+      }
+
       // 5. Next semester / urgent courses / what to take first
-      if (/다음\s*학기|뭐부터|무엇을\s*들어야|뭘\s*들어야|뭐\s*들어야|어떤\s*과목.*급|급한\s*과목|급한가요|먼저\s*들어야|우선.*들어야|수강\s*추천|next\s+semester|what\s+should\s+i\s+take|urgent\s+course|следующ.*семестр|что\s+(мне\s+)?(послушать|взять|выбрать)|срочн.*предмет|какие\s+предметы\s+взять|下学期|选什么课|急需.*课|先上什么/i.test(q)) {
+      if (/다음\s*학기|뭐부터|무엇을\s*들어야|뭘\s*들어야|뭐\s*들어야|어떤\s*과목.*급|급한\s*과목|급한가요|먼저\s*들어야|우선.*들어야|수강\s*추천|과목\s*추천|추천.*과목|next\s+semester|what\s+should\s+i\s+take|urgent\s+course|следующ.*семестр|что\s+(мне\s+)?(послушать|взять|выбрать)|срочн.*предмет|какие\s+предметы\s+взять|下学期|选什么课|急需.*课|先上什么/i.test(q)) {
         return 'NEXT_SEMESTER_PLAN';
       }
 
@@ -1547,6 +1631,7 @@
 
       let sections = null;
       let grounded = false;
+      let outOfScope = false;
       let sources = [];
       let ocrNotice = getOcrNoticeForDept(targetDept, lang);
       if (!ocrNotice && mentionedCollege && COLLEGE_DEFINITIONS[mentionedCollege] && COLLEGE_DEFINITIONS[mentionedCollege].hasOcrWarning && excludedOcrPdfs.length > 0) {
@@ -1684,6 +1769,236 @@
       }
 
       // ------------------------------------------------------------------
+      // 0.5 COURSE_DIFFICULTY_UNSUPPORTED (D5 — 난이도·쉬운 과목 데이터 부재)
+      // ------------------------------------------------------------------
+      else if (intent === 'COURSE_DIFFICULTY_UNSUPPORTED') {
+        const headline =
+          lang === 'en' ? 'Course difficulty and grading-ease data are not available in the official dataset. Not confirmed in sources; please check course syllabi or the Academic Affairs Office.' :
+          lang === 'ru' ? 'Данные об уровне сложности предметов и лёгкости оценок отсутствуют в официальной базе. В источниках не подтверждено — уточните в учебном отделе или в силлабусах.' :
+          lang === 'zh' ? '官方数据中不包含课程难度或给分难易度信息。来源中未确认，请查阅教学大纲或咨询教务处。' :
+          '과목 난이도·평점 난이도("쉬운 과목" 포함) 정보는 현재 데이터에 없습니다. 출처에서 확인되지 않음, 교무팀 확인 필요 (강의계획서를 직접 확인해주세요).';
+        sections = {
+          headline,
+          nextActions: [],
+          remainingSummary: null,
+          disclaimer: null
+        };
+        grounded = false;
+        outOfScope = true;
+      }
+
+      // ------------------------------------------------------------------
+      // 0.6 UNCONFIRMED_POLICY (D2 & D2c — 질문 키워드에 맞춰 해당 문장만 응답)
+      // ------------------------------------------------------------------
+      else if (intent === 'UNCONFIRMED_POLICY') {
+        const hasInfoComm = /(정보소통|컴퓨팅사고|창의코딩|coding|computing|информатик|信息沟通)/i.test(trimmedQuery);
+        const hasGeOverflow = /(초과|넘치|남는|타\s*영역|다른\s*영역|일반선택.*인정|이월|excess|overflow|избыточ|超修)/i.test(trimmedQuery);
+        const partsKo = [];
+        const partsEn = [];
+        const partsRu = [];
+        const partsZh = [];
+        if (hasInfoComm || !hasGeOverflow) {
+          partsKo.push('외국인 유학생의 정보소통 면제 여부는 출처에서 확인되지 않음, 교무팀 확인 필요.');
+          partsEn.push('International student Info-Comm (정보소통) exemption is not confirmed in the official sources; please check with the Academic Affairs Office.');
+          partsRu.push('Освобождение иностранных студентов от 정보소통 не подтверждено в источниках — уточните в учебном отделе (교무팀).');
+          partsZh.push('留学生信息沟通（정보소통）是否免修在来源中未确认，请咨询教务处（교무팀）。');
+        }
+        if (hasGeOverflow) {
+          partsKo.push('교양 초과학점의 타 영역 인정 여부는 출처에서 확인되지 않음, 교무팀 확인 필요.');
+          partsEn.push('Recognition of excess GE credits in other areas is not confirmed in the official sources; please check with the Academic Affairs Office.');
+          partsRu.push('Зачёт избыточных кредитов 교양 в другие области не подтверждён в источниках — уточните в учебном отделе (교무팀).');
+          partsZh.push('教养超修学分是否计入其他领域在来源中未确认，请咨询教务处（교무팀）。');
+        }
+        const headline =
+          lang === 'en' ? partsEn.join(' ') :
+          lang === 'ru' ? partsRu.join(' ') :
+          lang === 'zh' ? partsZh.join(' ') :
+          partsKo.join(' ');
+        sections = {
+          headline,
+          nextActions: [],
+          remainingSummary: null,
+          disclaimer: null
+        };
+        grounded = false;
+        outOfScope = true;
+      }
+
+      // ------------------------------------------------------------------
+      // 0.7 FOLLOWUP_OTHER_COURSES (D6 & D2-6 — "이 과목들 말고 / 다른 과목" 후속 질문)
+      // ------------------------------------------------------------------
+      else if (intent === 'FOLLOWUP_OTHER_COURSES') {
+        if (!Array.isArray(courses) || courses.length === 0) {
+          const loadErrMsg =
+            lang === 'en' ? 'Failed to load course data. Please refresh the page and try again.' :
+            lang === 'ru' ? 'Не удалось загрузить данные о предметах. Обновите страницу и повторите попытку.' :
+            lang === 'zh' ? '未能加载课程数据，请刷新页面后重试。' :
+            '과목 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도하세요.';
+          sections = {
+            headline: loadErrMsg,
+            nextActions: [],
+            remainingSummary: null,
+            disclaimer: null
+          };
+          grounded = false;
+          outOfScope = true;
+        } else {
+        const takenSet = new Set([
+          ...(userCourses || []).map(c => normStr(c.title)),
+          ...(basketCourses || []).map(c => normStr(c.title))
+        ]);
+        const missingMajorNorms = (progress.missingMajorCourses || []).map(t => normStr(String(t).replace(/\(.*?\)/g, '')));
+        const missingGeCats = new Set();
+        (progress.missingGeItems || []).forEach((item) => {
+          if (item.includes('정보소통')) missingGeCats.add('교양_정보소통');
+          if (item.includes('생애설계') || item.includes('오디세이')) missingGeCats.add('교양_생애설계');
+          if (item.includes('의사소통')) missingGeCats.add('교양_의사소통');
+          if (item.includes('글로벌소통') || item.includes('Career') || item.includes('한국어')) missingGeCats.add('교양_글로벌소통');
+          if (item.includes('스포츠')) missingGeCats.add('교양_스포츠웰니스');
+        });
+        const deptPrefix = normStr(String(progress.major || '').replace(/학부|학과|전공|스쿨/g, ''));
+
+        const isForeignerProfile = progress.studentType === '외국인 유학생';
+        const needsKorean3 = isForeignerProfile && (progress.missingGeItems || []).some((x) => x.includes('대학한국어3'));
+
+        const bucketKorean3 = [];
+        const bucketMand = [];
+        const bucketGe = [];
+        const bucketElec = [];
+        const seen = new Set();
+
+        for (let i = 0; i < (courses || []).length; i++) {
+          const c = courses[i];
+          if (!c || !c.title) continue;
+          const nt = normStr(c.title);
+          if (takenSet.has(nt) || seen.has(nt)) continue;
+          const catStr = String(c.cat || '');
+          const deptStr = normStr(c.dept || '');
+          const isMand = missingMajorNorms.some((m) => m && (nt.includes(m) || m.includes(nt))) ||
+            (deptPrefix && deptStr.includes(deptPrefix) && catStr.includes('전필'));
+          const isMajorElec = (deptPrefix && deptStr.includes(deptPrefix) && (catStr.includes('전선') || catStr.includes('전공'))) ||
+            (catStr.includes('전선') && deptStr.includes(deptPrefix));
+
+          if (isForeignerProfile) {
+            const isEnglishTitle = /영어|영미|english/i.test(c.title);
+            const isKoreanGlobalTitle = /대학한국어|한국어|읽기와쓰기|발표와토론/.test(c.title) && !isEnglishTitle && !(catStr.includes('전선') || catStr.includes('전필'));
+            if (needsKorean3 && nt.includes('대학한국어3')) {
+              seen.add(nt); bucketKorean3.push(c);
+            } else if (isMand) {
+              seen.add(nt); bucketMand.push(c);
+            } else if (missingGeCats.has('교양_글로벌소통') && isKoreanGlobalTitle) {
+              seen.add(nt); bucketGe.push(c);
+            } else if (catStr !== '교양_글로벌소통' && missingGeCats.has(catStr) && !isEnglishTitle) {
+              seen.add(nt); bucketGe.push(c);
+            } else if (isMajorElec) {
+              seen.add(nt); bucketElec.push(c);
+            }
+          } else {
+            const isMissingGe = missingGeCats.has(catStr);
+            if (isMand) { seen.add(nt); bucketMand.push(c); }
+            else if (isMissingGe) { seen.add(nt); bucketGe.push(c); }
+            else if (isMajorElec) { seen.add(nt); bucketElec.push(c); }
+          }
+        }
+
+        let ordered = [
+          ...bucketKorean3.slice(0, 1),
+          ...bucketMand.slice(0, 2),
+          ...bucketGe.slice(0, bucketElec.length > 0 ? 2 : 4),
+          ...bucketElec.slice(0, 4)
+        ];
+        if (!isForeignerProfile && ordered.length === 0) {
+          for (let i = 0; i < (courses || []).length && ordered.length < 4; i++) {
+            const c = courses[i];
+            if (!c || !c.title) continue;
+            const nt = normStr(c.title);
+            if (takenSet.has(nt) || seen.has(nt)) continue;
+            seen.add(nt);
+            ordered.push(c);
+          }
+        }
+        const picks = ordered.slice(0, 4).map((c) => `**${c.title}** (${c.credits || 3}학점${c.code ? `, ${c.code}` : ''}${c.cat ? `, ${c.cat}` : ''})`);
+        const emptyFallbackMsg = isForeignerProfile
+          ? (lang === 'en' ? 'Not found in dataset; please verify on the portal.' :
+             lang === 'ru' ? 'Нет в данных каталога — уточните на портале.' :
+             lang === 'zh' ? '数据中未找到相关课程，请在门户核对。' :
+             '데이터에 없음, 포털 확인')
+          : (lang === 'ko' ? '시뮬레이터 탭 과목 검색에서 소속 학과·교양 과목 데이터를 직접 확인해 주세요.' : 'Search courses directly in the Simulator tab.');
+        const headline =
+          lang === 'en' ? 'Uncompleted courses from catalog data (courses.json; verify current semester availability on the portal). Subjective or difficulty-based recommendations are not supported.' :
+          lang === 'ru' ? 'Непройденные предметы из данных каталога (courses.json; актуальность открытия уточняйте на портале). Подбор по предпочтениям или сложности не поддерживается.' :
+          lang === 'zh' ? '以下为课程数据（courses.json）中的未修课程示例（本学期开设情况请以学校门户为准）。暂不支持按偏好或难度推荐。' :
+          '과목 데이터(courses.json) 기준 미이수 과목 예시입니다(이번 학기 개설 여부는 포털에서 확인). 개인 선호·난이도 기반 맞춤 추천은 지원하지 않습니다.';
+        sections = {
+          headline,
+          nextActions: picks.length > 0 ? picks : [emptyFallbackMsg],
+          remainingSummary: null,
+          disclaimer: t.portalDisclaimer
+        };
+        const direct = findDirectChunks('data/courses.json', [progress.major], 1);
+        sources = buildCitations(direct, [progress.major], 2);
+        grounded = picks.length > 0 || isForeignerProfile;
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // 0.8 RETAKE_RULES (D2-4 — 재수강/재이수 규정 질의)
+      // ------------------------------------------------------------------
+      else if (intent === 'RETAKE_RULES') {
+        const headline =
+          lang === 'en' ? 'Retakes are eligible for courses graded **C+ or below** (up to **2 retakes** per course), capped at **A0**, and the previous grade is voided and excluded from GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
+          lang === 'ru' ? 'Пересдача доступна для оценок **C+ и ниже** (до **2 раз** по одному предмету), максимальная оценка — **A0**, прежняя оценка аннулируется и не входит в GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
+          lang === 'zh' ? '重修对象为 **C+ 及以下**课程（同一课程最多 **2次**），最高成绩限 **A0**，原成绩作废且不计入总绩点（재이수 및 대체재이수.txt:38, 42, 44-45；성적.txt:102）。' :
+          '재이수·대체재이수는 **C+ 이하** 취득 교과목이 대상이며, 동일 과목은 **2회까지** 가능하고 취득 성적은 **최대 A0**로 제한됩니다 (재이수 및 대체재이수.txt:38, 42, 44-45).';
+        const nextActions = [
+          lang === 'ko' ? '성적 취득과 동시에 이전 성적은 무효 처리되며, 총 성적평점평균 계산에 산입하지 않습니다 (재이수 및 대체재이수.txt:45; 성적.txt:102).' : 'Previous grade is voided upon completion and excluded from cumulative GPA (재이수 및 대체재이수.txt:45; 성적.txt:102).',
+          lang === 'ko' ? '대체재이수는 이수구분이 같은 과목끼리만 가능하며, 필수이수 교과목(전필) 대체재이수는 교과목이 폐지된 경우에만 가능합니다 (재이수 및 대체재이수.txt:40, 55).' : 'Replacement retake requires the same course category; mandatory major courses can only be replaced if abolished (재이수 및 대체재이수.txt:40, 55).'
+        ];
+        sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
+        const direct = [
+          ...findDirectChunks('information/재이수 및 대체재이수.txt', ['C+ 이하'], 1),
+          ...findDirectChunks('information/재이수 및 대체재이수.txt', ['A0'], 1),
+          ...findDirectChunks('information/성적.txt', ['재이수'], 1)
+        ];
+        sources = buildCitations(direct, ['재이수', 'C+', 'A0', ...qTok.words], 3);
+        grounded = sources.length > 0;
+      }
+
+      // ------------------------------------------------------------------
+      // 0.9 COURSE_LOAD_LIMIT (D2-5 — 한 학기 수강신청 학점 한도, 수강신청.txt:39-42)
+      // ------------------------------------------------------------------
+      else if (intent === 'COURSE_LOAD_LIMIT') {
+        const isMed = targetDept === '의학과' || mentionedCollege === '의과대학';
+        const headline = isMed
+          ? (lang === 'en' ? '**Medicine (의과대학 의학과, 200-credit program)**: **15–26 credits/semester**; students with prior-semester GPA **3.75+** may take up to **+3 extra credits** (수강신청.txt:40, 42).' :
+             lang === 'ru' ? '**Медицина (의과대학 의학과, 200 кр.)**: **от 15 до 26 кредитов за семестр**; при GPA прошлого семестра **3.75+** можно взять **+3 кредита** сверх лимита (수강신청.txt:40, 42).' :
+             lang === 'zh' ? '**医学科（의과대학 의학과，200学分制）**：每学期 **最低15~最高26学分**；上学期绩点 **3.75以上**可超修 **3学分**（수강신청.txt:40, 42）。' :
+             '**의과대학 의학과**(졸업학점 200학점)의 한 학기 수강신청 학점은 **최저 15학점, 최대 26학점**이며, 직전학기 성적 **3.75 이상**이면 최대학점에서 **3학점까지 초과 이수**할 수 있습니다 (수강신청.txt:40, 42).')
+          : (lang === 'en' ? `For **${targetDept}** (130-credit programs): **12–18 credits/semester**; students with prior-semester GPA **3.75+** may take up to **+3 extra credits** (수강신청.txt:39, 42).` :
+             lang === 'ru' ? `Для **${targetDept}** (программы на 130 кр.): **от 12 до 18 кредитов за семестр**; при GPA прошлого семестра **3.75+** можно взять **+3 кредита** сверх лимита (수강신청.txt:39, 42).` :
+             lang === 'zh' ? `**${targetDept}**（130学分制学部/学科）：每学期 **最低12~最高18学分**；上学期绩点 **3.75以上**可超修 **3学分**（수강신청.txt:39, 42）。` :
+             `**${targetDept}** 등 졸업학점 130학점 학부(과)의 한 학기 수강신청 학점은 **최저 12학점, 최대 18학점**이며, 직전학기 성적 **3.75 이상**이면 최대학점에서 **3학점까지 초과 이수**할 수 있습니다 (수강신청.txt:39, 42).`);
+        const otherProgNote =
+          lang === 'en'
+            ? (isMed ? 'Note (other program): 130-credit departments — min 12, max 18 credits/semester (수강신청.txt:39).' : 'Note (other program): Medicine (의과대학 의학과, 200 cr) — min 15, max 26 credits/semester (수강신청.txt:40).')
+            : lang === 'ru'
+            ? (isMed ? 'Справка (другая программа): факультеты на 130 кр. — от 12 до 18 кредитов за семестр (수강신청.txt:39).' : 'Справка (другая программа): Медицина (의과대학 의학과, 200 кр.) — от 15 до 26 кредитов за семестр (수강신청.txt:40).')
+            : lang === 'zh'
+            ? (isMed ? '参考（其他专业）：130学分制学部/学科每学期最低12~最高18学分（수강신청.txt:39）。' : '参考（其他专业）：医学科（의과대학 의학과，200学分制）每学期最低15~最高26学分（수강신청.txt:40）。')
+            : (isMed ? '참고(다른 과정): 일반 130학점 학부(과)(인문·사회·경영·자연·정보·간호·글로벌융합·미디어·반도체·미래융합)는 최저 12학점, 최대 18학점 (수강신청.txt:39).' : '참고(다른 과정): 의과대학 의학과(졸업학점 200학점)는 최저 15학점, 최대 26학점 (수강신청.txt:40).');
+        const seniorNote =
+          lang === 'en' ? '4th-year 1st semester requires 12+ credits; final semester requires at least 1 course (수강신청.txt:41).' :
+          lang === 'ru' ? 'В 1-м семестре 4-го курса требуется не менее 12 кредитов; в выпускном семестре — минимум 1 предмет (수강신청.txt:41).' :
+          lang === 'zh' ? '4年级第1学期须选修12学分以上，最后一学期须选修1门以上（수강신청.txt:41）。' :
+          '4학년 1학기에는 12학점 이상, 최종학기에는 1과목 이상 수강신청하여야 합니다 (수강신청.txt:41).';
+        const nextActions = [otherProgNote, seniorNote];
+        sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
+        const direct = findDirectChunks('information/수강신청.txt', ['최대 18학점', '3.75'], 2);
+        sources = buildCitations(direct, ['수강신청', '18학점', '26학점', '3.75', ...qTok.words], 3);
+        grounded = sources.length > 0;
+      }
+
+      // ------------------------------------------------------------------
       // 1. NEXT_SEMESTER_PLAN (다음 학기 수강 추천 / 급한 과목)
       // ------------------------------------------------------------------
       else if (intent === 'NEXT_SEMESTER_PLAN') {
@@ -1742,26 +2057,26 @@
             '등록된 과목이 아직 없어요. [내 정보]에서 성적표를 올리거나 과목을 먼저 입력해 주세요.';
         } else if (progress.lowGradeCourses.length === 0) {
           headline =
-            lang === 'en' ? `Great news! None of your ${progress.courseCount} courses have F/NP or low (C+/D) grades.${progress.gpa !== null ? ` Current GPA: **${progress.gpa}/4.5**.` : ''}` :
-            lang === 'ru' ? `Отличные новости! Среди ${progress.courseCount} предметов нет F/NP или низких оценок (C+/D).${progress.gpa !== null ? ` Текущий GPA: **${progress.gpa}/4.5**.` : ''}` :
-            lang === 'zh' ? `目前 ${progress.courseCount} 门课程中没有 F/NP 或低分（C+/D）课程！${progress.gpa !== null ? ` 当前绩点：**${progress.gpa}/4.5**。` : ''}` :
-            `현재 ${progress.courseCount}개 과목 중 F/NP나 C+/D 이하의 낮은 성적 과목은 없어요!${progress.gpa !== null ? ` (평점 **${progress.gpa}/4.5**)` : ''}`;
+            lang === 'en' ? `Great news! None of your ${progress.courseCount} courses have F/NP or low (C+/D) grades.${progress.gpa !== null ? ` Current GPA: **${progress.gpaFormatted}/4.5**.` : ''}` :
+            lang === 'ru' ? `Отличные новости! Среди ${progress.courseCount} предметов нет F/NP или низких оценок (C+/D).${progress.gpa !== null ? ` Текущий GPA: **${progress.gpaFormatted}/4.5**.` : ''}` :
+            lang === 'zh' ? `目前 ${progress.courseCount} 门课程中没有 F/NP 或低分（C+/D）课程！${progress.gpa !== null ? ` 当前绩点：**${progress.gpaFormatted}/4.5**。` : ''}` :
+            `현재 ${progress.courseCount}개 과목 중 F/NP나 C+/D 이하의 낮은 성적 과목은 없어요!${progress.gpa !== null ? ` (평점 **${progress.gpaFormatted}/4.5**)` : ''}`;
         } else {
           const fList = progress.lowGradeCourses.filter((x) => x.severity === 1);
           const lowPassList = progress.lowGradeCourses.filter((x) => x.severity > 1);
           headline =
-            lang === 'en' ? `You have **${progress.lowGradeCourses.length} low-grade course(s)**${fList.length > 0 ? ` (including **${fList.length} failed F/NP**)` : ''}.${progress.gpa !== null ? ` GPA: **${progress.gpa}/4.5**.` : ''}` :
-            lang === 'ru' ? `Найдено **${progress.lowGradeCourses.length} предм. с низкой оценкой**${fList.length > 0 ? ` (включая **${fList.length} F/NP**)` : ''}.${progress.gpa !== null ? ` GPA: **${progress.gpa}/4.5**.` : ''}` :
-            lang === 'zh' ? `发现 **${progress.lowGradeCourses.length} 门低分课程**${fList.length > 0 ? `（含 **${fList.length} 门 F/NP 未通过**）` : ''}。${progress.gpa !== null ? ` 当前 GPA：**${progress.gpa}/4.5**。` : ''}` :
-            `성적 보완이 필요한 과목이 **${progress.lowGradeCourses.length}개** 있어요.${fList.length > 0 ? ` 특히 **F/NP ${fList.length}과목**은 학점이 인정되지 않아요.` : ''}${progress.gpa !== null ? ` (평점 **${progress.gpa}/4.5**)` : ''}`;
+            lang === 'en' ? `You have **${progress.lowGradeCourses.length} low-grade course(s)**${fList.length > 0 ? ` (including **${fList.length} failed F/NP**)` : ''}.${progress.gpa !== null ? ` GPA: **${progress.gpaFormatted}/4.5**.` : ''}` :
+            lang === 'ru' ? `Найдено **${progress.lowGradeCourses.length} предм. с низкой оценкой**${fList.length > 0 ? ` (включая **${fList.length} F/NP**)` : ''}.${progress.gpa !== null ? ` GPA: **${progress.gpaFormatted}/4.5**.` : ''}` :
+            lang === 'zh' ? `发现 **${progress.lowGradeCourses.length} 门低分课程**${fList.length > 0 ? `（含 **${fList.length} 门 F/NP 未通过**）` : ''}。${progress.gpa !== null ? ` 当前 GPA：**${progress.gpaFormatted}/4.5**。` : ''}` :
+            `성적 보완이 필요한 과목이 **${progress.lowGradeCourses.length}개** 있어요.${fList.length > 0 ? ` 특히 **F/NP ${fList.length}과목**은 학점이 인정되지 않아요.` : ''}${progress.gpa !== null ? ` (평점 **${progress.gpaFormatted}/4.5**)` : ''}`;
 
           fList.slice(0, 2).forEach((c) => nextActions.push(`**${c.title}** (${c.grade}, ${c.credits}cr) — ${lang === 'ko' ? '미취득 · 재이수 권장' : (lang === 'ru' ? 'незачёт · нужна пересдача' : (lang === 'zh' ? '未通过 · 建议重修' : 'Failed · Retake advised'))}`));
           lowPassList.slice(0, 2).forEach((c) => nextActions.push(`**${c.title}** (${c.grade}, ${c.credits}cr)`));
           nextActions.push(
-            lang === 'en' ? 'Retake rule: Previous grade voided, 0 new credits added, max grade capped at A0.' :
-            lang === 'ru' ? 'Правило пересдачи: старая оценка аннулируется, новые кредиты не добавляются, максимум A0.' :
-            lang === 'zh' ? '重修规定：原成绩作废，不新增毕业学分，最高成绩限 A0。' :
-            '재이수 규정: 기존 성적 무효, 신규 학점 0, 성적은 최대 A0로 제한돼요.'
+            lang === 'en' ? 'Retake rule: Eligible for C+ or below (up to 2 times for same course), max grade A0, previous grade voided and excluded from GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
+            lang === 'ru' ? 'Правило пересдачи: для оценок C+ и ниже (до 2 раз по предмету), максимум A0, прежняя оценка аннулируется и не учитывается в GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
+            lang === 'zh' ? '重修规定：限 C+ 及以下课程（同一课程最多 2 次），最高成绩 A0，原成绩作废且不计入绩点（재이수 및 대체재이수.txt:38, 42, 44-45；성적.txt:102）。' :
+            '재이수 규정: C+ 이하 대상(동일과목 2회까지), 취득 성적 최대 A0, 이전 성적은 무효 및 평점 미반영 (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).'
           );
         }
 
@@ -1841,21 +2156,35 @@
         let headline = '';
 
         if (!progress.hasCourses) {
+          const isForNoCourse = progress.studentType === '외국인 유학생';
+          const gePartEn = isForNoCourse ? 'GE total credit rule applies separately to international students; confirmation needed (졸업사정 기준.txt:113-118)' : `GE ${progress.reqGE}`;
+          const gePartRu = isForNoCourse ? 'общая норма 교양 для иностранцев применяется отдельно, требуется уточнение (졸업사정 기준.txt:113-118)' : `Общ. ${progress.reqGE}`;
+          const gePartZh = isForNoCourse ? '留学生教养总学分标准另行适用，需确认（졸업사정 기준.txt:113-118）' : `教养 ${progress.reqGE}`;
+          const gePartKo = isForNoCourse ? '교양 총학점 기준은 외국인 별도 적용, 확인 필요(졸업사정 기준.txt:113-118에 총계 미기재)' : `교양 ${progress.reqGE}`;
           headline =
-            lang === 'en' ? `Graduation for **${progress.major}** requires **${progress.reqTotal} credits** (Major ${progress.reqMajor}, GE ${progress.reqGE}). Add your courses to see remaining credits.` :
-            lang === 'ru' ? `Для выпуска по **${progress.major}** нужно **${progress.reqTotal} кредитов** (Спец. ${progress.reqMajor}, Общ. ${progress.reqGE}). Добавьте пройденные предметы для точного расчёта.` :
-            lang === 'zh' ? `**${progress.major}** 毕业需 **${progress.reqTotal}学分**（专业 ${progress.reqMajor}，教养 ${progress.reqGE}）。请先录入已修课程以计算剩余学分。` :
-            `**${progress.major}** 졸업 기준은 **총 ${progress.reqTotal}학점**(전공 ${progress.reqMajor}, 교양 ${progress.reqGE})이에요. 과목을 입력하면 남은 학점을 계산해 드려요.`;
+            lang === 'en' ? `Graduation for **${progress.major}** requires **${progress.reqTotal} credits** (Major ${progress.reqMajor}, ${gePartEn}). Add your courses to see remaining credits.` :
+            lang === 'ru' ? `Для выпуска по **${progress.major}** нужно **${progress.reqTotal} кредитов** (Спец. ${progress.reqMajor}, ${gePartRu}). Добавьте пройденные предметы для точного расчёта.` :
+            lang === 'zh' ? `**${progress.major}** 毕业需 **${progress.reqTotal}学分**（专业 ${progress.reqMajor}，${gePartZh}）。请先录入已修课程以计算剩余学分。` :
+            `**${progress.major}** 졸업 기준은 **총 ${progress.reqTotal}학점**(전공 ${progress.reqMajor}, ${gePartKo})이에요. 과목을 입력하면 남은 학점을 계산해 드려요.`;
         } else {
-          headline =
-            lang === 'en' ? `You have **${progress.remainTotal} credits left** to graduate (${progress.expTotal}/${progress.reqTotal} cr, ~**${progress.estimatedSemesters} semesters** at 18 cr/term).` :
-            lang === 'ru' ? `До выпуска осталось **${progress.remainTotal} кредитов** (${progress.expTotal}/${progress.reqTotal} кр., примерно **${progress.estimatedSemesters} сем.** по 18 кр.).` :
-            lang === 'zh' ? `离毕业还差 **${progress.remainTotal}学分**（已修及在修 ${progress.expTotal}/${progress.reqTotal}，按每学期 18 学分约需 **${progress.estimatedSemesters} 学期**）。` :
-            `졸업까지 **총 ${progress.remainTotal}학점** 남았어요! (현재 ${progress.expTotal}/${progress.reqTotal}학점, 18학점 기준 약 **${progress.estimatedSemesters}학기**)`;
+          const confRemainTotal = Math.max(0, progress.reqTotal - progress.confTotal);
+          if (progress.currTotal > 0) {
+            headline =
+              lang === 'en' ? `Based on confirmed credits, you have **${confRemainTotal} credits left** (confirmed ${progress.confTotal}/${progress.reqTotal} cr). If all ${progress.currTotal} in-progress credits are completed, expected total is ${progress.expTotal}/${progress.reqTotal} cr (expected remaining **${progress.remainTotal} cr**, ~**${progress.estimatedSemesters} semesters** at 18 cr/term).` :
+              lang === 'ru' ? `По зачтённым кредитам осталось **${confRemainTotal} кр.** (зачтено ${progress.confTotal}/${progress.reqTotal} кр.). При успешном завершении ${progress.currTotal} кр. текущего семестра ожидается ${progress.expTotal}/${progress.reqTotal} кр. (ожидаемый остаток **${progress.remainTotal} кр.**, ~**${progress.estimatedSemesters} сем.** по 18 кр.).` :
+              lang === 'zh' ? `按已确定学分计，还差 **${confRemainTotal}学分**（已确定 ${progress.confTotal}/${progress.reqTotal}学分）。若本学期在修 ${progress.currTotal}学分全部通过，预计达 ${progress.expTotal}/${progress.reqTotal}学分（预计剩余 **${progress.remainTotal}学分**，按每学期 18 学分约需 **${progress.estimatedSemesters} 学期**）。` :
+              `취득 확정 기준 잔여 **${confRemainTotal}학점**(취득 확정 ${progress.confTotal}학점/${progress.reqTotal}학점)이에요. 이번 학기 수강 중 ${progress.currTotal}학점을 모두 이수하면 예상 ${progress.expTotal}/${progress.reqTotal}학점(예상 잔여 **${progress.remainTotal}학점**, 18학점 기준 약 **${progress.estimatedSemesters}학기**)이 됩니다.`;
+          } else {
+            headline =
+              lang === 'en' ? `Based on confirmed credits, you have **${confRemainTotal} credits left** (confirmed ${progress.confTotal}/${progress.reqTotal} cr, ~**${progress.estimatedSemesters} semesters** at 18 cr/term).` :
+              lang === 'ru' ? `По зачтённым кредитам осталось **${confRemainTotal} кр.** (зачтено ${progress.confTotal}/${progress.reqTotal} кр., ~**${progress.estimatedSemesters} сем.** по 18 кр.).` :
+              lang === 'zh' ? `按已确定学分计，还差 **${confRemainTotal}学分**（已确定 ${progress.confTotal}/${progress.reqTotal}学分，按每学期 18 学分约需 **${progress.estimatedSemesters} 学期**）。` :
+              `취득 확정 기준 잔여 **${confRemainTotal}학점**(취득 확정 ${progress.confTotal}학점/${progress.reqTotal}학점, 18학점 기준 약 **${progress.estimatedSemesters}학기**)이에요.`;
+          }
 
           if (progress.gpa !== null) {
             const fNote = progress.failedCount > 0 ? ` (${lang === 'ko' ? 'F/NP 제외: ' : 'F/NP excl.: '}${progress.failedTitles.join(', ')})` : '';
-            nextActions.push(`GPA: **${progress.gpa} / 4.5**${fNote}`);
+            nextActions.push(`GPA: **${progress.gpaFormatted} / 4.5**${fNote}`);
           }
           if (progress.missingMajorCourses.length > 0) {
             nextActions.push(`${lang === 'ko' ? '미이수 전공필수' : (lang === 'ru' ? 'Несданные обязательные' : (lang === 'zh' ? '未修专业必修' : 'Missing mandatory major'))}: **${progress.missingMajorCourses.join(', ')}**`);
@@ -1883,19 +2212,36 @@
       // 5. FOREIGNER_RULES
       // ------------------------------------------------------------------
       else if (intent === 'FOREIGNER_RULES') {
+        const topikSentence =
+          lang === 'en' ? 'Graduation requirement (Academic Regulations Art. 42(5)): Before graduation review, obtain **TOPIK Level 4+** or an equivalent evaluation score / curriculum completion, reviewed alongside the graduation thesis/exam (exempt if admitted with an English score to an English-taught department; 졸업사정 기준.txt:42-43, 110-112).' :
+          lang === 'ru' ? 'Требование к выпуску (ст. 42 п. 5 Устава): до выпускной проверки получить **TOPIK 4+** либо эквивалентный балл/прохождение учебной программы с совместной проверкой на выпускном экзамене/дипломе (исключение: поступление по англ. яз. на англоязычный факультет; 졸업사정 기준.txt:42-43, 110-112).' :
+          lang === 'zh' ? '毕业要求（学则第42条第5款）：毕业审核前须取得 **TOPIK 4级以上**或同等水平评估成绩/完成相关课程，并与毕业论文（考试）并行审核（以英语成绩入学且全英文授课专业除外；졸업사정 기준.txt:42-43, 110-112）。' :
+          '졸업 요건(학칙 제42조 5호): 졸업사정 전까지 **TOPIK 4급 이상** 취득 혹은 이와 동일한 수준 이상의 평가 점수 또는 교육과정 이수 확인 후 졸업논문(시험)심사 시 병행심사(단, 영어성적으로 입학하고 해당학과가 영어로 수업 진행하는 경우 예외, 졸업사정 기준.txt:42-43, 110-112).';
+
         const headline =
-          lang === 'en' ? 'International students must complete **12 cr of Korean GE (대학한국어3 mandatory)**, **Odyssey Seminar 1–2 (2 cr)**, **Sports (1 cr)**, and **TOPIK Level 4+**.' :
-          lang === 'ru' ? 'Иностранные студенты обязаны пройти **12 кр. корейского языка (대학한국어3 обязателен)**, **Odyssey 1–2 (2 кр.)**, **Спорт (1 кр.)** и получить **TOPIK 4+**.' :
-          lang === 'zh' ? '外国留学生需修满 **12学分韩语教养（대학한국어3 必修）**、**Odyssey 1·2（2学分）**、**体育（1学分）**，并取得 **TOPIK 4级以上**。' :
-          '외국인 유학생은 **글로벌소통 한국어 12학점(대학한국어3 필수)**, **생애설계(오디세이1·2, 2학점)**, **스포츠웰니스(1학점)**와 **TOPIK 4급 이상**이 필요해요.';
+          (lang === 'en' ? 'International student required GE: **12 cr of Korean GE (대학한국어3 mandatory from Aug 2025)**, **Odyssey Seminar 1–2 (2 cr)**, and **Sports (1 cr)**.' :
+          lang === 'ru' ? 'Обязательные 교양 для иностранных студентов: **12 кр. корейского языка (대학한국어3 с авг. 2025)**, **Odyssey 1–2 (2 кр.)** и **Спорт (1 кр.)**.' :
+          lang === 'zh' ? '外国留学生教养必修：**12学分韩语教养（2025年8月起 대학한국어3 必修）**、**Odyssey 1·2（2学分）**、**体育（1学分）**。' :
+          '외국인 유학생 필수교양은 **글로벌소통 한국어 12학점(대학한국어3 필수)**, **생애설계(오디세이1·2, 2학점)**, **스포츠웰니스(1학점)**입니다.') + ' ' + topikSentence;
 
         const nextActions =
-          lang === 'en' ? ['Korean GE (12 cr): 대학한국어1~4, (외국인)읽기와쓰기/발표와토론 — 대학한국어3 required from Aug 2025 grads.', 'Coding (정보소통) & Writing (의사소통) are optional; double major is exempt.'] :
-          lang === 'ru' ? ['Корейский (12 кр.): 대학한국어1~4, (외국인)읽기와쓰기/발표와토론 — 대학한국어3 обязателен с вып. авг. 2025.', 'Информатика/письмо (정보소통·의사소통) по выбору; двойная специальность необязательна.'] :
-          lang === 'zh' ? ['韩语 12学分：대학한국어1~4、留学生读写/发表讨论（2025年8月起 대학한국어3 必修）。', '信息沟通/写作可自选，且免除双专业必修要求。'] :
-          ['한국어(12학점): 대학한국어1~4, 외국인 읽기와쓰기·발표와토론 등 (**대학한국어3** 2025년 8월 졸업부터 필수)', '정보소통·의사소통은 자율이수, 복수전공 필수 예외 대상이에요.'];
+          lang === 'en' ? [
+            'Korean GE (12 cr): 대학한국어1~4, (외국인)읽기와쓰기/발표와토론 — 12 cr retroactive from Aug 2024 grads; 대학한국어3 required from Aug 2025 grads.',
+            'The international student required-GE table (졸업사정 기준.txt:113-118) does not list 정보소통 or 의사소통. Exemption status is not confirmed in sources; please check with the Academic Affairs Office. (Double major mandatory exemption: 졸업사정 기준.txt:175)'
+          ] :
+          lang === 'ru' ? [
+            'Корейский (12 кр.): 대학한국어1~4, (외국인)읽기와쓰기/발표와토론 — 12 кр. с авг. 2024; 대학한국어3 обязателен с вып. авг. 2025.',
+            'В таблице обязательных 교양 для иностранцев (졸업사정 기준.txt:113-118) области 정보소통 и 의사소통 не указаны. Статус освобождения не подтверждён в источниках — уточните в учебном отделе (교무팀). (Исключение по двойной спец.: 졸업사정 기준.txt:175)'
+          ] :
+          lang === 'zh' ? [
+            '韩语 12学分：대학한국어1~4、留学生读写/发表讨论（12学分自2024年8月追溯适用，대학한국어3自2025年8月起必修）。',
+            '留学生必修教养表（졸업사정 기준.txt:113-118）中未列出 정보소통 与 의사소통。是否免修在来源中未确认，请咨询教务处（교무팀）。（双专业必修例外：졸업사정 기준.txt:175）'
+          ] : [
+            '한국어(12학점): 대학한국어1~4, (외국인)읽기와쓰기·발표와토론 등 (12학점 2024년 8월~ 소급, **대학한국어3** 2025년 8월~ 필수)',
+            '외국인 필수 표(졸업사정 기준.txt:113-118)에는 정보소통·의사소통이 기재되어 있지 않습니다. 면제 여부는 출처에서 확인되지 않음, 교무팀 확인 필요. (복수전공 필수 예외: 졸업사정 기준.txt:175)'
+          ];
 
-        sections = { headline, nextActions, remainingSummary: userType === '외국인 유학생' ? remSummary : null, disclaimer: null };
+        sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
         const direct = [...findDirectChunks('information/졸업사정 기준.txt', ['외국인', '대학한국어3'], 2), ...findDirectChunks('data/gyoyang_rules.json', ['외국인 유학생', 'TOPIK'], 1)];
         sources = buildCitations(direct, ['외국인', '대학한국어3', 'TOPIK', ...qTok.words], 3);
         grounded = sources.length > 0;
@@ -2065,12 +2411,22 @@
         const nextActions = [];
 
         if (targetStudentType === '외국인 유학생') {
+          const topikGeSentence =
+            lang === 'en' ? 'Graduation requirement (Academic Regulations Art. 42(5)): Before graduation review, obtain **TOPIK Level 4+** or an equivalent evaluation score / curriculum completion, reviewed alongside the graduation thesis/exam (exempt if admitted with an English score to an English-taught department; 졸업사정 기준.txt:42-43, 110-112).' :
+            lang === 'ru' ? 'Требование к выпуску (ст. 42 п. 5 Устава): до выпускной проверки получить **TOPIK 4+** либо эквивалентный балл/прохождение учебной программы с совместной проверкой на выпускном экзамене/дипломе (исключение: поступление по англ. яз. на англоязычный факультет; 졸업사정 기준.txt:42-43, 110-112).' :
+            lang === 'zh' ? '毕业要求（学则第42条第5款）：毕业审核前须取得 **TOPIK 4级以上**或同等水平评估成绩/完成相关课程，并与毕业论文（考试）并行审核（以英语成绩入学且全英文授课专业除外；졸업사정 기준.txt:42-43, 110-112）。' :
+            '졸업 요건(학칙 제42조 5호): 졸업사정 전까지 **TOPIK 4급 이상** 취득 혹은 이와 동일한 수준 이상의 평가 점수 또는 교육과정 이수 확인 후 졸업논문(시험)심사 시 병행심사(단, 영어성적으로 입학하고 해당학과가 영어로 수업 진행하는 경우 예외, 졸업사정 기준.txt:42-43, 110-112).';
           headline =
-            lang === 'en' ? 'International student GE: **Korean 12 cr (대학한국어3 mandatory)** + **Odyssey 1–2 (2 cr)** + **Sports (1 cr)**.' :
-            lang === 'ru' ? 'Общие предметы (교양) для иностранцев: **Корейский 12 кр. (대학한국어3 обязателен)** + **Odyssey 1–2 (2 кр.)** + **Спорт (1 кр.)**.' :
-            lang === 'zh' ? '留学生教养：**韩语 12学分（대학한국어3 必修）** + **Odyssey 1·2（2学分）** + **体育（1学分）**。' :
-            '외국인 유학생 교양은 **글로벌소통 한국어 12학점(대학한국어3 필수)**, **생애설계(오디세이1·2, 2학점)**, **스포츠웰니스(1학점)**가 필수예요.';
-          nextActions.push(lang === 'ko' ? '정보소통·의사소통은 유학생 자율이수 영역이에요.' : (lang === 'ru' ? 'Информатика и письмо (정보소통·의사소통) — по выбору.' : (lang === 'zh' ? '信息沟通与写作领域可自选。' : 'Coding & Writing areas are optional.')));
+            (lang === 'en' ? 'International student required GE: **Korean 12 cr (대학한국어3 mandatory)** + **Odyssey 1–2 (2 cr)** + **Sports (1 cr)**.' :
+            lang === 'ru' ? 'Обязательные 교양 для иностранцев: **Корейский 12 кр. (대학한국어3 обязателен)** + **Odyssey 1–2 (2 кр.)** + **Спорт (1 кр.)**.' :
+            lang === 'zh' ? '留学生教养必修：**韩语 12学分（대학한국어3 必修）** + **Odyssey 1·2（2学分）** + **体育（1学分）**。' :
+            '외국인 유학생 필수교양은 **글로벌소통 한국어 12학점(대학한국어3 필수)**, **생애설계(오디세이1·2, 2학점)**, **스포츠웰니스(1학점)**입니다.') + ' ' + topikGeSentence;
+          nextActions.push(
+            lang === 'ko' ? '외국인 필수 표(졸업사정 기준.txt:113-118)에는 정보소통·의사소통이 기재되어 있지 않습니다. 면제 여부는 출처에서 확인되지 않음, 교무팀 확인 필요.' :
+            (lang === 'ru' ? 'В таблице обязательных 교양 для иностранцев (졸업사정 기준.txt:113-118) области 정보소통 и 의사소통 не указаны. Статус освобождения не подтверждён в источниках — уточните в учебном отделе (교무팀).' :
+            (lang === 'zh' ? '留学生必修教养表（졸업사정 기준.txt:113-118）中未列出 정보소통 与 의사소통。是否免修在来源中未确认，请咨询教务处（교무팀）。' :
+            'The international student required-GE table (졸업사정 기준.txt:113-118) does not list 정보소통 or 의사소통. Exemption status is not confirmed in sources; please check with the Academic Affairs Office.'))
+          );
         } else if (targetStudentType === '편입생') {
           headline =
             lang === 'en' ? 'Transfer students have **no mandatory GE requirements** (optional).' :
@@ -2099,7 +2455,7 @@
           );
         }
 
-        sections = { headline, nextActions, remainingSummary: targetStudentType === userType ? remSummary : null, disclaimer: null };
+        sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
         const direct = [...findDirectChunks('information/학번별 교양 졸업 기준.txt', ['정보소통', '생애설계'], 2), ...findDirectChunks('data/gyoyang_rules.json', [targetYear >= 2023 ? '2023학번 이후' : '2022학번 이전'], 1)];
         sources = buildCitations(direct, ['정보소통', '생애설계', '교양', ...qTok.words], 3);
         grounded = sources.length > 0;
@@ -2264,7 +2620,11 @@
       }
 
       let answer = '';
-      if (!grounded || !sections) {
+      if (outOfScope && sections) {
+        answer = composeFlatAnswer(sections, null);
+        grounded = false;
+        sources = [];
+      } else if (!grounded || !sections) {
         answer = t.notFound;
         sections = null;
         grounded = false;
@@ -2273,13 +2633,24 @@
         answer = composeFlatAnswer(sections, ocrNotice);
       }
 
+      const effectiveLabels = (intent === 'UNCONFIRMED_POLICY' || intent === 'COURSE_DIFFICULTY_UNSUPPORTED')
+        ? Object.assign({}, t.labels, {
+            outOfScopeBadge:
+              lang === 'en' ? 'Not in sources' :
+              lang === 'ru' ? 'Нет в источниках' :
+              lang === 'zh' ? '来源未确认' :
+              '출처 미확인'
+          })
+        : t.labels;
+
       const result = {
         answer,
         sections,
         grounded,
+        outOfScope,
         intent,
         lang,
-        labels: t.labels,
+        labels: effectiveLabels,
         targetDept,
         targetStudentType,
         targetAdmissionYear: targetYear,

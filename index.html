@@ -14551,7 +14551,9 @@ ${rawText}`;
           const p = eng.evaluateUserProgress({ ...u, admissionYear: admYear }, courses, basket);
           const baskNote = p.basketCount > 0 ? ` · 바구니 ${p.basketCount}과목(${p.basketValidCredits}학점)` : '';
           if (p.hasCourses) {
-            progHtml = `<span>취득 <strong>${p.expTotal}</strong>/${p.reqTotal}학점 (잔여 <strong>${p.remainTotal}</strong>학점${p.gpa !== null ? ` · GPA ${p.gpa}` : ''}${baskNote})</span>`;
+            const gpaStr = p.gpa !== null ? ` · GPA ${Number(p.gpa).toFixed(2)}` : '';
+            const expPart = p.currTotal > 0 ? ` · 이번 학기 수강 중 <strong>${p.currTotal}</strong>학점 · 예상 <strong>${p.expTotal}</strong>/${p.reqTotal}학점(수강 중 과목이 모두 이수될 경우)` : `/${p.reqTotal}학점`;
+            progHtml = `<span>취득 확정 <strong>${p.confTotal}</strong>학점${expPart} (잔여 <strong>${p.remainTotal}</strong>학점${gpaStr}${baskNote})</span>`;
           } else {
             progHtml = `<span>등록 과목 0개 (기준 ${p.reqTotal}학점${baskNote})</span>`;
           }
