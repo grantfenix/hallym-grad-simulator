@@ -50,7 +50,7 @@
 ### 1.5 기존 테스트 보호 목록 (`tests/` 전수 grep)
 | 문자열 / ID | 파일:줄 | 용도 및 대응 |
 | :--- | :--- | :--- |
-| `#profile-display-text` (`20258044`, `유아미`, `badge-primary`, `편입생`, `badge-purple`, `외국인 유학생`) | `test_demo_name.js:L13,79,80`, `test_special_student_types.js:L12,128,161` | 내부에 `.profile-badge-full` + `.profile-badge-short` 이중 span 배치하여 PC/모바일 표시 분리와 테스트 통과 동시 달성 |
+| `#profile-display-text` (`2025****`, `유아미`, `badge-primary`, `편입생`, `badge-purple`, `외국인 유학생`) | `test_demo_name.js:L13,79,80`, `test_special_student_types.js:L12,128,161` | 내부에 `.profile-badge-full` + `.profile-badge-short` 이중 span 배치하여 PC/모바일 표시 분리와 테스트 통과 동시 달성 |
 | `id="btn-open-pw-change"`, `id="pw-change-modal"` | `test_demo_name.js:L22,64,84,85`, `test_mobile_and_demo_protection.js:L61` | `#btn-open-pw-change`를 `#settings-modal` 보안 섹션으로 이동해 ID 및 호출 흐름 그대로 유지 |
 | `#btn-rag-fab`, `#btn-header-rag` | `test_ui_redesign_phase3_8b.js:L51,52,262,263` | 두 ID와 드래그/클릭 동작 유지, FAB 배경만 단색 `#0284c7`로 변경 |
 | `#rag-input-dock` 등 모바일 RAG 레이아웃 | `test_rag_mobile_layout.js:L12–39` | AI 패널 내부 구조 무변경 |
