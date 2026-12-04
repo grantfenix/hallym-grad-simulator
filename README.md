@@ -18,7 +18,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 
 별도 설치 없이 PC 및 모바일(iOS / Android Chrome) 웹 브라우저에서 바로 사용할 수 있습니다.
 
-- **서비스 바로가기:** https://grantfenix.github.io/hallym-grad-simulator/
+- **서비스 바로가기:** https://grantfenix.github.io/hallym-university-grad-simulator/
 
 ---
 

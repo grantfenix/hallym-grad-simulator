@@ -55,7 +55,7 @@ if (!readme.includes('저작권자: 유아미')) {
   throw new Error("README.md must specify '저작권자: 유아미'");
 }
 const readmeChecks = [
-  'https://grantfenix.github.io/hallym-grad-simulator/',
+  'https://grantfenix.github.io/hallym-university-grad-simulator/',
   '38개 전공',
   '130개',
   '1,706',
