@@ -8,15 +8,17 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 
 const PORTAL_NOTICE = '한림대학교 포털(통합정보시스템) 비밀번호를 입력하지 마십시오. 이 비밀번호는 본 서비스 전용이며, 서버로 전송되지 않고 이 브라우저에만 저장됩니다.';
 
-// 1. H1-1: 로그인, 회원가입, 설정->보안에 포털 비밀번호 금지 안내 존재 + 해시 저장 안내 존재
-const noticeCount = html.split(PORTAL_NOTICE).length - 1;
-assert(noticeCount >= 2, `포털 비밀번호 금지 안내는 회원가입·비밀번호 변경 2곳 이상에 존재해야 함 (현재 ${noticeCount}곳)`);
-assert(
-  html.includes('입력한 원문 비밀번호는 저장되지 않습니다. 해시 값만 이 브라우저에 저장됩니다.'),
-  '원문 비저장 + 해시 값 로컬 저장 안내 문구 필수'
-);
-assert(html.includes('비밀번호는 저장되지 않습니다'), '기존 L221 단언 하위 호환 유지 확인');
-console.log('[PASS] 1. H1-1 로그인·회원가입·설정 보안 포털 비밀번호 금지 안내 및 해시 저장 안내 확인');
+// 1. H1-1: 로그인 보안 안내 제거, 회원가입·비밀번호 변경 토스트 전환, 로그인 전 AI 버튼 숨김 확인
+const loginFormStart = html.indexOf('id="form-login"');
+const loginFormEnd = html.indexOf('id="form-register"');
+const loginFormHtml = html.slice(loginFormStart, loginFormEnd);
+assert(!loginFormHtml.includes(PORTAL_NOTICE), '로그인 화면에 긴 포털 비밀번호 경고 문구 미표시 필수');
+assert(!loginFormHtml.includes('id="login-security-note"'), '로그인 화면에 #login-security-note 제거 필수');
+assert(!loginFormHtml.includes('로그인 유지 기간'), '로그인 화면에 로그인 유지 안내 제거 필수');
+assert(html.includes('포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 입력하세요.'), '회원가입 비밀번호 입력 시 토스트 안내 문구 필수');
+assert(html.includes('포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 설정하세요.'), '비밀번호 변경 시 토스트 안내 문구 필수');
+assert(html.includes('id="btn-rag-fab" type="button" class="rag-fab-btn no-print" style="display: none;"'), '로그인 전 AI 도우미 FAB 초기 숨김 필수');
+console.log('[PASS] 1. H1-1 로그인 보안 안내 제거·토스트 안내·로그인 전 AI 버튼 숨김 확인');
 
 // 2. H1-2: EXTERNAL_AI_ENABLED = false 상수 존재 + 런타임 외부 호출 0건 검증
 assert(html.includes('const EXTERNAL_AI_ENABLED = false;'), 'EXTERNAL_AI_ENABLED = false 상수 필수');

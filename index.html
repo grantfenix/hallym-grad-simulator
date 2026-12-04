@@ -1738,41 +1738,93 @@
     }
 
 
+    /* Screen-reader only utility & Settings Collapsible Details */
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .settings-advanced-details {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.9rem;
+    }
+    .settings-advanced-details > summary {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 0;
+    }
+    .settings-advanced-details > summary::-webkit-details-marker { display: none; }
+    .settings-advanced-details > summary::after {
+      content: '▾';
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      transition: transform 0.2s ease;
+    }
+    .settings-advanced-details[open] > summary::after {
+      transform: rotate(180deg);
+    }
+
     /* Toast Notification System */
     #app-toast-container {
       position: fixed;
-      top: 1.25rem;
-      right: 1.25rem;
+      top: 1rem;
+      right: 1rem;
       z-index: 9999;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.45rem;
       pointer-events: none;
-      max-width: 420px;
-      width: calc(100vw - 2.5rem);
+      max-width: 340px;
+      width: calc(100vw - 2rem);
     }
     .app-toast {
       pointer-events: auto;
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      padding: 0.85rem 1.15rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      padding: 0.6rem 0.9rem;
       display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      font-size: 0.86rem;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.8rem;
       font-weight: 500;
       color: var(--gray-800);
-      line-height: 1.45;
-      border: 1px solid var(--border);
-      border-left-width: 4px;
+      line-height: 1.4;
+      border: 1px solid #e2e8f0;
+      border-left-width: 3px;
       animation: toastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       transition: all 0.25s ease;
     }
-    .app-toast.toast-success { border-left-color: #10b981; }
-    .app-toast.toast-error { border-left-color: #ef4444; }
-    .app-toast.toast-warning { border-left-color: #f59e0b; }
-    .app-toast.toast-info { border-left-color: var(--primary); }
+    .app-toast.toast-success { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #10b981; }
+    .app-toast.toast-error { background: #fef2f2; border-color: #fecaca; border-left-color: #ef4444; }
+    .app-toast.toast-warning { background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; }
+    .app-toast.toast-info { background: #f0f9ff; border-color: #bae6fd; border-left-color: var(--primary); }
+    @media (max-width: 640px) {
+      #app-toast-container {
+        top: 0.65rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: none;
+      }
+      .app-toast {
+        font-size: 0.78rem;
+        padding: 0.55rem 0.8rem;
+      }
+    }
     /* Tooltip Hint Icons */
     .tooltip-hint {
       display: inline-flex;
@@ -4277,9 +4329,9 @@
     <div class="auth-card">
       <div class="auth-header">
         <span class="auth-badge" title="한림대학교 학생 전용">한림대학교 학생 전용</span>
-        <h1 class="auth-title">수강 바구니 + 졸업 시뮬레이터</h1>
+        <h1 class="auth-title">졸업요건 시뮬레이터</h1>
         <p class="auth-subtitle">
-          로그인 후 내 이수 내역을 등록하고, 실시간 졸업 요건과 잔여 학점을 확인하세요.
+          로그인 후 이수 내역과 졸업 요건을 확인하세요.
         </p>
       </div>
 
@@ -4298,7 +4350,6 @@
 
       <!-- FORM 1: 로그인 -->
       <form id="form-login" onsubmit="handleLogin(event)">
-        <div class="auth-portal-warn" role="note">본 서비스 전용 비밀번호를 입력하세요. 포털 비밀번호는 사용하지 않습니다.</div>
         <div class="auth-field">
           <label class="auth-label" for="login-id">학번 (아이디)</label>
           <input type="text" id="login-id" class="input" style="width: 100%;" placeholder="예: 20250000" autocomplete="username" inputmode="numeric" pattern="[0-9]*" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();const p=document.getElementById('login-pw');if(p)p.focus();}" />
@@ -4314,17 +4365,10 @@
         <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
           <span>로그인</span>
         </button>
-        <div id="login-security-note" class="auth-security-note">
-          <div>입력한 원문 비밀번호는 저장되지 않습니다. 해시 값만 이 브라우저에 저장됩니다. 비밀번호 자동완성은 <strong>브라우저 비밀번호 관리자</strong>를 이용해주세요.</div>
-          <div style="margin-top: 0.2rem;">로그인 유지 기간: <strong>로그아웃</strong> 또는 브라우저 저장소 삭제 시까지 유지됩니다.</div>
-        </div>
-
-
       </form>
 
       <!-- FORM 2: 회원가입 -->
       <form id="form-register" style="display: none;" onsubmit="handleRegister(event)" novalidate>
-        <div class="auth-portal-warn" role="alert">한림대학교 포털(통합정보시스템) 비밀번호를 입력하지 마십시오. 이 비밀번호는 본 서비스 전용이며, 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</div>
         <div class="auth-field">
           <label class="auth-label" for="reg-id">1. 학번 (아이디) <span style="color: var(--danger);">*</span></label>
           <input type="text" id="reg-id" class="input" style="width: 100%;" placeholder="숫자 4~10자리 입력 (예: 20251234)" autocomplete="username" inputmode="numeric" oninput="handleRegIdInput(this.value); validateRegisterLive();" />
@@ -4340,8 +4384,7 @@
 
         <div class="auth-field">
           <label class="auth-label" for="reg-pw">3. 비밀번호 <span style="color: var(--danger);">*</span></label>
-          <input type="password" id="reg-pw" class="input" style="width: 100%;" placeholder="비밀번호 4자리 이상" autocomplete="new-password" oninput="validateRegisterLive()" />
-          <div class="auth-hint">비밀번호는 SHA-256 해시로 암호화되어 이 브라우저에만 저장됩니다.</div>
+          <input type="password" id="reg-pw" class="input" style="width: 100%;" placeholder="비밀번호 4자리 이상" autocomplete="new-password" onfocus="notifyPasswordNotice('register')" oninput="notifyPasswordNotice('register'); validateRegisterLive()" />
           <div id="reg-pw-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
@@ -4490,17 +4533,13 @@
         <button type="button" class="modal-close-btn" onclick="closePasswordChangeModal()" aria-label="비밀번호 변경 창 닫기">✕</button>
       </div>
       <form id="form-pw-change" onsubmit="handlePasswordChange(event)" style="padding: 1.2rem 1.4rem 1.4rem;" novalidate>
-        <div class="auth-portal-warn" role="alert">한림대학교 포털(통합정보시스템) 비밀번호를 입력하지 마십시오. 이 비밀번호는 본 서비스 전용이며, 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</div>
-        <p style="font-size: 0.8rem; color: var(--gray-600); margin: 0 0 0.9rem 0; line-height: 1.5;">
-          비밀번호는 외부 서버로 전송되지 않으며, 현재 브라우저 내부 저장소에만 안전하게 해시 처리되어 갱신됩니다.
-        </p>
         <div style="margin-bottom: 0.75rem;">
           <label class="auth-label" for="pw-change-current">현재 비밀번호</label>
           <input type="password" id="pw-change-current" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="현재 비밀번호 입력" autocomplete="current-password" />
         </div>
         <div style="margin-bottom: 0.75rem;">
           <label class="auth-label" for="pw-change-new">새 비밀번호 (최소 8자 이상)</label>
-          <input type="password" id="pw-change-new" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="새 비밀번호 입력 (8자 이상, 영문·숫자 조합 권장)" autocomplete="new-password" oninput="updatePwChangeStrengthHint()" />
+          <input type="password" id="pw-change-new" class="input" style="width: 100%; font-size: 0.92rem; padding: 0.6rem 0.8rem;" placeholder="새 비밀번호 입력 (8자 이상, 영문·숫자 조합 권장)" autocomplete="new-password" onfocus="notifyPasswordNotice('pwChange')" oninput="notifyPasswordNotice('pwChange'); updatePwChangeStrengthHint()" />
           <div id="pw-change-strength-hint" style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.28rem; line-height: 1.4;">
             최소 8자 이상 입력해야 하며, 영문과 숫자 조합을 권장합니다.
           </div>
@@ -4615,7 +4654,7 @@
       <div class="header-inner">
         <div class="brand">
           <div class="brand-title">한림대학교 졸업요건 시뮬레이터</div>
-          <div class="brand-subtitle">학사 진단 · 수강 계획 · AI 도우미</div>
+          <div class="brand-subtitle">학사 진단 · 수강 계획</div>
         </div>
         <div class="header-controls">
           <!-- AI Academic RAG Assistant Button -->
@@ -4651,9 +4690,9 @@
           <button class="modal-close-btn" onclick="closeSettingsModal()" aria-label="닫기">✕</button>
         </div>
         <div class="modal-body">
-          <div class="settings-section-heading">1. 기본 정보</div>
+          <div class="settings-section-heading">기본 정보</div>
           <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">학번 (아이디)</label>
+            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">학번</label>
             <input type="text" id="modal-student-id" class="input" style="width: 100%; background: var(--gray-100);" readonly />
           </div>
           <div style="margin-bottom: 1rem;">
@@ -4670,7 +4709,7 @@
             <div id="modal-student-type-hint" style="display: none; font-size: 0.76rem; margin-top: 0.35rem; padding: 0.45rem 0.65rem; border-radius: 6px; line-height: 1.4;"></div>
           </div>
           <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">입학연도 (학번 기준)</label>
+            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">입학연도</label>
             <select id="modal-admission-year" class="select" style="width: 100%;">
               <option value="2026">2026학번</option>
               <option value="2025">2025학번</option>
@@ -4680,12 +4719,9 @@
               <option value="2021">2021학번 (22학번 이전 교양 기준)</option>
               <option value="2020">2020학번 이전 (22학번 이전 교양 기준)</option>
             </select>
-            <div style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.35rem;">
-              ※ 2023학번 이후: 글로벌소통 9학점(Career English 의무) / 2022학번 이전: 글로벌소통 6학점
-            </div>
           </div>
           <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">주전공 선택</label>
+            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">주전공</label>
             <select id="modal-major-select" class="select" style="width: 100%;">
               <optgroup label="경영대학">
                 <option value="경영학과" selected>경영학과</option>
@@ -4752,13 +4788,10 @@
                 <option value="일송자유교양대학 자유교양전공">일송자유교양대학 자유교양전공</option>
               </optgroup>
             </select>
-            <div style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.35rem;">
-              ※ 전공을 변경하면 졸업요건 계산이 바뀝니다.
-            </div>
           </div>
           <!-- 세부 전공 트랙 선택 (다학과 공식 트랙 동적 지원) -->
           <div id="modal-track-wrap" style="margin-bottom: 1rem;">
-            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">세부 전공 트랙 선택 (선택 사항)</label>
+            <label style="display: block; font-weight: 700; font-size: 0.84rem; color: var(--gray-700); margin-bottom: 0.35rem;">세부 전공 트랙</label>
             <select id="modal-track-select" class="select" style="width: 100%;">
               <option value="none" selected>선택 안 함 (공통 졸업요건만 판정)</option>
               <option value="회계·세무">1. 회계·세무 트랙 (회계사/세무사/재경)</option>
@@ -4769,7 +4802,7 @@
               <option value="마케팅기획">6. 마케팅기획 트랙 (마케팅기획/MD/시장조사)</option>
             </select>
             <div id="modal-track-hint" style="font-size: 0.74rem; color: var(--gray-500); margin-top: 0.35rem; line-height: 1.4;">
-              ※ 소속 학과의 공식 전공 트랙 중 희망 트랙을 선택하면 맞춤형 로드맵과 이수 현황을 제공합니다. (미선택 시 공통 졸업요건만 판정)
+              희망 트랙 선택 시 맞춤 로드맵을 제공합니다.
             </div>
           </div>
           <div style="margin-bottom: 1.25rem;">
@@ -4781,45 +4814,37 @@
               <input type="text" id="modal-double-name" class="input" style="width: 100%;" placeholder="복수전공 학과명 입력 (예: 빅데이터, 소프트웨어)">
             </div>
           </div>
-          <!-- 2. 보안 섹션 (비밀번호 변경 진입점 이동) -->
+          <!-- 보안 섹션 -->
           <div class="settings-security-box" id="settings-security-section">
-            <div class="settings-section-heading">2. 보안</div>
+            <div class="settings-section-heading">보안</div>
             <div class="settings-security-row">
               <div>
-                <div style="font-size: 0.84rem; font-weight: 600; color: #0f172a;">계정 비밀번호 변경</div>
-                <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">현재 브라우저에 저장된 로그인 비밀번호를 변경합니다.</div>
+                <div style="font-size: 0.84rem; font-weight: 600; color: #0f172a;">비밀번호 변경</div>
+                <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">새 비밀번호를 설정하세요.</div>
               </div>
               <button id="btn-open-pw-change" type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.42rem 0.78rem; white-space: nowrap;" onclick="openPasswordChangeModal()" title="비밀번호 변경">비밀번호 변경</button>
             </div>
-            <div class="settings-portal-warn" role="note">
-              <div>본 서비스 비밀번호는 브라우저에만 저장되며 서버로 전송되지 않습니다.</div>
-              <div>한림대학교 포털 비밀번호는 입력하지 마세요.</div>
-            </div>
           </div>
 
-          <div style="border-top: 1px solid var(--border); padding-top: 0.85rem; margin-top: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <div style="font-size: 0.82rem; font-weight: 600;">데이터 자동저장 상태</div>
-              <span class="badge badge-green" style="font-size: 0.74rem;">사용자별 격리 저장 (localStorage)</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <div style="font-size: 0.82rem; font-weight: 600; color: var(--danger);">내 장바구니 초기화</div>
-                <div style="font-size: 0.72rem; color: var(--gray-500);">현재 사용자의 장바구니 데이터를 비웁니다.</div>
+          <details class="settings-advanced-details">
+            <summary>데이터 및 기기 관리 (세부 안내)</summary>
+            <div style="padding-top: 0.65rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                <div style="font-size: 0.8rem; font-weight: 600;">데이터 자동저장</div>
+                <span class="badge badge-green" style="font-size: 0.72rem;">브라우저 자동 저장</span>
               </div>
-              <button class="btn btn-danger-sm" onclick="resetUserData()">초기화</button>
-            </div>
-            <!-- 공용 PC 보안: 로그아웃 시 데이터 정리 옵션 -->
-            <div style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border);">
-              <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 600; color: var(--gray-700); cursor: pointer;">
-                <input type="checkbox" id="logout-clear-device-data" />
-                <span>공용 PC 보호: 로그아웃 시 내 기기에서 수강/성적 데이터 즉시 삭제</span>
-              </label>
-              <div style="font-size: 0.73rem; color: var(--gray-500); margin-top: 0.25rem; margin-left: 1.45rem;">
-                ※ 도서관/PC방 등 공용 기기에서 체크하고 로그아웃하면 브라우저에 임시 저장된 성적 데이터가 즉시 삭제됩니다.
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                <div style="font-size: 0.8rem; font-weight: 600; color: var(--danger);">장바구니 초기화</div>
+                <button class="btn btn-danger-sm" onclick="resetUserData()">초기화</button>
+              </div>
+              <div style="padding-top: 0.65rem; border-top: 1px dashed var(--border);">
+                <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; color: var(--gray-700); cursor: pointer;">
+                  <input type="checkbox" id="logout-clear-device-data" />
+                  <span>로그아웃 시 이 기기의 수강·성적 데이터 삭제</span>
+                </label>
               </div>
             </div>
-          </div>
+          </details>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; margin-top: 1rem;">
           <button class="btn btn-outline" style="color: var(--danger);" onclick="handleLogout()">로그아웃</button>
@@ -6806,6 +6831,17 @@
       }, duration);
     }
 
+    const passwordNoticeShown = { register: false, pwChange: false };
+    function notifyPasswordNotice(context) {
+      if (context !== 'register' && context !== 'pwChange') return;
+      if (passwordNoticeShown[context]) return;
+      passwordNoticeShown[context] = true;
+      const msg = context === 'register'
+        ? '포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 입력하세요.'
+        : '포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 설정하세요.';
+      showToast(msg, 'info', 3000);
+    }
+
     /* =========================================================================
        LOCALSTORAGE GUARDRAIL & RESILIENT STORAGE ENGINE (FEATURE 4)
        ========================================================================= */
@@ -7688,6 +7724,7 @@
        3. AUTH UI & ACTION HANDLERS
        ========================================================================= */
     function switchAuthTab(mode) {
+      passwordNoticeShown.register = false;
       const tabLogin = document.getElementById('tab-login-btn');
       const tabReg = document.getElementById('tab-register-btn');
       const formLogin = document.getElementById('form-login');
@@ -7761,13 +7798,13 @@
         hint.style.background = '#eff6ff';
         hint.style.color = '#1e40af';
         hint.style.border = '1px solid #bfdbfe';
-        hint.innerHTML = '<strong>편입생 요건 적용:</strong> 전적대학 70학점 인정 · 본교 전공 60학점 집중 이수 요건 적용 (교양 영역 면제)';
+        hint.innerHTML = '<strong>편입생:</strong> 전적대학 70학점 인정 · 전공 60학점 이수 요건이 적용됩니다.';
       } else if (type === '외국인 유학생') {
         hint.style.display = 'block';
         hint.style.background = '#faf5ff';
         hint.style.color = '#7e22ce';
         hint.style.border = '1px solid #e9d5ff';
-        hint.innerHTML = '<strong>외국인 유학생 요건 적용:</strong> 외국인 전용 교양(대학한국어2/3, (외국인)읽기와쓰기2 등) 필수 이수 요건 적용';
+        hint.innerHTML = '<strong>외국인 유학생:</strong> 한국어 교양(대학한국어2·3, 읽기와쓰기2 등) 필수 요건이 적용됩니다.';
       } else {
         hint.style.display = 'none';
       }
@@ -8015,6 +8052,7 @@
     }
 
     function openPasswordChangeModal() {
+      passwordNoticeShown.pwChange = false;
       const modal = document.getElementById('pw-change-modal');
       const curEl = document.getElementById('pw-change-current');
       const newEl = document.getElementById('pw-change-new');
@@ -8287,6 +8325,7 @@
         const mainAppContainer = document.getElementById('main-app-container');
         if (authContainer) authContainer.style.display = 'none';
         if (mainAppContainer) mainAppContainer.style.display = 'block';
+        if (typeof syncAiAssistantVisibility === 'function') syncAiAssistantVisibility(true);
 
         if (typeof updateCourseCountDisplay === 'function') updateCourseCountDisplay();
         if (typeof updateProfileBadge === 'function') updateProfileBadge();
@@ -8326,7 +8365,7 @@
       switchAuthTab('login');
       closeMoreMenu();
       closeSettingsModal();
-      if (typeof closeRagModal === 'function') closeRagModal();
+      if (typeof syncAiAssistantVisibility === 'function') syncAiAssistantVisibility(false);
       updateFloatingBasketBar(0);
     }
 
@@ -8441,7 +8480,7 @@
         const majorEsc = escapeHtml(major);
         const majorTextEsc = escapeHtml(majorText);
         const typeEsc = escapeHtml(studentType);
-        pEl.innerHTML = `<span class="profile-badge-full">${nameEsc} · <span class="badge ${typeBadgeClass}" style="font-size:0.72rem;">${typeEsc}</span> · ${majorEsc}</span><span class="profile-badge-short">${nameEsc} · ${majorEsc}</span>`;
+        pEl.innerHTML = `<span class="profile-badge-full">${nameEsc} · ${majorEsc}</span><span class="profile-badge-short">${nameEsc} · ${majorEsc}</span><span class="sr-only badge ${typeBadgeClass}">${typeEsc}</span>`;
       }
     }
 
@@ -15063,6 +15102,14 @@ ${rawText}`;
       document.addEventListener('touchcancel', endDrag);
     }
 
+    function syncAiAssistantVisibility(isLoggedIn) {
+      const fab = document.getElementById('btn-rag-fab');
+      if (fab) fab.style.display = isLoggedIn ? '' : 'none';
+      const headerRagBtn = document.getElementById('btn-header-rag');
+      if (headerRagBtn) headerRagBtn.style.display = isLoggedIn ? '' : 'none';
+      if (!isLoggedIn && typeof closeRagModal === 'function') closeRagModal();
+    }
+
     function openRagModal() {
       if (!currentUser) {
         if (typeof closeSettingsModal === 'function') closeSettingsModal();
@@ -15350,6 +15397,7 @@ ${rawText}`;
       } else {
         document.getElementById('auth-container').style.display = 'flex';
         document.getElementById('main-app-container').style.display = 'none';
+        syncAiAssistantVisibility(false);
         restoreSavedStudentId();
         renderHelpTab();
         setTimeout(() => {
@@ -15360,7 +15408,7 @@ ${rawText}`;
     });
   </script>
   <!-- Floating AI Academic Assistant Button (AI 학사 도우미) -->
-  <button id="btn-rag-fab" type="button" class="rag-fab-btn no-print" onclick="handleRagFabClick(event)" aria-label="AI 학사 도우미 열기/닫기 (드래그 이동 가능)" title="클릭하여 AI 학사 도우미 열기/닫기 · 드래그하여 위치 이동">
+  <button id="btn-rag-fab" type="button" class="rag-fab-btn no-print" style="display: none;" onclick="handleRagFabClick(event)" aria-label="AI 학사 도우미 열기/닫기 (드래그 이동 가능)" title="클릭하여 AI 학사 도우미 열기/닫기 · 드래그하여 위치 이동">
         <span>AI 학사 도우미</span>
   </button>
   <!-- In-app Floating Toast Notifications Container -->

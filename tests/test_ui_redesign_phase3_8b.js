@@ -216,9 +216,9 @@ console.log('[PASS] 8. AI 도우미 localStorage 대화 저장·개인정보 마
 
 // 8. Register Validation & Login Remember-ID (Opt-in ONLY, Zero Plaintext Password)
 assert(html.includes('id="login-remember-id"'), 'Missing #login-remember-id checkbox');
-assert(html.includes('id="login-security-note"'), 'Missing #login-security-note');
-assert(html.includes('브라우저 비밀번호 관리자'), 'Missing browser password manager guidance');
-assert(html.includes('비밀번호는 저장되지 않습니다'), 'Missing no-password-storage notice');
+assert(!html.includes('id="login-security-note"'), 'Login security note should be removed');
+assert(html.includes('포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 입력하세요.'), 'Missing register password toast notice');
+assert(html.includes('포털 비밀번호가 아닌 본 서비스 전용 비밀번호를 설정하세요.'), 'Missing pw-change password toast notice');
 assert(html.includes('id="reg-pw-confirm-feedback"'), 'Missing inline register feedback');
 
 const validateRegisterInput = vm.runInContext('validateRegisterInput', sandbox);

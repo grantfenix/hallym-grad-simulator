@@ -50,7 +50,7 @@ console.log('[PASS] 4. A4 ⋮ 메뉴 3항목 구성 확인');
 const settingsStart = html.indexOf('id="settings-modal"');
 const settingsEnd = html.indexOf('<!-- Main Content Area -->', settingsStart);
 const settingsBlock = html.slice(settingsStart, settingsEnd);
-assert(settingsBlock.includes('2. 보안'), '설정 모달 내 보안 섹션 존재 필수');
+assert(settingsBlock.includes('<div class="settings-section-heading">보안</div>'), '설정 모달 내 보안 섹션 존재 필수');
 assert(settingsBlock.includes('id="btn-open-pw-change"'), '#btn-open-pw-change가 설정 모달 안에 존재해야 함');
 assert(settingsBlock.includes('openPasswordChangeModal()'), '비밀번호 변경 버튼이 openPasswordChangeModal() 호출 필수');
 console.log('[PASS] 5. A5 설정 모달 보안 섹션 및 #btn-open-pw-change 이동 확인');

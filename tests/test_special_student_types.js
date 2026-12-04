@@ -129,8 +129,8 @@ const headerBadgeTransfer = mockElements['profile-display-text'].innerHTML;
 
 console.log('Header Badge (Transfer):', headerBadgeTransfer);
 console.log('Info Banner (Transfer):', infoBannerTransfer);
-if (!headerBadgeTransfer.includes('badge-primary') || !headerBadgeTransfer.includes('편입생')) {
-  throw new Error('Header badge should show badge-primary for 편입생');
+if (!headerBadgeTransfer.includes('badge-primary') || !headerBadgeTransfer.includes('편입생') || !headerBadgeTransfer.includes('편입생김한림 · 경영학과')) {
+  throw new Error('Header badge should preserve badge-primary and display 편입생김한림 · 경영학과');
 }
 if (!infoBannerTransfer.includes('70학점 인정') || !infoBannerTransfer.includes('전공 60학점 집중 이수')) {
   throw new Error('Info banner must explain transfer 70 credits recognition and 60 major credits');
@@ -162,8 +162,8 @@ const headerBadgeIntl = mockElements['profile-display-text'].innerHTML;
 
 console.log('Header Badge (Intl):', headerBadgeIntl);
 console.log('Info Banner (Intl):', infoBannerIntl);
-if (!headerBadgeIntl.includes('badge-purple') || !headerBadgeIntl.includes('외국인 유학생')) {
-  throw new Error('Header badge should show badge-purple for 외국인 유학생');
+if (!headerBadgeIntl.includes('badge-purple') || !headerBadgeIntl.includes('외국인 유학생') || !headerBadgeIntl.includes('유학생알렉스 · 경영학과')) {
+  throw new Error('Header badge should preserve badge-purple and display 유학생알렉스 · 경영학과');
 }
 if (!infoBannerIntl.includes('한국어 교양') || !infoBannerIntl.includes('대학한국어')) {
   throw new Error('Info banner must explain international student Korean language requirements');
