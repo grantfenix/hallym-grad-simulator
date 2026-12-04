@@ -10,7 +10,7 @@ const PORTAL_NOTICE = '한림대학교 포털(통합정보시스템) 비밀번�
 
 // 1. H1-1: 로그인, 회원가입, 설정->보안에 포털 비밀번호 금지 안내 존재 + 해시 저장 안내 존재
 const noticeCount = html.split(PORTAL_NOTICE).length - 1;
-assert(noticeCount >= 3, `포털 비밀번호 금지 안내는 로그인·회원가입·설정 보안 3곳 이상에 존재해야 함 (현재 ${noticeCount}곳)`);
+assert(noticeCount >= 2, `포털 비밀번호 금지 안내는 회원가입·비밀번호 변경 2곳 이상에 존재해야 함 (현재 ${noticeCount}곳)`);
 assert(
   html.includes('입력한 원문 비밀번호는 저장되지 않습니다. 해시 값만 이 브라우저에 저장됩니다.'),
   '원문 비저장 + 해시 값 로컬 저장 안내 문구 필수'

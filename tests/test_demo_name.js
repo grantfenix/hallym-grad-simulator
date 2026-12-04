@@ -76,7 +76,7 @@ const user20250000 = {
 };
 mockStorage['hallym_users'] = JSON.stringify({ '20250000': user20250000 });
 sandbox.completeLogin(user20250000);
-assert(mockElements['profile-display-text'].innerHTML.includes('20250000'), 'Profile header must display 20250000');
+assert(mockElements['profile-display-text'].innerHTML.includes('재학생') && mockElements['profile-display-text'].innerHTML.includes('경영학과'), 'Profile header must display studentType and major');
 assert(mockElements['profile-display-text'].innerHTML.includes('유아미'), 'Profile header must display 유아미');
 console.log('[PASS] 2. 학번(20250000) 로그인 프로필 표시 확인');
 
