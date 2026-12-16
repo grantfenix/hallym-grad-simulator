@@ -152,6 +152,20 @@
     ['일송자유교양대학 자유교양전공', ['자유교양전공', '일송자유교양']]
   ];
 
+  // Colloquial department/college abbreviation dictionary (boundary-checked for short Korean abbreviations)
+  const DEPT_ABBREV_DICTIONARY = [
+    { canon: '의학과', pattern: /(?:^|[^가-힣])(의대|의과대|의예)/ },
+    { canon: '의학과', pattern: /(?:^|[^가-힣])본과(?=[\s,./?!·()[\]은는이가을를의에서로과와도생]|$)/ },
+    { canon: '의학과', pattern: /(?:медфак|мед\.?\s*фак|med\s*school|medical\s*school|pre-?med)/i },
+    { canon: '간호학과', pattern: /(?:^|[^가-힣])간호대/ },
+    { canon: '글로벌비즈니스전공', pattern: /(?:^|[^가-힣])글비(?=[\s,./?!·()[\]은는이가을를의에서로과와도생]|$)/ },
+    { canon: '사회복지학부', pattern: /(?:^|[^가-힣])사복과/ },
+    { canon: '정치행정학과', pattern: /(?:^|[^가-힣])정행과/ },
+    { canon: '식품영양학과', pattern: /(?:^|[^가-힣])식영과/ },
+    { canon: '환경생명공학과', pattern: /(?:^|[^가-힣])환생공/ },
+    { canon: '융합과학수사학과', pattern: /(?:^|[^가-힣])융과수/ }
+  ];
+
   const ACADEMIC_DOMAIN_TERMS = [
     '졸업', '학점', '교양', '전공', '전필', '전선', '필수', '선택', '과목', '교과목', '수강',
     '트랙', '로드맵', '오디세이', '컴퓨팅', '코딩', '영어', '한국어', '토픽', 'topik', '토익', 'toeic',
@@ -425,6 +439,13 @@
         if (strippedForDept.includes(aNorm) || (!qNorm.includes('대학') && qLower.includes(a))) {
           return canon;
         }
+      }
+    }
+    const strippedRaw = String(query || '')
+      .replace(/의생명과학대학|의생명과학대|자연과학대학|자연과학대|사회과학대학|사회과학대|정보과학대학|정보과학대|글로벌융합대학|글로벌융합대|인문대학|인문대|경영대학|경영대/g, '');
+    for (let i = 0; i < DEPT_ABBREV_DICTIONARY.length; i++) {
+      if (DEPT_ABBREV_DICTIONARY[i].pattern.test(strippedRaw)) {
+        return DEPT_ABBREV_DICTIONARY[i].canon;
       }
     }
     return null;
@@ -1255,16 +1276,18 @@
       }
 
       // 3.9 Retake rules (D2-4 & D2b — before LOW_GRADES_CHECK; narrow exclusion to personal low-grade queries)
-      if (/(재수강|재이수|대체재이수|retake|пересда|重修)/i.test(q) &&
-          /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|어떻게|rule|policy|limit|max|condition|how\s+many|правил|услови|максим|сколько\s+раз|规定|条件|几次|最高)/i.test(q) &&
-          !/(내\s*(성적|낮은|재수강|재이수|과목)|제\s*(성적|낮은|과목)|낮은\s*성적|성적.*낮|(F|D)\s*과목.*있)/i.test(q)) {
+      if (/(재수강|재이수|대체\s*재이수|retake|пересда|замен[ауые]\s+предмет|повторн\w*\s+сдач|重修)/i.test(q) &&
+          /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|성적|등급|어떻게|변동|차이|제한|되나요|인가요|알려|rule|policy|limit|max|condition|credit|grade|how\s+many|правил|услови|максим|кредит|оценк|сколько\s+раз|можно|как|规定|条件|几次|最高)/i.test(q) &&
+          !/(내\s*(성적|낮은|재수강|재이수|과목)|제\s*(성적|낮은|과목)|낮은\s*성적|성적.*낮|(F|D)\s*과목.*있|мои\s+низк|у\s+меня.*низк)/i.test(q)) {
         return 'RETAKE_RULES';
       }
 
-      // 3.95 Semester course load limit (D2-5 & D2b — 수강신청.txt:39-42; exclude course recommendation queries)
-      if (/(한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|credit\s+limit|max.*credits.*semester|semester.*limit|максим.*кредит.*семестр|лимит\s+кредит|每学期.*学分|选课.*上限)/i.test(q) &&
-          /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|上限|最多|超修)/i.test(q) &&
-          !/(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|total\s+credits\s+to\s+graduat)/i.test(q)) {
+      // 3.95 Semester course load limit (D2-5 & D2b — 수강신청.txt:39-42; exclude course recommendation & graduation-total queries)
+      const hasLoadContext = /(한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|수강\s*가능\s*학점|credit\s+limit|semester|семестр|лимит\s+кредит|每学期|选课)/i.test(q);
+      const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|上限|最多|超修)/i.test(q);
+      const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|максимальн\w*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
+      const isNonLoadQuery = /(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|졸업\s*학점|졸업까지|남은\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|재수강|재이수|대체\s*재이수|total\s+credits\s+to\s+graduat|credits?\s+(?:left|needed|required)\s+to\s+graduat|для\s+выпуска|до\s+выпуска|осталось\s+кредитов|пересда)/i.test(q);
+      if (((hasLoadContext && hasLoadLimitWord) || hasDirectMaxCreditQ) && !isNonLoadQuery) {
         return 'COURSE_LOAD_LIMIT';
       }
 
@@ -1978,21 +2001,42 @@
       // ------------------------------------------------------------------
       else if (intent === 'RETAKE_RULES') {
         const headline =
-          lang === 'en' ? 'Retakes are eligible for courses graded **C+ or below** (up to **2 retakes** per course), capped at **A0**, and the previous grade is voided and excluded from GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
-          lang === 'ru' ? 'Пересдача доступна для оценок **C+ и ниже** (до **2 раз** по одному предмету), максимальная оценка — **A0**, прежняя оценка аннулируется и не входит в GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:102).' :
-          lang === 'zh' ? '重修对象为 **C+ 及以下**课程（同一课程最多 **2次**），最高成绩限 **A0**，原成绩作废且不计入总绩点（재이수 및 대체재이수.txt:38, 42, 44-45；성적.txt:102）。' :
+          lang === 'en' ? 'Retakes are eligible for courses graded **C+ or below** (up to **2 retakes** per course), capped at **A0**, and the previous grade is voided and excluded from GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:58-60, 102).' :
+          lang === 'ru' ? 'Пересдача и замена доступны для оценок **C+ и ниже** (повтор одного предмета — до **2 раз**), максимальная оценка — **A0**, прежняя оценка аннулируется и не входит в GPA (재이수 및 대체재이수.txt:38, 42, 44-45; 성적.txt:58-60, 102).' :
+          lang === 'zh' ? '重修与替代重修对象为 **C+ 及以下**课程（同一课程最多 **2次**），最高成绩限 **A0**，原成绩作废且不计入总绩点（재이수 및 대체재이수.txt:38, 42, 44-45；성적.txt:58-60, 102）。' :
           '재이수·대체재이수는 **C+ 이하** 취득 교과목이 대상이며, 동일 과목은 **2회까지** 가능하고 취득 성적은 **최대 A0**로 제한됩니다 (재이수 및 대체재이수.txt:38, 42, 44-45).';
         const nextActions = [
-          lang === 'ko' ? '성적 취득과 동시에 이전 성적은 무효 처리되며, 총 성적평점평균 계산에 산입하지 않습니다 (재이수 및 대체재이수.txt:45; 성적.txt:102).' : 'Previous grade is voided upon completion and excluded from cumulative GPA (재이수 및 대체재이수.txt:45; 성적.txt:102).',
-          lang === 'ko' ? '대체재이수는 이수구분이 같은 과목끼리만 가능하며, 필수이수 교과목(전필) 대체재이수는 교과목이 폐지된 경우에만 가능합니다 (재이수 및 대체재이수.txt:40, 55).' : 'Replacement retake requires the same course category; mandatory major courses can only be replaced if abolished (재이수 및 대체재이수.txt:40, 55).'
+          lang === 'ko'
+            ? '성적 취득과 동시에 이전 성적은 무효 처리되어 총 성적평점평균 계산에 산입하지 않습니다. 등급 기준상 C+는 평점 2.5(C0 2.0)이며 D0급 이상 또는 P일 때 학점 취득이 인정됩니다 (재이수 및 대체재이수.txt:45; 성적.txt:58-60, 102).'
+            : lang === 'ru'
+            ? 'После получения новой оценки прежняя аннулируется и исключается из общего GPA; по шкале оценок C+ = 2.5 (C0 = 2.0), а зачёт кредитов признаётся с оценки D0 и выше или P (재이수 및 대체재이수.txt:45; 성적.txt:58-60, 102).'
+            : lang === 'zh'
+            ? '取得新成绩后原成绩即刻作废且不计入总绩点；按成绩等级标准 C+ 为 2.5（C0 为 2.0），D0 及以上或 P 级认定取得学分（재이수 및 대체재이수.txt:45；성적.txt:58-60, 102）。'
+            : 'Upon earning the new grade, the prior grade is voided and excluded from cumulative GPA; on the grading scale C+ = 2.5 (C0 = 2.0) and D0+ or P earns credit (재이수 및 대체재이수.txt:45; 성적.txt:58-60, 102).',
+          lang === 'ko'
+            ? '대체재이수는 이수구분이 같은 과목끼리만 가능하고, 필수이수 교과목(전필)은 교과목이 폐지된 경우에만 가능하며, 한 학기당 대체재이수 지정 학점 제한은 없습니다 (재이수 및 대체재이수.txt:40, 55, 58).'
+            : lang === 'ru'
+            ? 'Замена предмета (대체재이수) допускается только в пределах той же категории (이수구분); обязательные предметы специальности (전필) можно заменить только при их отмене, ограничений по кредитам за семестр на замену нет (재이수 및 대체재이수.txt:40, 55, 58).'
+            : lang === 'zh'
+            ? '替代重修仅限相同修读类别（이수구분），专业必修（전필）仅在停开时可替代；每学期替代重修学分不设上限（재이수 및 대체재이수.txt:40, 55, 58）。'
+            : 'Replacement retake is allowed only within the same course category; mandatory major courses may be replaced only if abolished, and there is no per-semester credit limit for replacement retakes (재이수 및 대체재이수.txt:40, 55, 58).',
+          lang === 'ko'
+            ? '학점이 다른 과목으로 대체재이수를 지정하면 총 취득학점이 변동됩니다(예: 과거 3학점 교양을 현재 1학점 교양으로 대체 시 총 취득학점 2학점 감소) (재이수 및 대체재이수.txt:47-49).'
+            : lang === 'ru'
+            ? 'При замене на предмет с другим числом кредитов меняется общее число набранных кредитов (напр., замена 3-кредитного 교양 на 1-кредитный уменьшает итоговые кредиты на 2) (재이수 및 대체재이수.txt:47-49).'
+            : lang === 'zh'
+            ? '用不同学分的课程替代重修时总学分将随之变化（例：以 1 学分教养替代原 3 学分教养，总取得学分减少 2 学分）（재이수 및 대체재이수.txt:47-49）。'
+            : 'Replacing with a course of different credit value alters total earned credits (e.g., replacing a 3-credit GE course with a 1-credit GE course decreases total earned credits by 2) (재이수 및 대체재이수.txt:47-49).'
         ];
         sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
         const direct = [
           ...findDirectChunks('information/재이수 및 대체재이수.txt', ['C+ 이하'], 1),
-          ...findDirectChunks('information/재이수 및 대체재이수.txt', ['A0'], 1),
+          ...findDirectChunks('information/재이수 및 대체재이수.txt', ['총 취득학점 변동'], 1),
+          ...findDirectChunks('information/재이수 및 대체재이수.txt', ['학점 제한은 없음', '이수구분'], 1),
+          ...findDirectChunks('information/성적.txt', ['C+', 'D0'], 1),
           ...findDirectChunks('information/성적.txt', ['재이수'], 1)
         ];
-        sources = buildCitations(direct, ['재이수', 'C+', 'A0', ...qTok.words], 3);
+        sources = buildCitations(direct, ['재이수', '대체재이수', '총 취득학점', 'C+', 'A0', ...qTok.words], 5);
         grounded = sources.length > 0;
       }
 
@@ -2025,8 +2069,15 @@
           '4학년 1학기에는 12학점 이상, 최종학기에는 1과목 이상 수강신청하여야 합니다 (수강신청.txt:41).';
         const nextActions = [otherProgNote, seniorNote];
         sections = { headline, nextActions, remainingSummary: null, disclaimer: null };
-        const direct = findDirectChunks('information/수강신청.txt', ['최대 18학점', '3.75'], 2);
-        sources = buildCitations(direct, ['수강신청', '18학점', '26학점', '3.75', ...qTok.words], 3);
+        const direct = findDirectChunks(
+          'information/수강신청.txt',
+          isMed ? ['최대 26학점', '의과대학 의학과'] : ['최대 18학점', '3.75'],
+          2
+        );
+        const citeKeywords = isMed
+          ? ['26학점', '의과대학 의학과', '3.75', '수강신청', ...qTok.words]
+          : ['18학점', '3.75', '수강신청', ...qTok.words];
+        sources = buildCitations(direct, citeKeywords, 3);
         grounded = sources.length > 0;
       }
 

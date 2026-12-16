@@ -1,0 +1,95 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.resolve(__dirname, '..');
+const ragEngine = require(path.join(root, 'js', 'rag_engine.js'));
+
+const sandbox = { window: {}, globalThis: {} };
+vm.runInNewContext(fs.readFileSync(path.join(root, 'data', 'rag_index.js'), 'utf8'), sandbox);
+const ragIndex = sandbox.window.HALLYM_RAG_INDEX || sandbox.window.RAG_INDEX || sandbox.HALLYM_RAG_INDEX;
+const gradRules = JSON.parse(fs.readFileSync(path.join(root, 'data', 'graduation_rules.json'), 'utf8'));
+const courses = JSON.parse(fs.readFileSync(path.join(root, 'data', 'courses.json'), 'utf8'));
+
+const eng = ragEngine.createEngine({ ragIndex, gradRules, courses });
+
+const baseUser = { major: '경영학과', admissionYear: 2025, studentType: '재학생', hasDoubleMajor: false };
+
+// 1. Q6: RETAKE_RULES — C+ 이하 재이수·대체 재이수 & 누락 원문(재이수 및 대체재이수.txt:47-49, 58; 성적.txt:58-60) 인용 검증
+const q6Cases = [
+  ['존댓말', 'C+ 이하 성적 재이수와 대체 재이수 규정이 어떻게 되나요?', 'ko'],
+  ['약칭', '재수강 대체재이수 학점 변동 조건 알려줘', 'ko'],
+  ['러시아어', 'Какие правила пересдачи и замены предмета при оценке C+ и ниже?', 'ru']
+];
+for (const [label, q, expectedLang] of q6Cases) {
+  const res = eng.ask(q, { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.strictEqual(res.intent, 'RETAKE_RULES', `Q6(${label}): expected RETAKE_RULES, got ${res.intent}`);
+  assert.strictEqual(res.lang, expectedLang, `Q6(${label}): expected lang=${expectedLang}, got ${res.lang}`);
+  assert.strictEqual(res.grounded, true, `Q6(${label}): must be grounded`);
+  assert.ok(res.answer.includes('재이수 및 대체재이수.txt:47-49'), `Q6(${label}): missing citation 47-49: ${res.answer}`);
+  assert.ok(res.answer.includes('성적.txt:58-60'), `Q6(${label}): missing citation 성적.txt:58-60: ${res.answer}`);
+  assert.ok(res.answer.includes('A0') && res.answer.includes('C+'), `Q6(${label}): must include A0 and C+`);
+  assert.ok(
+    res.sources.some(s => s.source.includes('재이수 및 대체재이수.txt') && s.lineStart <= 47 && s.lineEnd >= 49),
+    `Q6(${label}): sources must include chunk covering 재이수 및 대체재이수.txt L47-49`
+  );
+  assert.ok(
+    res.sources.some(s => s.source.includes('성적.txt') && s.lineStart <= 58 && s.lineEnd >= 58),
+    `Q6(${label}): sources must include chunk covering 성적.txt L58`
+  );
+}
+console.log('[PASS] Q6: RETAKE_RULES 존댓말·약칭·러시아어 및 L47-49·L58 원문 인용 확인');
+
+// 2. Q7: COURSE_LOAD_LIMIT — "최대 몇 학점" 변형 질문(존댓말·약칭·러시아어) & 오분류 방지
+const q7Cases = [
+  ['존댓말', '최대 몇 학점까지 들을 수 있나요?', 'ko'],
+  ['약칭', '최대 몇 학점 수강 가능?', 'ko'],
+  ['러시아어(семестр)', 'Сколько максимум кредитов можно взять за семестр?', 'ru'],
+  ['러시아어(일반)', 'Сколько максимум кредитов можно взять?', 'ru']
+];
+for (const [label, q, expectedLang] of q7Cases) {
+  const res = eng.ask(q, { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.strictEqual(res.intent, 'COURSE_LOAD_LIMIT', `Q7(${label}): expected COURSE_LOAD_LIMIT, got ${res.intent}`);
+  assert.strictEqual(res.lang, expectedLang, `Q7(${label}): expected lang=${expectedLang}`);
+  assert.strictEqual(res.grounded, true, `Q7(${label}): must be grounded`);
+  assert.ok(res.answer.includes('18') && res.answer.includes('3.75'), `Q7(${label}): must include 18 and 3.75: ${res.answer}`);
+  assert.ok(res.answer.includes('수강신청.txt'), `Q7(${label}): must cite 수강신청.txt`);
+  assert.ok(!res.answer.includes('졸업시험') && !res.answer.includes('캡스톤'), `Q7(${label}): must not misroute to graduation exam/capstone`);
+  assert.ok(res.sources.some(s => s.source.includes('수강신청.txt')), `Q7(${label}): sources must include 수강신청.txt`);
+}
+const rQ7RecNeg = eng.ask('수강신청 가능한 과목 추천해줘', { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+assert.notStrictEqual(rQ7RecNeg.intent, 'COURSE_LOAD_LIMIT', 'Q7 negative guard: course rec must not route to COURSE_LOAD_LIMIT');
+const rQ7GradNeg = eng.ask('졸업하려면 총 몇 학점 들어야 하나요?', { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+assert.strictEqual(rQ7GradNeg.intent, 'GRADUATION_REQ', 'Q7 negative guard: total graduation credits must route to GRADUATION_REQ');
+console.log('[PASS] Q7: COURSE_LOAD_LIMIT "최대 몇 학점" 변형(존댓말·약칭·러시아어) 및 부정 가드 확인');
+
+// 3. Q8: 의대 약칭 인식 + L2028 의학과 청크 검색어 정합(존댓말·약칭·러시아어) & 경계 안전성
+const q8Cases = [
+  ['존댓말(의대)', '의대는 한 학기에 최대 몇 학점까지 들을 수 있나요?', 'ko'],
+  ['약칭(의대)', '의대 최대 몇 학점?', 'ko'],
+  ['약칭(본과)', '본과 학기당 최대 몇 학점?', 'ko'],
+  ['러시아어(медфак)', 'Сколько максимум кредитов можно взять на медфаке?', 'ru']
+];
+for (const [label, q, expectedLang] of q8Cases) {
+  const res = eng.ask(q, { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.strictEqual(res.intent, 'COURSE_LOAD_LIMIT', `Q8(${label}): expected COURSE_LOAD_LIMIT, got ${res.intent}`);
+  assert.strictEqual(res.lang, expectedLang, `Q8(${label}): expected lang=${expectedLang}`);
+  assert.strictEqual(res.targetDept, '의학과', `Q8(${label}): expected targetDept=의학과, got ${res.targetDept}`);
+  assert.strictEqual(res.grounded, true, `Q8(${label}): must be grounded`);
+  assert.ok(
+    res.sections.headline.includes('26') && res.sections.headline.includes('15') && !res.sections.headline.includes('18'),
+    `Q8(${label}): headline must specify 15~26 credits without 18: ${res.sections.headline}`
+  );
+  assert.ok(
+    res.sources.some(s => s.source.includes('수강신청.txt') && (s.quote.includes('26학점') || s.quote.includes('의과대학 의학과'))),
+    `Q8(${label}): sources must include 수강신청.txt quote with 26학점 or 의과대학 의학과: ${JSON.stringify(res.sources.map(s => s.quote))}`
+  );
+}
+for (const negQ of ['기본과목이 뭐예요?', '본과정 졸업요건 알려줘']) {
+  const negRes = eng.ask(negQ, { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.notStrictEqual(negRes.targetDept, '의학과', `Q8 boundary guard: "${negQ}" must not match 의학과`);
+}
+console.log('[PASS] Q8: 의대·본과·медфак 약칭 인식, 26학점 청크 인용 및 본과 경계 가드 확인');
+
+console.log('\nALL PHASE D3 Q6·Q7·Q8 ACCURACY GUARD TESTS PASSED!');
