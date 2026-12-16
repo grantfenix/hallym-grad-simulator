@@ -92,4 +92,30 @@ for (const negQ of ['기본과목이 뭐예요?', '본과정 졸업요건 알려
 }
 console.log('[PASS] Q8: 의대·본과·медфак 약칭 인식, 26학점 청크 인용 및 본과 경계 가드 확인');
 
+// 4. Q8b & Q9: "의과대학 한 학기 최대 몇 학점", "의대 학기당 학점", "성적이 C 이하일 때 재이수 방법"
+const medDirectCases = [
+  ['ko-의과대학', '의과대학 한 학기 최대 몇 학점', 'ko'],
+  ['ko-의대-학기당', '의대 학기당 학점', 'ko'],
+  ['ru-의대-학기당', 'Сколько кредитов в семестр на медфаке?', 'ru']
+];
+for (const [label, q, expectedLang] of medDirectCases) {
+  const res = eng.ask(q, { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.strictEqual(res.intent, 'COURSE_LOAD_LIMIT', `Q8b(${label}): expected COURSE_LOAD_LIMIT, got ${res.intent}`);
+  assert.strictEqual(res.lang, expectedLang, `Q8b(${label}): expected lang=${expectedLang}`);
+  assert.strictEqual(res.targetDept, '의학과', `Q8b(${label}): expected targetDept=의학과, got ${res.targetDept}`);
+  assert.strictEqual(res.grounded, true, `Q8b(${label}): must be grounded`);
+  assert.ok(res.sections.headline.includes('15') && res.sections.headline.includes('26'), `Q8b(${label}): headline must include 15 and 26: ${res.sections.headline}`);
+  assert.ok(res.answer.includes('수강신청.txt:40'), `Q8b(${label}): must cite 수강신청.txt:40`);
+}
+
+const sampleLowCourses = [
+  { code: 'BS101', title: '회계입문', credits: 3, cat: '경영_전필', grade: 'C0' },
+  { code: 'BS102', title: '마케팅원론', credits: 3, cat: '경영_전선', grade: 'F' }
+];
+const rCBelowMethod = eng.ask('성적이 C 이하일 때 재이수 방법', { user: baseUser, courses: sampleLowCourses, basket: [] }, { bypassCache: true });
+assert.strictEqual(rCBelowMethod.intent, 'RETAKE_RULES', `Q9: expected RETAKE_RULES, got ${rCBelowMethod.intent}`);
+assert.strictEqual(rCBelowMethod.grounded, true, 'Q9: must be grounded');
+assert.ok(rCBelowMethod.answer.includes('재이수 및 대체재이수.txt:47-49'), `Q9: must cite 재이수 및 대체재이수.txt:47-49: ${rCBelowMethod.answer}`);
+console.log('[PASS] Q8b & Q9: "의대 학기당 학점"(15~26학점) 및 "성적이 C 이하일 때 재이수 방법"(RETAKE_RULES 47-49) 확인');
+
 console.log('\nALL PHASE D3 Q6·Q7·Q8 ACCURACY GUARD TESTS PASSED!');

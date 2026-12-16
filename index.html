@@ -3051,38 +3051,67 @@
         padding: 0.55rem 0.82rem;
         font-size: 0.78rem;
       }
-      #rag-assistant-modal.rag-floating-widget {
-        left: 0;
-        right: 0;
+      .diag-summary-actions .btn,
+      .diag-summary-actions label {
+        min-height: 44px;
+        touch-action: manipulation;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body.rag-mobile-scroll-lock {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+      }
+      #rag-assistant-modal.rag-floating-widget,
+      #rag-assistant-modal.rag-floating-widget.rag-dragged {
+        position: fixed;
+        left: 0 !important;
+        right: 0 !important;
         bottom: 0;
-        top: auto;
+        top: auto !important;
         width: 100%;
         min-width: 0;
         max-width: 100%;
-        height: 58vh;
-        height: 58dvh;
-        min-height: 280px;
-        max-height: 62vh;
-        max-height: 62dvh;
+        height: 85vh;
+        height: 85dvh;
+        min-height: 320px;
+        max-height: 100vh;
+        max-height: 100dvh;
         align-items: flex-end;
         padding: 0;
         resize: none;
         border-radius: 18px 18px 0 0;
-      }
-      #rag-assistant-modal.rag-floating-widget.rag-dragged {
-        width: calc(100vw - 12px);
-        max-width: calc(100vw - 12px);
-        border-radius: 16px;
+        box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.22);
       }
       .rag-modal-window {
         width: 100%;
+        height: 100%;
         max-width: 100%;
+        max-height: 100vh;
+        max-height: 100dvh;
         border-radius: 18px 18px 0 0;
-        max-height: 92vh;
-        max-height: 92dvh;
+        border-bottom: none;
       }
       .rag-modal-header {
-        padding: 0.8rem 0.9rem;
+        padding: 0.75rem 0.9rem;
+        cursor: default;
+        position: sticky;
+        top: 0;
+        z-index: 6;
+      }
+      .rag-modal-header .modal-close-btn {
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        color: #334155;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       .rag-clear-btn {
         min-height: 44px;
@@ -3090,7 +3119,11 @@
       }
       .rag-modal-body {
         padding: 0.75rem 0.85rem 0.95rem;
+        overflow-y: auto;
+        flex: 1 1 auto;
+        min-height: 0;
         overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
       }
       .rag-chat-thread {
         padding: 11px;
@@ -3104,13 +3137,11 @@
         max-width: 90%;
         padding: 9px 12px;
       }
-      .diag-summary-actions .btn,
-      .diag-summary-actions label {
-        min-height: 44px;
-        touch-action: manipulation;
-      }
       .rag-input-dock {
-        padding: 0.55rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        position: sticky;
+        bottom: 0;
+        flex-shrink: 0;
+        padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
       }
       .rag-input-form {
         flex-direction: row;
@@ -8003,11 +8034,12 @@
 
     /* Modal Stack & Body Scroll Lock Manager */
     let openModalCount = 0;
+    let ragMobileScrollLocked = false;
     const openModalStack = [];
 
     function syncBodyScrollLock() {
       if (typeof document === 'undefined' || !document.body || !document.body.style) return;
-      document.body.style.overflow = openModalCount > 0 ? 'hidden' : '';
+      document.body.style.overflow = (openModalCount > 0 || ragMobileScrollLocked) ? 'hidden' : '';
     }
 
     function registerModalOpen(modalId, triggerEl) {
@@ -15013,8 +15045,8 @@ ${rawText}`;
       if (!modal || !fab) return;
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 800;
-      if (vw <= 540) {
-        // Mobile 360px: clean partial bottom sheet so upper service screen stays visible
+      if (vw <= 768) {
+        // Mobile/tablet (<= 768px): clean bottom sheet docked at bottom edge
         resetRagModalPosition();
         return;
       }
@@ -15047,6 +15079,7 @@ ${rawText}`;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       function beginDrag(clientX, clientY, target) {
+        if ((window.innerWidth || 1280) <= 768) return;
         if (target && target.closest && target.closest('button')) return;
         const rect = modal.getBoundingClientRect();
         dragging = true;
@@ -15116,6 +15149,23 @@ ${rawText}`;
       if (!isLoggedIn && typeof closeRagModal === 'function') closeRagModal();
     }
 
+    function syncRagMobileScrollLock(shouldLock) {
+      if (typeof document === 'undefined' || !document.body) return;
+      const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
+      const lock = Boolean(shouldLock && vw <= 768);
+      ragMobileScrollLocked = lock;
+      if (document.body.classList) {
+        document.body.classList.toggle('rag-mobile-scroll-lock', lock);
+      }
+      if (document.body.style) {
+        if (lock) {
+          document.body.style.overflow = 'hidden';
+        } else if (typeof openModalCount === 'undefined' || openModalCount === 0) {
+          document.body.style.overflow = '';
+        }
+      }
+    }
+
     function openRagModal() {
       if (!currentUser) {
         if (typeof closeSettingsModal === 'function') closeSettingsModal();
@@ -15136,6 +15186,8 @@ ${rawText}`;
       renderRagContextAndChips();
       restoreRagChatHistory();
       modal.style.display = 'flex';
+      syncRagMobileScrollLock(true);
+      syncRagModalForKeyboard();
       initRagModalDrag();
       setTimeout(() => {
         const inp = document.getElementById('rag-query-input');
@@ -15145,8 +15197,31 @@ ${rawText}`;
 
     function closeRagModal() {
       const modal = document.getElementById('rag-assistant-modal');
-      if (modal) modal.style.display = 'none';
+      if (modal) {
+        modal.style.display = 'none';
+        if (modal.style) {
+          modal.style.maxHeight = '';
+          modal.style.height = '';
+        }
+      }
+      syncRagMobileScrollLock(false);
       resetRagModalPosition();
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => {
+        const modal = document.getElementById('rag-assistant-modal');
+        if (!modal || !modal.style || modal.style.display !== 'flex') return;
+        const vw = window.innerWidth || 1280;
+        if (vw <= 768) {
+          resetRagModalPosition();
+          syncRagMobileScrollLock(true);
+        } else {
+          syncRagMobileScrollLock(false);
+          modal.style.maxHeight = '';
+          modal.style.height = '';
+        }
+      });
     }
 
     function handleRagModalBackdrop(e) {
@@ -15323,7 +15398,7 @@ ${rawText}`;
       const modal = document.getElementById('rag-assistant-modal');
       if (!modal || !modal.style || modal.style.display === 'none') return;
       const vw = window.innerWidth || 1024;
-      if (vw > 640) return;
+      if (vw > 768) return;
       const vv = window.visualViewport;
       if (!vv) return;
       const innerH = window.innerHeight || vv.height;
@@ -15332,7 +15407,7 @@ ${rawText}`;
         const availH = Math.max(240, Math.round(vv.height - 12));
         modal.style.bottom = keyboardHeight + 'px';
         modal.style.maxHeight = availH + 'px';
-        modal.style.height = Math.min(Math.round(vv.height * 0.78), availH) + 'px';
+        modal.style.height = Math.min(Math.round(vv.height * 0.85), availH) + 'px';
       } else {
         modal.style.bottom = '';
         modal.style.maxHeight = '';

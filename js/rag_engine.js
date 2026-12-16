@@ -1277,7 +1277,7 @@
 
       // 3.9 Retake rules (D2-4 & D2b — before LOW_GRADES_CHECK; narrow exclusion to personal low-grade queries)
       if (/(재수강|재이수|대체\s*재이수|retake|пересда|замен[ауые]\s+предмет|повторн\w*\s+сдач|重修)/i.test(q) &&
-          /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|성적|등급|어떻게|변동|차이|제한|되나요|인가요|알려|rule|policy|limit|max|condition|credit|grade|how\s+many|правил|услови|максим|кредит|оценк|сколько\s+раз|можно|как|规定|条件|几次|最高)/i.test(q) &&
+          /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|성적|등급|어떻게|변동|차이|제한|되나요|인가요|알려|규칙|방법|절차|방식|신청|rule|policy|limit|max|condition|credit|grade|how\s+many|how\s+to|process|правил|услови|максим|кредит|оценк|сколько\s+раз|можно|как|способ|процедур|规定|条件|几次|最高|怎么)/i.test(q) &&
           !/(내\s*(성적|낮은|재수강|재이수|과목)|제\s*(성적|낮은|과목)|낮은\s*성적|성적.*낮|(F|D)\s*과목.*있|мои\s+низк|у\s+меня.*низк)/i.test(q)) {
         return 'RETAKE_RULES';
       }
@@ -1286,8 +1286,10 @@
       const hasLoadContext = /(한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|수강\s*가능\s*학점|credit\s+limit|semester|семестр|лимит\s+кредит|每学期|选课)/i.test(q);
       const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|上限|最多|超修)/i.test(q);
       const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|максимальн\w*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
+      const hasPerSemesterCreditQ = /(한\s*학기|학기당|학기별|매\s*학기|per\s+semester|a\s+semester|в\s+семестр|за\s+семестр|每学期)/i.test(q) &&
+        /(학점|credits?|кредит|学分)/i.test(q);
       const isNonLoadQuery = /(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|졸업\s*학점|졸업까지|남은\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|재수강|재이수|대체\s*재이수|total\s+credits\s+to\s+graduat|credits?\s+(?:left|needed|required)\s+to\s+graduat|для\s+выпуска|до\s+выпуска|осталось\s+кредитов|пересда)/i.test(q);
-      if (((hasLoadContext && hasLoadLimitWord) || hasDirectMaxCreditQ) && !isNonLoadQuery) {
+      if (((hasLoadContext && hasLoadLimitWord) || hasDirectMaxCreditQ || hasPerSemesterCreditQ) && !isNonLoadQuery) {
         return 'COURSE_LOAD_LIMIT';
       }
 

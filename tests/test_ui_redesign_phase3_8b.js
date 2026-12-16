@@ -245,7 +245,7 @@ console.log('[PASS] 9. 회원가입 한국어 사전 검증(중복·불일치·�
 assert(html.includes('class="rag-floating-widget no-print"'), 'RAG panel must use non-blocking .rag-floating-widget');
 assert(html.includes('aria-modal="false"'), 'Floating widget must NOT block background page (aria-modal="false")');
 assert(html.includes('resize: both;'), 'Desktop floating chat panel must support resize: both');
-assert(html.includes('height: 58dvh;') && html.includes('max-height: 62dvh;'), 'Mobile 360px panel must leave upper service screen visible (<= 62dvh)');
+assert(html.includes('height: 85dvh;') && html.includes('max-height: 100dvh;'), 'Mobile <=768px panel must render as ~85dvh bottom sheet');
 assert(html.includes('onclick="handleRagFabClick(event)"'), 'FAB must distinguish drag vs click');
 
 const clampRagFabPosition = vm.runInContext('clampRagFabPosition', sandbox);
