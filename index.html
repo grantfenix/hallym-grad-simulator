@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>한림대학교 졸업요건 시뮬레이터 · Hallym University Graduation Simulator</title>
   <meta name="description" content="한림대학교 학생을 위한 비공식 졸업요건·수강 계획 시뮬레이터입니다. Hallym University graduation requirement and course-planning simulator." />
-  <!-- Databases for offline & local file:// support -->
-  <script src="data/courses.js?v=20261129g"></script>
-  <script src="data/graduation_rules.js?v=20261129g"></script>
-  <script src="data/gyoyang_rules.js?v=20261129g"></script>
-  <script src="data/tracks.js?v=20261129g"></script>
+  <!-- Databases & Local Engine (shared cache-busting version: 20261217a; update when modifying local data/*.js or js/*.js) -->
+  <script src="data/courses.js?v=20261217a"></script>
+  <script src="data/graduation_rules.js?v=20261217a"></script>
+  <script src="data/gyoyang_rules.js?v=20261217a"></script>
+  <script src="data/tracks.js?v=20261217a"></script>
   <!-- Local Hybrid RAG Index & Engine (Zero external API) -->
-  <script src="data/rag_index.js?v=20261130a" defer></script>
-  <script src="js/rag_engine.js?v=20261203a" defer></script>
+  <script src="data/rag_index.js?v=20261217a" defer></script>
+  <script src="js/rag_engine.js?v=20261217a" defer></script>
   <!-- PDF.js Engine for offline & local PDF text layer extraction -->
   <script src="lib/pdf.min.js?v=20261122"></script>
   <!-- Tesseract.js OCR Engine for scanned PDF optical character recognition -->
@@ -1896,9 +1896,9 @@
         position: -webkit-sticky !important;
         position: sticky !important;
         top: 0 !important;
-        z-index: 1000 !important;
+        z-index: 1050 !important;
         min-height: 56px !important;
-        max-height: 56px !important;
+        max-height: 56px;
         padding: 0.45rem 0.75rem !important;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
       }
@@ -2107,6 +2107,21 @@
       .live-panel { padding: 16px; }
       .live-hero-num { font-size: 1.8rem; }
     }
+    @media (max-width: 400px) {
+      header {
+        max-height: none !important;
+        height: auto !important;
+        padding: 0.45rem 0.65rem !important;
+      }
+      .brand-title {
+        font-size: 0.82rem !important;
+        line-height: 1.25 !important;
+      }
+      .brand-subtitle {
+        font-size: 0.64rem !important;
+        line-height: 1.2 !important;
+      }
+    }
 
     /* =========================================================
        FLOATING BASKET MINI-BAR (UX IMPROVEMENT)
@@ -2158,6 +2173,13 @@
         width: 95%;
         padding: 0.55rem 0.85rem;
         border-radius: 18px;
+      }
+      .floating-basket-info {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .floating-basket-title {
         display: none;
@@ -2549,6 +2571,9 @@
       box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
     }
     /* Non-blocking Floating AI Chat Widget (does NOT cover service screen) */
+    .rag-mobile-backdrop {
+      display: none !important;
+    }
     #rag-assistant-modal.rag-floating-widget {
       position: fixed;
       top: auto;
@@ -3063,6 +3088,20 @@
         overflow: hidden !important;
         overscroll-behavior: none;
       }
+      body.rag-mobile-scroll-lock .rag-fab-btn {
+        display: none !important;
+      }
+      .rag-mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 2595;
+        display: none;
+        touch-action: none;
+      }
+      .rag-mobile-backdrop.is-open {
+        display: block !important;
+      }
       #rag-assistant-modal.rag-floating-widget,
       #rag-assistant-modal.rag-floating-widget.rag-dragged {
         position: fixed;
@@ -3094,11 +3133,22 @@
         border-bottom: none;
       }
       .rag-modal-header {
-        padding: 0.75rem 0.9rem;
+        padding: 1.15rem 0.9rem 0.7rem;
         cursor: default;
         position: sticky;
         top: 0;
         z-index: 6;
+      }
+      .rag-modal-header::before {
+        content: '';
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #cbd5e1;
       }
       .rag-modal-header .modal-close-btn {
         min-width: 44px;
@@ -4549,7 +4599,7 @@
 
     <!-- Auth Screen Footer -->
     <footer class="app-footer">
-      <div>© 2026 유아미 · 한림대학교 경영과인공지능 수업 프로젝트</div>
+      <div>© 2026 유아미 · 학생이 개발한 비공식 오픈소스 도구 (Unofficial student-built open-source tool)</div>
       <div style="margin-top: 0.25rem; font-size: 0.72rem; color: var(--gray-400);">
         Licensed under the <a href="LICENSE" target="_blank">MIT License</a> · 저작권자: 유아미
       </div>
@@ -4589,6 +4639,7 @@
   </div>
 
   <!-- AI Academic RAG Assistant Modal (한림 AI 학사 도우미) - 최상위 배치, 기존 4탭과 독립 -->
+  <div id="rag-mobile-backdrop" class="rag-mobile-backdrop no-print" style="display: none;" onclick="closeRagModal()" aria-hidden="true"></div>
   <div id="rag-assistant-modal" class="rag-floating-widget no-print" style="display: none; z-index: 2600;" role="dialog" aria-modal="false" aria-labelledby="rag-modal-title">
     <div class="modal-window rag-modal-window" onclick="event.stopPropagation()">
       <div id="rag-modal-header" class="rag-modal-header" title="드래그하여 창 위치를 이동할 수 있습니다">
@@ -5146,7 +5197,7 @@
               <span class="diag-badge-summary">Executive Summary</span>
               <h2 class="diag-summary-title">내 졸업 요건 핵심 진단 요약</h2>
               <div class="diag-student-pill" id="diag-student-pill">
-                <span id="diag-summary-stu-name">유아미</span> (<span id="diag-summary-stu-id">20250000</span>) │ 
+                <span id="diag-summary-stu-name">홍길동</span> (<span id="diag-summary-stu-id">20250000</span>) │ 
                 <span id="diag-summary-stu-major">경영학과</span> │ 
                 <span id="diag-summary-stu-type">재학생 (2025학번)</span>
               </div>
@@ -5862,7 +5913,7 @@
 
     <!-- Main Application Footer -->
     <footer class="app-footer">
-      <div>© 2026 유아미 · 한림대학교 경영과인공지능 수업 프로젝트</div>
+      <div>© 2026 유아미 · 학생이 개발한 비공식 오픈소스 도구 (Unofficial student-built open-source tool)</div>
       <div style="margin-top: 0.25rem; font-size: 0.72rem; color: var(--gray-400);">
         Licensed under the <a href="LICENSE" target="_blank">MIT License</a> · 저작권자: 유아미
       </div>
@@ -6328,7 +6379,7 @@
   <!-- ================================================================= -->
   <script>
     /* =========================================================================
-       1. DEMO & INITIAL DATA (20250000 유아미 가상 학번 샘플 이수 과목 21개)
+       1. DEMO & INITIAL DATA (20250000 홍길동 가상 학번 샘플 이수 과목 21개)
        ========================================================================= */
     const DEMO_COURSES_20250000 = [
       // 2025-1학기 (16학점, 확정)
@@ -8348,7 +8399,7 @@
     function completeLogin(user) {
       try {
         if (user && user.studentId === '20250000' && user.name === '김한림') {
-          user.name = '유아미';
+          user.name = '홍길동';
         }
         currentUser = user;
         safeStorageSet('hallym_current_user_id', user.studentId);
@@ -13976,7 +14027,7 @@ ${rawText}`;
       const user = profile || currentUser || {
         major: '경영학과',
         studentId: '20250000',
-        name: '유아미',
+        name: '홍길동',
         admissionYear: 2025,
         studentType: '재학생',
         hasDoubleMajor: false,
@@ -15077,6 +15128,8 @@ ${rawText}`;
 
       let dragging = false;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      let swipeActive = false;
+      let swipeStartX = 0, swipeStartY = 0, swipeDeltaY = 0;
 
       function beginDrag(clientX, clientY, target) {
         if ((window.innerWidth || 1280) <= 768) return;
@@ -15117,6 +15170,18 @@ ${rawText}`;
         header.classList.remove('is-dragging');
       }
 
+      function endSwipe(isCancel) {
+        if (!swipeActive) return;
+        const finalDy = swipeDeltaY;
+        swipeActive = false;
+        swipeDeltaY = 0;
+        modal.style.transition = '';
+        modal.style.transform = '';
+        if (!isCancel && finalDy >= 70) {
+          closeRagModal();
+        }
+      }
+
       header.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         beginDrag(e.clientX, e.clientY, e.target);
@@ -15130,15 +15195,43 @@ ${rawText}`;
 
       header.addEventListener('touchstart', (e) => {
         if (!e.touches || e.touches.length !== 1) return;
+        if ((window.innerWidth || 1280) <= 768) {
+          if (e.target && e.target.closest && e.target.closest('button')) return;
+          swipeActive = true;
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+          swipeDeltaY = 0;
+          modal.style.transition = 'none';
+          return;
+        }
         beginDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
       }, { passive: true });
       document.addEventListener('touchmove', (e) => {
+        if (swipeActive && e.touches && e.touches.length === 1) {
+          const dy = e.touches[0].clientY - swipeStartY;
+          const dx = e.touches[0].clientX - swipeStartX;
+          if (dy > 0 && dy >= Math.abs(dx)) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            swipeDeltaY = dy;
+            modal.style.transform = 'translateY(' + dy + 'px)';
+          } else {
+            swipeDeltaY = 0;
+            modal.style.transform = '';
+          }
+          return;
+        }
         if (!dragging || !e.touches || e.touches.length !== 1) return;
         e.preventDefault();
         moveDrag(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: false });
-      document.addEventListener('touchend', endDrag);
-      document.addEventListener('touchcancel', endDrag);
+      document.addEventListener('touchend', () => {
+        endSwipe(false);
+        endDrag();
+      });
+      document.addEventListener('touchcancel', () => {
+        endSwipe(true);
+        endDrag();
+      });
     }
 
     function syncAiAssistantVisibility(isLoggedIn) {
@@ -15154,6 +15247,11 @@ ${rawText}`;
       const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
       const lock = Boolean(shouldLock && vw <= 768);
       ragMobileScrollLocked = lock;
+      const backdrop = typeof document.getElementById === 'function' ? document.getElementById('rag-mobile-backdrop') : null;
+      if (backdrop) {
+        if (backdrop.classList) backdrop.classList.toggle('is-open', lock);
+        if (backdrop.style) backdrop.style.display = lock ? 'block' : 'none';
+      }
       if (document.body.classList) {
         document.body.classList.toggle('rag-mobile-scroll-lock', lock);
       }
@@ -15202,6 +15300,8 @@ ${rawText}`;
         if (modal.style) {
           modal.style.maxHeight = '';
           modal.style.height = '';
+          modal.style.transform = '';
+          modal.style.transition = '';
         }
       }
       syncRagMobileScrollLock(false);

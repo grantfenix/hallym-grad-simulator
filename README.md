@@ -7,7 +7,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 > **한림대학교(한림대, Hallym University)** 전 계열(**13개 단과대·스쿨 38개 전공 · 130개 공식 트랙 · 1,706개 과목 DB · 5,162개 RAG 청크**)의 **졸업요건(graduation requirements)** 점검과 **수강 바구니** 기반 **수강 계획(course planning)**을 지원하는 클라이언트 전용(Client-side) **졸업 시뮬레이터** 웹 애플리케이션입니다.
 
 > ⚠️ **면책 조항 (Disclaimer)**  
-> 본 프로젝트는 **한림대학교 공식 서비스가 아닌 개인 학습·수업 프로젝트**입니다.  
+> 본 프로젝트는 **한림대학교 공식 서비스가 아닌, 학생이 개발한 비공식 오픈소스 도구**(Unofficial open-source tool developed by a student)입니다.  
 > 본 서비스는 한림대학교 포털 비밀번호를 요청하거나 전송하지 않습니다.  
 > 입력한 비밀번호는 브라우저 내 로컬 보호용이며 서버로 전송되지 않습니다.  
 > 본 서비스는 대학 공식 시스템이 아니며 최종 졸업 사정은 학교 포털 및 학과 사무실 기준을 따릅니다.
@@ -30,9 +30,9 @@ Hallym University graduation requirement and course-planning simulator for stude
 | **지원 전공 수** | **38개** | 일반 130학점(36) + 간호대학(1) + 의과대학(1) |
 | **공식 트랙·이수안내** | **130개** | 경영학과 6대 트랙 + `data/tracks.json` 37개 전공 124개 |
 | **내장 교과목 DB** | **1,706과목** | 공식 6자리 과목코드·학점 정합성 검증 |
-| **로컬 RAG 인덱스** | **5,162청크** | `v1.2.0` (`js/rag_engine.js?v=20261203a`, TXT 42 + PDF 71 + JSON 4 = 117개 출처, 약 6.11 MB) |
-| **자동화 테스트** | **80종 PASS** | `node tests/run_all.js` (`80 passed, 0 failed`) |
-| **마지막 업데이트** | **2026-12-04** | RAG `v1.2.0` (`js/rag_engine.js?v=20261203a`) · 테스트 80종 통과 기준 |
+| **로컬 RAG 인덱스** | **5,162청크** | `v1.2.0` (`js/rag_engine.js?v=20261217a`, TXT 42 + PDF 71 + JSON 4 = 117개 출처, 약 6.11 MB) |
+| **자동화 테스트** | **82종 PASS** | `node tests/run_all.js` (`82 passed, 0 failed`) |
+| **마지막 업데이트** | **2026-12-17** | RAG `v1.2.0` (`js/rag_engine.js?v=20261217a`) · 테스트 82종 통과 기준 |
 
 <details>
 <summary>📋 단과대별 지원 전공 목록 (13개 단과대·스쿨 38개 전공 펼치기)</summary>
@@ -89,7 +89,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 - **Frontend:** Vanilla HTML5 / CSS3 / JavaScript (단일 SPA `index.html`, 외부 프레임워크·차트 라이브러리 미사용)
 - **Local Engines:** Local Hybrid RAG (`js/rag_engine.js`, `data/rag_index.js`), `PDF.js` + `Tesseract.js` (오프라인 성적표 OCR)
 - **Storage & Privacy:** 브라우저 `localStorage` 전용 저장 (외부 서버 전송 없음, 브라우저 내 로컬 보호용 해시 저장)
-- **Tests & Build:** Node.js 자동화 테스트(`tests/`, 80종), Python RAG 인덱스 빌더(`scripts/build_rag_index.py`)
+- **Tests & Build:** Node.js 자동화 테스트(`tests/`, 82종), Python RAG 인덱스 빌더(`scripts/build_rag_index.py`)
 
 | 경로 | 설명 |
 | :--- | :--- |
@@ -99,7 +99,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 | `data/tracks.json` / `.js` | 37개 전공 124개 트랙 (+ 경영학과 6대 트랙 = 130개) |
 | `data/courses.json` / `.js` | 1,706개 한림대 교과목 DB |
 | `data/rag_index.js`, `js/rag_engine.js` | 5,162청크 로컬 RAG 인덱스 및 검색·응답 엔진 |
-| `tests/` | 80개 자동화 회귀·무결성·RAG·UI·학과별 전용 테스트 |
+| `tests/` | 82개 자동화 회귀·무결성·RAG·UI·학과별 전용 테스트 |
 
 ---
 
@@ -108,9 +108,11 @@ Hallym University graduation requirement and course-planning simulator for stude
 ```bash
 # 1. 브라우저에서 index.html 열기 (별도 서버·빌드 없이 즉시 실행)
 
-# 2. 전체 80개 자동화 테스트 실행 (Node.js 필요)
+# 2. 전체 82개 자동화 테스트 실행 (Node.js 필요)
 node tests/run_all.js
 ```
+
+- **캐시 버스팅 갱신:** 배포 전 `index.html` 상단 로컬 `data/*.js`·`js/*.js` 태그의 `?v=YYYYMMDDa` 버전을 일괄 변경합니다(`lib/` 제외).
 
 *(선택) 로컬 원본 자료 갱신 시 RAG 인덱스 재빌드:*
 ```bash
@@ -122,12 +124,6 @@ python scripts/verify_rag_index.py
 
 ## 📄 라이선스 및 저작권
 
-- **저작권자: 유아미** · © 2026 유아미 · 한림대학교 경영과인공지능 수업 프로젝트
+- **저작권자: 유아미** · © 2026 유아미 · 학생이 개발한 비공식 오픈소스 도구 (Unofficial student-built open-source tool)
 - **라이선스:** 본 프로젝트는 [MIT License](LICENSE)를 따릅니다.
 - 본 프로젝트는 한림대학교 공식 심볼마크·시그니처·마스코트 등 대학 공식 브랜드 자산을 사용하지 않습니다.
-
----
-
-## 🏷️ GitHub Topics 후보
-
-`hallym-university`, `한림대학교`, `graduation`, `graduation-requirements`, `course-planning`, `korean-university`, `student-tools`, `web-app`

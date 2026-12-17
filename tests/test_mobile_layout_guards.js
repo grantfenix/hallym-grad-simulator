@@ -69,24 +69,43 @@ assert(media768Block.includes('.rag-input-dock') &&
 const beforeMedia540 = styleBlock.slice(0, styleBlock.indexOf('@media (max-width: 540px)'));
 assert(beforeMedia540.includes('width: 420px;') && beforeMedia540.includes('height: 540px;') && beforeMedia540.includes('resize: both;'),
   'Desktop floating AI widget (420x540, resize: both) must remain unchanged');
+assert(beforeMedia540.includes('.rag-mobile-backdrop {') && beforeMedia540.includes('display: none !important;'),
+  'Desktop >=769px must hide .rag-mobile-backdrop');
 
-// Runtime VM check for openRagModal/closeRagModal body scroll lock at 390px vs 1280px
+// Backdrop & header swipe-handle CSS/HTML checks
+assert(media768Block.includes('.rag-mobile-backdrop') && media768Block.includes('rgba(15, 23, 42, 0.45)'),
+  'Mobile <=768px must define semi-transparent .rag-mobile-backdrop');
+assert(media768Block.includes('.rag-modal-header::before'),
+  'Mobile <=768px must render header swipe handle');
+assert(html.includes('id="rag-mobile-backdrop"') && html.includes('onclick="closeRagModal()"'),
+  'HTML must include #rag-mobile-backdrop closing modal on click');
+
+// Runtime VM check for openRagModal/closeRagModal body scroll lock, backdrop, and swipe-down at 390px vs 1280px
 const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/g);
 const mainScript = scriptMatch[scriptMatch.length - 1].replace(/<\/?script>/g, '');
 const elements = {};
+const docListeners = {};
 function makeEl(id) {
   const classes = new Set();
+  const listeners = {};
   return {
     id,
     innerHTML: '',
     textContent: '',
     value: '',
-    style: { display: 'none', overflow: '' },
+    style: { display: 'none', overflow: '', transform: '', transition: '' },
     attrs: {},
     focus() {},
     scrollIntoView() {},
+    getBoundingClientRect() { return { left: 20, top: 20, width: 420, height: 540 }; },
     setAttribute(k, v) { this.attrs[k] = v; },
-    addEventListener() {},
+    addEventListener(ev, fn) {
+      if (!listeners[ev]) listeners[ev] = [];
+      listeners[ev].push(fn);
+    },
+    dispatchEvent(ev, evtObj) {
+      (listeners[ev] || []).forEach(fn => fn(evtObj));
+    },
     classList: {
       toggle(cls, force) {
         if (force === undefined) { if (classes.has(cls)) classes.delete(cls); else classes.add(cls); }
@@ -117,7 +136,13 @@ const domMock = {
     return elements[id];
   },
   querySelectorAll: () => [],
-  addEventListener: () => {},
+  addEventListener(ev, fn) {
+    if (!docListeners[ev]) docListeners[ev] = [];
+    docListeners[ev].push(fn);
+  },
+  dispatchEvent(ev, evtObj) {
+    (docListeners[ev] || []).forEach(fn => fn(evtObj));
+  },
   createElement: (tag) => makeEl(tag)
 };
 const sandbox = {
@@ -137,23 +162,61 @@ vm.runInContext(`currentUser = { studentId: '20250000', name: '홍길동', major
 const openRagModal = vm.runInContext('openRagModal', sandbox);
 const closeRagModal = vm.runInContext('closeRagModal', sandbox);
 
-// Mobile (390px <= 768px): opening AI sheet locks body scroll; closing restores it
+// Mobile (390px <= 768px): opening AI sheet locks body scroll & shows backdrop; closing restores both
 sandbox.window.innerWidth = 390;
 openRagModal();
-assert.strictEqual(domMock.getElementById('rag-assistant-modal').style.display, 'flex');
+const modalEl = domMock.getElementById('rag-assistant-modal');
+const backdropEl = domMock.getElementById('rag-mobile-backdrop');
+const headerEl = domMock.getElementById('rag-modal-header');
+assert.strictEqual(modalEl.style.display, 'flex');
+assert.strictEqual(backdropEl.style.display, 'block', 'Mobile openRagModal must show #rag-mobile-backdrop');
+assert.strictEqual(backdropEl.classList.contains('is-open'), true, 'Mobile openRagModal must add .is-open on backdrop');
 assert.strictEqual(bodyMock.style.overflow, 'hidden', 'Mobile openRagModal must lock body overflow');
 assert.strictEqual(bodyMock.classList.contains('rag-mobile-scroll-lock'), true, 'Mobile openRagModal must add rag-mobile-scroll-lock class');
 closeRagModal();
-assert.strictEqual(domMock.getElementById('rag-assistant-modal').style.display, 'none');
+assert.strictEqual(modalEl.style.display, 'none');
+assert.strictEqual(backdropEl.style.display, 'none', 'Mobile closeRagModal must hide #rag-mobile-backdrop');
+assert.strictEqual(backdropEl.classList.contains('is-open'), false, 'Mobile closeRagModal must remove .is-open from backdrop');
 assert.strictEqual(bodyMock.style.overflow, '', 'Mobile closeRagModal must release body overflow');
 assert.strictEqual(bodyMock.classList.contains('rag-mobile-scroll-lock'), false, 'Mobile closeRagModal must remove rag-mobile-scroll-lock class');
 
-// Desktop (1280px >= 769px): opening AI panel does NOT lock body scroll
+// Mobile swipe-down on #rag-modal-header closes modal and clears backdrop + body lock
+openRagModal();
+assert.strictEqual(modalEl.style.display, 'flex');
+headerEl.dispatchEvent('touchstart', { touches: [{ clientX: 180, clientY: 200 }], target: { closest: () => null } });
+domMock.dispatchEvent('touchmove', { touches: [{ clientX: 180, clientY: 310 }], preventDefault() {} });
+assert.strictEqual(modalEl.style.transform, 'translateY(110px)', 'Mobile downward swipe must translate sheet');
+domMock.dispatchEvent('touchend', {});
+assert.strictEqual(modalEl.style.display, 'none', 'Mobile downward swipe >= 70px on header must close modal');
+assert.strictEqual(backdropEl.style.display, 'none', 'Mobile swipe close must hide backdrop');
+assert.strictEqual(bodyMock.style.overflow, '', 'Mobile swipe close must release body scroll lock');
+
+// Desktop (1280px >= 769px): opening AI panel does NOT lock body scroll, keeps backdrop hidden, swipe-down does NOT close
 sandbox.window.innerWidth = 1280;
 openRagModal();
 assert.strictEqual(bodyMock.style.overflow, '', 'Desktop openRagModal must not lock body scroll');
 assert.strictEqual(bodyMock.classList.contains('rag-mobile-scroll-lock'), false, 'Desktop openRagModal must not add rag-mobile-scroll-lock');
+assert.strictEqual(backdropEl.style.display, 'none', 'Desktop openRagModal must keep backdrop hidden');
+assert.strictEqual(backdropEl.classList.contains('is-open'), false, 'Desktop openRagModal must not mark backdrop is-open');
+headerEl.dispatchEvent('touchstart', { touches: [{ clientX: 180, clientY: 200 }], target: { closest: () => null } });
+domMock.dispatchEvent('touchmove', { touches: [{ clientX: 180, clientY: 310 }], preventDefault() {} });
+domMock.dispatchEvent('touchend', {});
+assert.strictEqual(modalEl.style.display, 'flex', 'Desktop >=769px must not close modal via mobile swipe');
 closeRagModal();
-console.log('[PASS] 5. M2 768px 이하 모바일 AI 도우미 하단 시트(85dvh·44px 닫기·safe-area·body 잠금/해제·데스크톱 유지) 확인');
+console.log('[PASS] 5. M2 768px 이하 모바일 AI 도우미 하단 시트(85dvh·44px 닫기·반투명 배경·스와이프 닫기·body 잠금/해제·데스크톱 유지) 확인');
+
+// 6. 7B: 모바일 시트 열림 시 FAB 숨김 · 360px 헤더 잘림 방지 · 하단 장바구니 바 말줄임 확인
+assert(media768Block.includes('body.rag-mobile-scroll-lock .rag-fab-btn') &&
+  media768Block.includes('display: none !important;'), '7B-1: mobile open AI sheet must hide .rag-fab-btn');
+const media400Idx = styleBlock.indexOf('@media (max-width: 400px)');
+assert(media400Idx !== -1, '7B-2: missing @media (max-width: 400px) rule for 360px header');
+const media400Block = styleBlock.slice(media400Idx, styleBlock.indexOf('}', styleBlock.indexOf('.brand-subtitle', media400Idx)) + 20);
+assert(media400Block.includes('max-height: none !important;') && media400Block.includes('height: auto !important;'),
+  '7B-2: <=400px header must allow max-height: none and height: auto');
+const media640Idx = styleBlock.indexOf('.floating-basket-bar', styleBlock.indexOf('@media (max-width: 640px)'));
+const media640Block = styleBlock.slice(media640Idx, styleBlock.indexOf('.sim-plan-grid', media640Idx));
+assert(media640Block.includes('.floating-basket-info') && media640Block.includes('text-overflow: ellipsis;'),
+  '7B-3: <=640px .floating-basket-info must truncate long text with ellipsis');
+console.log('[PASS] 6. 7B 시트 열림 시 FAB 숨김·360px 헤더 잘림 방지·하단 장바구니 바 말줄임 확인');
 
 console.log('\nALL MOBILE LAYOUT GUARD TESTS PASSED!');

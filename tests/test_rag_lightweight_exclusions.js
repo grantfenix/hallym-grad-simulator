@@ -115,9 +115,27 @@ regressionQueries.forEach(({ q, expectedSource }) => {
   );
 });
 const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const localVersionedScripts = [
+  'data/courses.js',
+  'data/graduation_rules.js',
+  'data/gyoyang_rules.js',
+  'data/tracks.js',
+  'data/rag_index.js',
+  'js/rag_engine.js'
+];
+const detectedVersions = localVersionedScripts.map((src) => {
+  const escaped = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = indexHtml.match(new RegExp(`src="${escaped}\\?v=([0-9]{8}[a-z]?)"`));
+  assert(m, `index.html must include cache-busting query ?v=YYYYMMDDa on ${src}`);
+  return m[1];
+});
 assert(
-  indexHtml.includes('data/rag_index.js?v=20261130a') && indexHtml.includes('js/rag_engine.js?v=20261203a'),
-  'index.html must include updated cache-busting query for RAG v1.2.0'
+  new Set(detectedVersions).size === 1 && detectedVersions[0] === '20261217a',
+  `All local data/*.js and js/*.js scripts must share consistent ?v=20261217a, got ${JSON.stringify(detectedVersions)}`
+);
+assert(
+  indexHtml.includes('lib/pdf.min.js?v=20261122') && indexHtml.includes('lib/tesseract.min.js?v=20261122'),
+  'External libs under lib/ must keep their existing versions untouched'
 );
 console.log('[PASS] 5. 회귀 테스트 — 휴학·복학/자퇴·제적/재입학/장애학생지원 근거·출처 및 캐시 버스팅 검증 완료');
 
