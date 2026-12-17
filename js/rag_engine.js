@@ -1283,12 +1283,12 @@
       }
 
       // 3.95 Semester course load limit (D2-5 & D2b — 수강신청.txt:39-42; exclude course recommendation & graduation-total queries)
-      const hasLoadContext = /(한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|수강\s*가능\s*학점|credit\s+limit|semester|семестр|лимит\s+кредит|每学期|选课)/i.test(q);
-      const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|上限|最多|超修)/i.test(q);
-      const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|максимальн\w*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
-      const hasPerSemesterCreditQ = /(한\s*학기|학기당|학기별|매\s*학기|per\s+semester|a\s+semester|в\s+семестр|за\s+семестр|每学期)/i.test(q) &&
+      const hasLoadContext = /(1\s*학기|한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|수강\s*가능\s*학점|credit\s+limit|semester|семестр|лимит\s+кредит|每学期|选课)/i.test(q);
+      const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|разрешен\w*|допустим\w*|можно\s+(?:взять|брать|набрать)|上限|最多|超修)/i.test(q);
+      const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|сколько\s+кредитов\s+(?:разрешен\w*|допустим\w*|можно\s+(?:взять|брать|набрать))|максимальн\w*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
+      const hasPerSemesterCreditQ = /(1\s*학기|한\s*학기|학기당|학기별|매\s*학기|per\s+semester|a\s+semester|(?:в|за|на)\s+(?:один\s+|одном\s+|1\s+|каждый\s+|каждом\s+)?семестр|每学期)/i.test(q) &&
         /(학점|credits?|кредит|学分)/i.test(q);
-      const isNonLoadQuery = /(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|졸업\s*학점|졸업까지|남은\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|재수강|재이수|대체\s*재이수|total\s+credits\s+to\s+graduat|credits?\s+(?:left|needed|required)\s+to\s+graduat|для\s+выпуска|до\s+выпуска|осталось\s+кредитов|пересда)/i.test(q);
+      const isNonLoadQuery = /(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|졸업\s*학점|졸업까지|남은\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|재수강|재이수|대체\s*재이수|total\s+credits\s+to\s+graduat|credits?\s+(?:left|needed|required)\s+to\s+graduat|для\s+выпуска|до\s+выпуска|к\s+выпуску|всего\s+кредитов|осталось\s+кредитов|пересда)/i.test(q);
       if (((hasLoadContext && hasLoadLimitWord) || hasDirectMaxCreditQ || hasPerSemesterCreditQ) && !isNonLoadQuery) {
         return 'COURSE_LOAD_LIMIT';
       }

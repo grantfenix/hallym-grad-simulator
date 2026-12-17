@@ -118,4 +118,40 @@ assert.strictEqual(rCBelowMethod.grounded, true, 'Q9: must be grounded');
 assert.ok(rCBelowMethod.answer.includes('재이수 및 대체재이수.txt:47-49'), `Q9: must cite 재이수 및 대체재이수.txt:47-49: ${rCBelowMethod.answer}`);
 console.log('[PASS] Q8b & Q9: "의대 학기당 학점"(15~26학점) 및 "성적이 C 이하일 때 재이수 방법"(RETAKE_RULES 47-49) 확인');
 
+// 5. Q8c: 실서비스 보고된 러시아어·한국어 의과대학 학기당 학점 4문항 + 변형 + 경영학과 일반 대조군
+const bizForeignerUser = { major: '경영학과', admissionYear: 2025, studentType: '외국인 유학생', hasDoubleMajor: false };
+const medRegressionCases = [
+  ['ru-1(괄호 의대)', 'Сколько кредитов в семестр на медицинском факультете (의대)?', 'ru'],
+  ['ru-2(разрешено)', 'Сколько кредитов разрешено в семестр на медицинском факультете', 'ru'],
+  ['ru-3(медфак)', 'Сколько кредитов в семестр на медфаке?', 'ru'],
+  ['ko-4(의대는 몇 학점)', '의대는 한 학기에 몇 학점까지 들을 수 있어요?', 'ko'],
+  ['ru-ext(за один семестр)', 'Сколько кредитов за один семестр на медицинском факультете?', 'ru'],
+  ['ru-ext(разрешено брать)', 'Сколько кредитов разрешено брать на медфаке?', 'ru']
+];
+for (const [label, q, expectedLang] of medRegressionCases) {
+  const res = eng.ask(q, { user: bizForeignerUser, courses: [], basket: [] }, { bypassCache: true });
+  assert.strictEqual(res.intent, 'COURSE_LOAD_LIMIT', `Q8c(${label}): expected COURSE_LOAD_LIMIT, got ${res.intent}`);
+  assert.strictEqual(res.lang, expectedLang, `Q8c(${label}): expected lang=${expectedLang}, got ${res.lang}`);
+  assert.strictEqual(res.targetDept, '의학과', `Q8c(${label}): expected targetDept=의학과, got ${res.targetDept}`);
+  assert.strictEqual(res.grounded, true, `Q8c(${label}): must be grounded`);
+  assert.ok(!res.answer.includes('Не удалось подтвердить'), `Q8c(${label}): must not return notFound`);
+  assert.ok(res.sections.headline.includes('15') && res.sections.headline.includes('26'), `Q8c(${label}): headline must include 15 and 26: ${res.sections.headline}`);
+  assert.ok(res.answer.includes('수강신청.txt:40'), `Q8c(${label}): must cite 수강신청.txt:40`);
+}
+
+const rBizGeneralRu = eng.ask('Сколько максимум кредитов можно взять за семестр?', { user: bizForeignerUser, courses: [], basket: [] }, { bypassCache: true });
+assert.strictEqual(rBizGeneralRu.intent, 'COURSE_LOAD_LIMIT', 'Q8c(biz-ru): expected COURSE_LOAD_LIMIT');
+assert.strictEqual(rBizGeneralRu.lang, 'ru', 'Q8c(biz-ru): expected lang=ru');
+assert.strictEqual(rBizGeneralRu.targetDept, '경영학과', 'Q8c(biz-ru): expected targetDept=경영학과');
+assert.strictEqual(rBizGeneralRu.grounded, true, 'Q8c(biz-ru): must be grounded');
+assert.ok(
+  rBizGeneralRu.sections.headline.includes('12') &&
+  rBizGeneralRu.sections.headline.includes('18') &&
+  rBizGeneralRu.sections.headline.includes('3.75') &&
+  rBizGeneralRu.sections.headline.includes('+3') &&
+  !rBizGeneralRu.sections.headline.includes('26'),
+  `Q8c(biz-ru): general business headline must stay 12~18 (+3 at 3.75+), got: ${rBizGeneralRu.sections.headline}`
+);
+console.log('[PASS] Q8c: 러시아어·의대 4문항(+변형) 15~26학점 및 경영학과 일반(12~18/+3) 회귀 검증 완료');
+
 console.log('\nALL PHASE D3 Q6·Q7·Q8 ACCURACY GUARD TESTS PASSED!');
