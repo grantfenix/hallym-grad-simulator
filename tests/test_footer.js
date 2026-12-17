@@ -11,7 +11,7 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const license = fs.readFileSync(licensePath, 'utf8');
 const readme = fs.readFileSync(readmePath, 'utf8');
 
-const targetNotice = '© 2026 유아미 · 한림대학교 경영과인공지능 수업 프로젝트';
+const targetNotice = '© 2026 유아미 · 학생이 개발한 비공식 오픈소스 도구 (Unofficial student-built open-source tool)';
 
 // 1. Check index.html
 console.log('\n--- 1. Check index.html Footers ---');
@@ -60,7 +60,7 @@ const readmeChecks = [
   '130개',
   '1,706',
   '5,162',
-  '80종',
+  '82종',
   '한림대학교 공식 서비스가 아닌',
   'MIT License'
 ];

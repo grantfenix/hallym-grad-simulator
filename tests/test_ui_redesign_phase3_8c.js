@@ -83,7 +83,7 @@ vm.createContext(sandbox);
 vm.runInContext(mainScript, sandbox);
 
 const renderDiagSummaryCard = vm.runInContext('renderDiagSummaryCard', sandbox);
-const user = { studentId: '20250000', name: '유아미', major: '경영학과', admissionYear: 2025, studentType: '재학생', hasDoubleMajor: false };
+const user = { studentId: '20250000', name: '홍길동', major: '경영학과', admissionYear: 2025, studentType: '재학생', hasDoubleMajor: false };
 
 renderDiagSummaryCard({
   confTotal: 34, currTotal: 17, expTotal: 51, remainTotal: 79, reqTotalCredits: 130,

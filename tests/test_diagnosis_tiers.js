@@ -100,7 +100,7 @@ try {
 console.log("\n--- 3. Test renderDiagSummaryCard ---");
 const mockUser = {
   studentId: '20250000',
-  name: '유아미',
+  name: '홍길동',
   major: '경영학과',
   studentType: '재학생',
   admissionYear: 2025,

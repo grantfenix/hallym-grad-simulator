@@ -76,7 +76,7 @@ sandbox.localStorage.getItem = (k) => mockStorage[k] || null;
 
 sandbox.completeLogin({
   studentId: '20250000',
-  name: '유아미',
+  name: '홍길동',
   admissionYear: 2025,
   major: '경영학과',
   studentType: '재학생',

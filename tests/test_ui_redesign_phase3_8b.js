@@ -225,7 +225,7 @@ const validateRegisterInput = vm.runInContext('validateRegisterInput', sandbox);
 const syncSavedStudentId = vm.runInContext('syncSavedStudentId', sandbox);
 const restoreSavedStudentId = vm.runInContext('restoreSavedStudentId', sandbox);
 
-const existingUsers = { '20250000': { studentId: '20250000', name: '유아미' } };
+const existingUsers = { '20250000': { studentId: '20250000', name: '홍길동' } };
 assert.strictEqual(validateRegisterInput({ id: '', name: '홍길동', pw: '1234', pwConfirm: '1234' }, existingUsers).valid, false);
 assert.strictEqual(validateRegisterInput({ id: '20250000', name: '홍길동', pw: '1234', pwConfirm: '1234' }, existingUsers).firstKey, 'id');
 assert.strictEqual(validateRegisterInput({ id: '20259999', name: '', pw: '1234', pwConfirm: '1234' }, existingUsers).firstKey, 'name');

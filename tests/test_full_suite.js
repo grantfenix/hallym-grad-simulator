@@ -196,7 +196,7 @@ async function runTestSuite() {
     recordResult('1-5. 정상 로그인 및 사용자 세션 생성', loginPass);
 
     // 1-6. 학번(20250000) 로그인 및 기이수 과목 로드
-    completeLogin({ studentId: '20250000', name: '유아미', admissionYear: 2025, major: '경영학과', studentType: '재학생' });
+    completeLogin({ studentId: '20250000', name: '홍길동', admissionYear: 2025, major: '경영학과', studentType: '재학생' });
     const realLoginPass = currentUser && currentUser.studentId === '20250000' && activeUserCourses.length >= 20;
     recordResult('1-6. 학번(20250000) 로그인 및 기이수 과목 로드', realLoginPass);
 

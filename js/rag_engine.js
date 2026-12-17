@@ -1276,7 +1276,7 @@
       }
 
       // 3.9 Retake rules (D2-4 & D2b — before LOW_GRADES_CHECK; narrow exclusion to personal low-grade queries)
-      if (/(재수강|재이수|대체\s*재이수|retake|пересда|замен[ауые]\s+предмет|повторн\w*\s+сдач|重修)/i.test(q) &&
+      if (/(재수강|재이수|대체\s*재이수|retake|пересда|замен[ауые]\s+предмет|повторн[а-яё]*\s+сдач|重修)/i.test(q) &&
           /(조건|규정|기준|가능|몇\s*번|횟수|최대|상한|학점|성적|등급|어떻게|변동|차이|제한|되나요|인가요|알려|규칙|방법|절차|방식|신청|rule|policy|limit|max|condition|credit|grade|how\s+many|how\s+to|process|правил|услови|максим|кредит|оценк|сколько\s+раз|можно|как|способ|процедур|规定|条件|几次|最高|怎么)/i.test(q) &&
           !/(내\s*(성적|낮은|재수강|재이수|과목)|제\s*(성적|낮은|과목)|낮은\s*성적|성적.*낮|(F|D)\s*과목.*있|мои\s+низк|у\s+меня.*низк)/i.test(q)) {
         return 'RETAKE_RULES';
@@ -1284,8 +1284,8 @@
 
       // 3.95 Semester course load limit (D2-5 & D2b — 수강신청.txt:39-42; exclude course recommendation & graduation-total queries)
       const hasLoadContext = /(1\s*학기|한\s*학기|학기당|학기별|매\s*학기|수강\s*신청|수강\s*한도|초과\s*신청|초과\s*이수|수강\s*가능\s*학점|credit\s+limit|semester|семестр|лимит\s+кредит|每学期|选课)/i.test(q);
-      const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|разрешен\w*|допустим\w*|можно\s+(?:взять|брать|набрать)|上限|最多|超修)/i.test(q);
-      const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|сколько\s+кредитов\s+(?:разрешен\w*|допустим\w*|можно\s+(?:взять|брать|набрать))|максимальн\w*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
+      const hasLoadLimitWord = /(최대|최저|한도|초과|몇\s*학점|가능\s*학점|신청\s*학점|학점\s*한도|학점\s*제한|limit|max|min|extra|overload|лимит|макс|минимум|разрешен[а-яё]*|допустим[а-яё]*|можно\s+(?:взять|брать|набрать)|上限|最多|超修)/i.test(q);
+      const hasDirectMaxCreditQ = /(최대\s*몇\s*학점|최저\s*몇\s*학점|몇\s*학점까지\s*(들을|수강|신청|가능)|최대\s*학점.*(들을|수강|신청|인가|몇|얼마)|수강\s*가능\s*학점|max(?:imum)?\s+(?:number\s+of\s+)?credits?\s+(?:can\s+i\s+take|to\s+take|per\s+semester)|сколько\s+(?:максимум\s+кредитов|кредитов\s+максимум)|сколько\s+кредитов\s+(?:разрешен[а-яё]*|допустим[а-яё]*|можно\s+(?:взять|брать|набрать))|максимальн[а-яё]*\s+(?:количество\s+)?кредитов|最多.*几学分|最多.*修.*学分)/i.test(q);
       const hasPerSemesterCreditQ = /(1\s*학기|한\s*학기|학기당|학기별|매\s*학기|per\s+semester|a\s+semester|(?:в|за|на)\s+(?:один\s+|одном\s+|1\s+|каждый\s+|каждом\s+)?семестр|每学期)/i.test(q) &&
         /(학점|credits?|кредит|学分)/i.test(q);
       const isNonLoadQuery = /(졸업.*총\s*학점|졸업하려면|총\s*몇\s*학점|졸업\s*학점|졸업까지|남은\s*학점|과목\s*추천|추천해|뭐\s*들어|뭘\s*들어|재수강|재이수|대체\s*재이수|total\s+credits\s+to\s+graduat|credits?\s+(?:left|needed|required)\s+to\s+graduat|для\s+выпуска|до\s+выпуска|к\s+выпуску|всего\s+кредитов|осталось\s+кредитов|пересда)/i.test(q);
@@ -1306,7 +1306,7 @@
       // 4.6 Unconfirmed policy queries (D2 & D2-7 — require info-comm/coding keyword, never standalone 면제)
       if (
         (/(외국인|유학생|foreign|international|иностран|留学生)/i.test(q) && /(정보소통|컴퓨팅사고|창의코딩|coding|computing|информатик|信息沟通)/i.test(q)) ||
-        (/(교양|교양학점|general\s+education|общ)/i.test(q) && /(초과|넘치|남는|타\s*영역|다른\s*영역|일반선택.*인정|이월)/i.test(q))
+        (/(교양|교양학점|general\s+education|общ)/i.test(q) && /(초과|넘치|남는|타\s*영역|다른\s*영역|일반선택.*인정|이월|excess|overflow|избыточ|лишн|сверх|другие\s+област)/i.test(q))
       ) {
         return 'UNCONFIRMED_POLICY';
       }
@@ -1355,10 +1355,10 @@
       }
 
       // 12. Major req / Graduation req
-      if (/전공\s*필수|전필|전공\s*선택|전선|major\s+req|обязательн.*по\s+спец|专业必修|专业选修/i.test(q)) {
+      if (/전공\s*필수|전필|전공\s*선택|전선|major\s+req|обязательн[а-яё]*.*по\s+спец|двойн[а-яё]*\s+специальност|обязательн[а-яё]*\s+предмет.*(?:специальност|факультет)|专业必修|专业选修/i.test(q)) {
         return 'MAJOR_REQ';
       }
-      if (/총\s*학점|총학점|졸업.*학점|졸업\s*요건|졸업\s*기준|졸업\s*조건|졸업사정|graduation\s+req|total\s+credits|credits\s+to\s+graduat|требовани.*выпуск|сколько\s+кредитов\s+нужно|毕业要求|毕业.*学分|总学分/i.test(q)) {
+      if (/총\s*학점|총학점|졸업.*학점|졸업\s*요건|졸업\s*기준|졸업\s*조건|졸업사정|graduation\s+req|total\s+credits|credits\s+to\s+graduat|требовани.*выпуск|сколько\s+(?:всего\s+)?кредитов\s+(?:нужно|требуется)|кредитов\s+для\s+выпуска|毕业要求|毕业.*学分|总学分/i.test(q)) {
         return 'GRADUATION_REQ';
       }
 

@@ -220,7 +220,7 @@ if (global.parsedCourseItems.length !== beforeLen) {
 // Pre-save review gate check
 let lastAlertMsg = '';
 global.alert = (m) => { lastAlertMsg = m; };
-global.currentUser = { studentId: '20250000', name: '유아미', major: '경영학과' };
+global.currentUser = { studentId: '20250000', name: '홍길동', major: '경영학과' };
 const chkEl = mockDom.getElementById('pdf-review-confirmed');
 chkEl.type = 'checkbox';
 chkEl.checked = false;
@@ -238,7 +238,7 @@ const noisyOcrText = [
   '원본확인번호: 9876-5432-1098',
   '문서번호: HALLYM-2026-00112',
   '2026-11-30',
-  '학번: 20250000 성명: 유아미',
+  '학번: 20250000 성명: 홍길동',
   '2025학년도 2학기',
   '마케팅원론 3.0 B+',
   '회계원리3.0Bt',

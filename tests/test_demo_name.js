@@ -68,7 +68,7 @@ console.log('[PASS] 1. 데모 계정·데모 로그인 버튼·하드코딩 비�
 // 2. Profile display on login for user 20250000
 const user20250000 = {
   studentId: '20250000',
-  name: '유아미',
+  name: '홍길동',
   password: sandbox.sha256('oldPass123'),
   admissionYear: 2025,
   major: '경영학과',
@@ -76,8 +76,8 @@ const user20250000 = {
 };
 mockStorage['hallym_users'] = JSON.stringify({ '20250000': user20250000 });
 sandbox.completeLogin(user20250000);
-assert(mockElements['profile-display-text'].innerHTML.includes('유아미 · 경영학과'), 'Profile header must display 유아미 · 경영학과');
-assert(mockElements['profile-display-text'].innerHTML.includes('유아미'), 'Profile header must display 유아미');
+assert(mockElements['profile-display-text'].innerHTML.includes('홍길동 · 경영학과'), 'Profile header must display 홍길동 · 경영학과');
+assert(mockElements['profile-display-text'].innerHTML.includes('홍길동'), 'Profile header must display 홍길동');
 console.log('[PASS] 2. 학번(20250000) 로그인 프로필 표시 확인');
 
 // 3. Password change validation & local browser storage update

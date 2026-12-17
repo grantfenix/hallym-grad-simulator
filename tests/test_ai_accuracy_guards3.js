@@ -154,4 +154,23 @@ assert.ok(
 );
 console.log('[PASS] Q8c: 러시아어·의대 4문항(+변형) 15~26학점 및 경영학과 일반(12~18/+3) 회귀 검증 완료');
 
+// 6. Q1-ru, Q2-ru, Q14-ru: 러시아어 골든 질문 회귀 검증
+const rQ1Ru = eng.ask('Сколько всего кредитов нужно для выпуска?', { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+assert.strictEqual(rQ1Ru.intent, 'GRADUATION_REQ', `Q1-ru: expected GRADUATION_REQ, got ${rQ1Ru.intent}`);
+assert.strictEqual(rQ1Ru.lang, 'ru');
+assert.strictEqual(rQ1Ru.grounded, true, 'Q1-ru: must be grounded');
+assert.ok(rQ1Ru.answer.includes('130'), `Q1-ru: must include 130 credits: ${rQ1Ru.answer}`);
+
+const rQ2Ru = eng.ask('Какие обязательные предметы и требования по двойной специальности на факультете менеджмента?', { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+assert.strictEqual(rQ2Ru.intent, 'MAJOR_REQ', `Q2-ru: expected MAJOR_REQ, got ${rQ2Ru.intent}`);
+assert.strictEqual(rQ2Ru.lang, 'ru');
+assert.strictEqual(rQ2Ru.targetDept, '경영학과', `Q2-ru: expected 경영학과, got ${rQ2Ru.targetDept}`);
+assert.strictEqual(rQ2Ru.grounded, true, 'Q2-ru: must be grounded');
+
+const rQ14Ru = eng.ask('Засчитываются ли избыточные кредиты 교양 в другие области?', { user: baseUser, courses: [], basket: [] }, { bypassCache: true });
+assert.strictEqual(rQ14Ru.intent, 'UNCONFIRMED_POLICY', `Q14-ru: expected UNCONFIRMED_POLICY, got ${rQ14Ru.intent}`);
+assert.strictEqual(rQ14Ru.lang, 'ru');
+assert.strictEqual(rQ14Ru.grounded, false, 'Q14-ru: unconfirmed policy must keep grounded=false');
+console.log('[PASS] Q1-ru·Q2-ru·Q14-ru 러시아어 골든 질문 회귀 검증 완료');
+
 console.log('\nALL PHASE D3 Q6·Q7·Q8 ACCURACY GUARD TESTS PASSED!');

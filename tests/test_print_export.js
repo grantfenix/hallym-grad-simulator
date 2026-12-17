@@ -119,7 +119,7 @@ try {
 // Test printGraduationReport
 global.currentUser = {
   studentId: '20250000',
-  name: '유아미',
+  name: '홍길동',
   major: '경영학과',
   studentType: '재학생',
   admissionYear: 2025
@@ -153,7 +153,7 @@ if (!pDate.textContent || pDate.textContent === '-') {
 }
 console.log(`[PASS] Print date populated: ${pDate.textContent}`);
 
-if (pId.textContent !== '20250000' || pName.textContent !== '유아미' || pMajor.textContent !== '경영학과') {
+if (pId.textContent !== '20250000' || pName.textContent !== '홍길동' || pMajor.textContent !== '경영학과') {
   console.error(`[FAIL] Student info mismatch: id=${pId.textContent}, name=${pName.textContent}, major=${pMajor.textContent}`);
   process.exit(1);
 }
