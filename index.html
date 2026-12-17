@@ -11242,113 +11242,6 @@
       };
     }
 
-    /**
-     * AI 보조 파싱 (Gemini 또는 OpenAI API를 통한 정밀 추출)
-     */
-    const EXTERNAL_AI_ENABLED = false;
-
-    async function parseTranscriptWithAi(rawText, apiKey, provider = 'gemini') {
-      if (!EXTERNAL_AI_ENABLED) {
-        throw new Error('외부 AI API 호출이 비활성화되어 있습니다.');
-      }
-      if (!apiKey) {
-        throw new Error('AI API 키가 필요합니다.');
-      }
-
-      const prompt = `한림대학교 성적증명서 텍스트에서 이수한 모든 교과목 목록을 순수 JSON 배열로 파싱해주세요.
-각 객체 속성:
-- code: 과목코드 또는 학수번호 (문자열, 없으면 "")
-- title: 교과목명 (문자열)
-- semester: 이수학기 (예: "2025-1", "2026-1", "2026-2")
-- cat: 이수구분 (예: "전필", "전선", "교필", "교선", "일선")
-- credits: 학점 (숫자, 1, 2, 3 등)
-- grade: 성적 (예: "A+", "A0", "B+", "B0", "P", "수강중")
-
-반드시 마크다운 포맷(백틱 등) 없이 순수 JSON 배열만 응답하세요.
-텍스트 원문:
-${rawText}`;
-
-      if (provider === 'gemini') {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(`Gemini API 오류 (${res.status}): ${err.error?.message || res.statusText}`);
-        }
-        const data = await res.json();
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const rawList = JSON.parse(text.replace(/```json/g, '').replace(/```/g, '').trim());
-
-        return {
-          success: Array.isArray(rawList) && rawList.length > 0,
-          courses: rawList.map((item, idx) => ({
-            id: `ai_parsed_${idx + 1}`,
-            code: item.code || '',
-            title: item.title || '',
-            semester: item.semester || '기타',
-            cat: classifyCategory(item.cat, item.title, currentUser?.major || '경영학과', currentUser?.studentType || '재학생'),
-            catRaw: item.cat || '',
-            credits: parseInt(item.credits, 10) || 3,
-            grade: normalizeGrade(item.grade),
-            confidence: 'high',
-            source: 'ai',
-            needsReview: false
-          })),
-          count: rawList.length,
-          highConfidenceCount: rawList.length,
-          reviewCount: 0
-        };
-      } else {
-        const url = 'https://api.openai.com/v1/chat/completions';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: [{ role: 'user', content: prompt }],
-            response_format: { type: 'json_object' }
-          })
-        });
-        if (!res.ok) {
-          throw new Error(`OpenAI API 오류 (${res.status}): ${res.statusText}`);
-        }
-        const data = await res.json();
-        const reply = data.choices?.[0]?.message?.content || '{}';
-        const parsed = JSON.parse(reply);
-        const rawList = Array.isArray(parsed) ? parsed : (parsed.courses || parsed.items || []);
-
-        return {
-          success: Array.isArray(rawList) && rawList.length > 0,
-          courses: rawList.map((item, idx) => ({
-            id: `ai_parsed_${idx + 1}`,
-            code: item.code || '',
-            title: item.title || '',
-            semester: item.semester || '기타',
-            cat: classifyCategory(item.cat, item.title, currentUser?.major || '경영학과', currentUser?.studentType || '재학생'),
-            catRaw: item.cat || '',
-            credits: parseInt(item.credits, 10) || 3,
-            grade: normalizeGrade(item.grade),
-            confidence: 'high',
-            source: 'ai',
-            needsReview: false
-          })),
-          count: rawList.length,
-          highConfidenceCount: rawList.length,
-          reviewCount: 0
-        };
-      }
-    }
-
     window.extractTextFromPdf = extractTextFromPdf;
     window.renderPdfPageToCanvas = renderPdfPageToCanvas;
     window.performOcrOnPdf = performOcrOnPdf;
@@ -11358,7 +11251,6 @@ ${rawText}`;
     window.classifyCategory = classifyCategory;
     window.findMatchingCourse = findMatchingCourse;
     window.parseTranscriptText = parseTranscriptText;
-    window.parseTranscriptWithAi = parseTranscriptWithAi;
 
     /* =========================================================================
        4.5 GE (교양) 6대 영역 규칙 기반 세부 진단 엔진
