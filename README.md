@@ -122,6 +122,18 @@ python scripts/verify_rag_index.py
 
 ---
 
+## ⚖️ 데이터 및 출처 고지 (Data & Source Notice)
+
+- **적용 범위:** [MIT License](LICENSE)는 이 저장소의 소스 코드에 적용됩니다.  
+  The [MIT License](LICENSE) applies to the source code in this repository.
+- **색인 데이터 권리:** `data/rag_index.*`에는 검색 기능 제공을 위해 한림대학교 학사 문서에서 발췌한 문단이 포함되어 있으며, 해당 원본 문서 및 발췌 문단의 권리는 한림대학교에 있고 MIT 라이선스의 대상이 아닙니다.  
+  `data/rag_index.*` contains excerpted paragraphs from Hallym University academic documents for local search purposes; rights to those documents remain with Hallym University and are not covered by the MIT License.
+- **삭제 및 비공개 조치:** 한림대학교의 요청이 있으면 해당 발췌 데이터를 즉시 삭제하거나 저장소를 비공개로 전환합니다.  
+  Upon request by Hallym University, the excerpted data will be promptly removed or the repository will be made private.
+- **문의 (Contact):** `q.grantfenix@gmail.com`
+
+---
+
 ## 📄 라이선스 및 저작권
 
 - **저작권자: 유아미** · © 2026 유아미 · 학생이 개발한 비공식 오픈소스 도구 (Unofficial student-built open-source tool)
