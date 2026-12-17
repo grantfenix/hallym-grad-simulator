@@ -149,6 +149,133 @@ OCR_FALLBACK_MAP = {
     ],
 }
 
+# Exact whitelist of 120 approved information/ files (42 TXT + 78 PDF; 113 existing + 7 newly approved)
+WHITELIST_TXT = [
+    "information/Hi FIVE 전공교육과정.txt",
+    "information/각 행정실 연락처.txt",
+    "information/개설강좌조회.txt",
+    "information/경영대학.txt",
+    "information/나노디그리 소개.txt",
+    "information/대학 전체.txt",
+    "information/모듈형 전공트랙 소개.txt",
+    "information/모듈형 전공트랙 운영 현황.txt",
+    "information/성적.txt",
+    "information/수강신청.txt",
+    "information/수료.txt",
+    "information/자기설계융합전공.txt",
+    "information/재이수 및 대체재이수.txt",
+    "information/졸업.txt",
+    "information/졸업사정 기준.txt",
+    "information/타대학 학점인정 및 교류.txt",
+    "information/학과(전공)별 경력개발 로드맵.txt",
+    "information/학과별_졸업기준/졸업기준_경영학과.txt",
+    "information/학과별_졸업기준/졸업기준_경제학과.txt",
+    "information/학과별_졸업기준/졸업기준_광고홍보학과.txt",
+    "information/학과별_졸업기준/졸업기준_국어국문학전공.txt",
+    "information/학과별_졸업기준/졸업기준_금융재무학과.txt",
+    "information/학과별_졸업기준/졸업기준_데이터사이언스학부.txt",
+    "information/학과별_졸업기준/졸업기준_러시아어학과.txt",
+    "information/학과별_졸업기준/졸업기준_미디어스쿨.txt",
+    "information/학과별_졸업기준/졸업기준_반도체·디스플레이스쿨.txt",
+    "information/학과별_졸업기준/졸업기준_법학과.txt",
+    "information/학과별_졸업기준/졸업기준_사회복지학부.txt",
+    "information/학과별_졸업기준/졸업기준_사회학과.txt",
+    "information/학과별_졸업기준/졸업기준_심리학과.txt",
+    "information/학과별_졸업기준/졸업기준_영어영문학과.txt",
+    "information/학과별_졸업기준/졸업기준_융합과학수사학과.txt",
+    "information/학과별_졸업기준/졸업기준_인공지능융합학부.txt",
+    "information/학과별_졸업기준/졸업기준_인문콘텐츠융합전공.txt",
+    "information/학과별_졸업기준/졸업기준_일본어학과.txt",
+    "information/학과별_졸업기준/졸업기준_일송자유교양대학 자유교양전공.txt",
+    "information/학과별_졸업기준/졸업기준_정치행정학과.txt",
+    "information/학과별_졸업기준/졸업기준_체육학과.txt",
+    "information/학과별_졸업기준/졸업기준_화학과.txt",
+    "information/학번별 교양 졸업 기준.txt",
+    "information/학석사연계.txt",
+    "information/학점대체인증.txt",
+]
+
+WHITELIST_PDF = [
+    "information/2024학년도 이전_간호학과.pdf",
+    "information/2024학년도 이후_간호학과.pdf",
+    "information/2026학년도 이후_간호학과.pdf",
+    "information/26년 한림대학교_글로벌융합대학_글로컬MICE학과_리플릿_단면.pdf",
+    "information/26년 한림대학교_의생명과학대학_바이오메디컬학과_리플릿_단면.pdf",
+    "information/26년 한림대학교_의생명과학대학_생명과학과_리플릿_단면.pdf",
+    "information/26년 한림대학교_의생명과학대학_식품영양학과_리플릿_단면.pdf",
+    "information/26년 한림대학교_정보과학대학_데이터사이언스학부_리플릿_단면.pdf",
+    "information/26년 한림대학교_정보과학대학_인공지능컴퓨팅학부_리플릿_단면.pdf",
+    "information/[한림대학교] 2026학년도 대학안내책자.pdf",
+    "information/교과목 이수체계도_인공지능융합학부.pdf",
+    "information/글로벌융합대학 졸업기준(전체 학과,전공).pdf",
+    "information/복수전공 안내_경제학과.pdf",
+    "information/복수전공.pdf",
+    "information/소속변경.pdf",
+    "information/외국인 유학생 졸업인증 운영 지침.pdf",
+    "information/인문학부_국어국문학전공.pdf",
+    "information/자퇴 및 제적.pdf",
+    "information/장애학생지원.pdf",
+    "information/재입학.pdf",
+    "information/전공배정.pdf",
+    "information/졸업기준_영어영문학과.pdf",
+    "information/편입학.pdf",
+    "information/학과별_졸업기준/간호학과.pdf",
+    "information/학과별_졸업기준/경영학과.pdf",
+    "information/학과별_졸업기준/경제학과.pdf",
+    "information/학과별_졸업기준/광고홍보학과.pdf",
+    "information/학과별_졸업기준/글로벌비즈니스전공.pdf",
+    "information/학과별_졸업기준/금융재무학과.pdf",
+    "information/학과별_졸업기준/데이터사이언스학부_디지털금융정보전공.pdf",
+    "information/학과별_졸업기준/데이터사이언스학부_임상의학통계전공.pdf",
+    "information/학과별_졸업기준/러시아학과.pdf",
+    "information/학과별_졸업기준/미디어스쿨.pdf",
+    "information/학과별_졸업기준/미래융합스쿨_글로벌협력전공.pdf",
+    "information/학과별_졸업기준/미래융합스쿨_융합관광경영전공.pdf",
+    "information/학과별_졸업기준/미래융합스쿨_융합신소재공학전공.pdf",
+    "information/학과별_졸업기준/미래융합스쿨_의약신소재전공.pdf",
+    "information/학과별_졸업기준/바이오메디컬학과.pdf",
+    "information/학과별_졸업기준/반도체·디스플레이스쿨_디스플레이전공.pdf",
+    "information/학과별_졸업기준/반도체·디스플레이스쿨_반도체전공.pdf",
+    "information/학과별_졸업기준/법학과.pdf",
+    "information/학과별_졸업기준/사회복지학부.pdf",
+    "information/학과별_졸업기준/사회학과.pdf",
+    "information/학과별_졸업기준/생명과학과.pdf",
+    "information/학과별_졸업기준/소프트웨어학부_빅데이터전공.pdf",
+    "information/학과별_졸업기준/소프트웨어학부_스마트IoT전공.pdf",
+    "information/학과별_졸업기준/소프트웨어학부_콘텐츠IT전공.pdf",
+    "information/학과별_졸업기준/식품영양학과.pdf",
+    "information/학과별_졸업기준/심리학과.pdf",
+    "information/학과별_졸업기준/언어청각학부_언어병리학전공.pdf",
+    "information/학과별_졸업기준/언어청각학부_청각학전공.pdf",
+    "information/학과별_졸업기준/영어영문학과.pdf",
+    "information/학과별_졸업기준/융합과학수사학과.pdf",
+    "information/학과별_졸업기준/인공지능융합학부_AI기술경영융합전공.pdf",
+    "information/학과별_졸업기준/인공지능융합학부_AI로봇융합전공.pdf",
+    "information/학과별_졸업기준/인공지능융합학부_AI의료융합전공.pdf",
+    "information/학과별_졸업기준/인문학부_사학전공.pdf",
+    "information/학과별_졸업기준/인문학부_철학전공.pdf",
+    "information/학과별_졸업기준/일본학과.pdf",
+    "information/학과별_졸업기준/정보법과학전공.pdf",
+    "information/학과별_졸업기준/정치행정학과.pdf",
+    "information/학과별_졸업기준/졸업기준_소프트웨어학부.pdf",
+    "information/학과별_졸업기준/중국학과.pdf",
+    "information/학과별_졸업기준/체육학과.pdf",
+    "information/학과별_졸업기준/학과(전공)별 경력개발 로드맵_의학과.pdf",
+    "information/학과별_졸업기준/화학과.pdf",
+    "information/학과별_졸업기준/환경생명공학과.pdf",
+    "information/학번별 전공필수 과목.pdf",
+    "information/한림대학교_2027학과소개서_단면(최종).pdf",
+    "information/한림대학교_간호대학.pdf",
+    "information/한림대학교_자연과학대학_바이오메디컬학과.pdf",
+    "information/한림대학교_자연과학대학_언어병리학.pdf",
+    "information/한림대학교_자연과학대학_자율전공.pdf",
+    "information/한림대학교_자연과학대학_청각학전공.pdf",
+    "information/한림대학교_자연과학대학_체육학과.pdf",
+    "information/한림대학교_자연과학대학_화학과.pdf",
+    "information/한림대학교_자연과학대학_환경생명공학과.pdf",
+    "information/휴학 및 복학.pdf",
+]
+
 # Phase 3-5f: Non-relevant files excluded from RAG index (original files in information/ are preserved)
 NON_RELEVANT_EXCLUSION_RULES = {
     # 사설(비공식) 자료
@@ -1088,43 +1215,86 @@ def main():
     pdf_counter = [0]
     json_counter = [0]
 
-    # 1. Process TXT files in information/ (applying non-relevant exclusion rules)
+    # Load existing chunks once so any whitelisted source absent on disk (e.g., 나노디그리 소개.txt) can be carried over
+    existing_chunks_by_source = {}
+    if os.path.isfile(OUT_JSON):
+        with open(OUT_JSON, "r", encoding="utf-8") as ef:
+            prev_idx = json.load(ef)
+        for ch in prev_idx.get("chunks", []):
+            existing_chunks_by_source.setdefault(ch.get("source", ""), []).append(dict(ch))
+
+    # 1. Process ONLY whitelisted TXT files in information/ (no auto-scanning into index)
+    whitelist_txt_set = set(WHITELIST_TXT)
+    whitelist_pdf_set = set(WHITELIST_PDF)
+
+    txt_items = []
+    for rel in sorted(WHITELIST_TXT):
+        tf = os.path.join(ROOT_DIR, *rel.split("/"))
+        if os.path.isfile(tf):
+            txt_items.append(("file", rel, tf))
+        elif rel in existing_chunks_by_source:
+            txt_items.append(("carry", rel, None))
+        else:
+            raise FileNotFoundError(f"Whitelisted TXT missing: {tf}")
+
     all_txt_files = sorted(glob.glob(os.path.join(INFO_DIR, "**", "*.txt"), recursive=True))
-    txt_files = []
     for tf in all_txt_files:
         rel = rel_posix(tf)
-        excl = check_non_relevant_exclusion(rel)
-        if excl:
-            category, reason = excl
+        if rel not in whitelist_txt_set:
+            excl = check_non_relevant_exclusion(rel)
+            category, reason = excl if excl else ("미허용", "허용 목록(120종) 외 자료 제외")
             excluded_non_relevant_files.append({
                 "file": rel,
                 "type": "txt",
                 "category": category,
                 "reason": reason,
             })
-        else:
-            txt_files.append(tf)
 
     print(
-        f"[1/3] Processing {len(txt_files)} TXT files "
-        f"(excluded {len(all_txt_files) - len(txt_files)} non-relevant)..."
+        f"[1/3] Processing {len(txt_items)} whitelisted TXT files "
+        f"(excluded {max(0, len(all_txt_files) - sum(1 for k, _, _ in txt_items if k == 'file'))} non-whitelisted)..."
     )
-    for tf in txt_files:
-        ch, sm = process_txt_file(tf, txt_counter)
-        all_chunks.extend(ch)
-        sources_meta.append(sm)
+    txt_files = [x for x in txt_items]
+    for kind, rel, tf in txt_items:
+        if kind == "file":
+            ch, sm = process_txt_file(tf, txt_counter)
+            all_chunks.extend(ch)
+            sources_meta.append(sm)
+        else:
+            carried = existing_chunks_by_source[rel]
+            for c in carried:
+                txt_counter[0] += 1
+                c["id"] = f"txt_{txt_counter[0]:04d}"
+                all_chunks.append(c)
+            sources_meta.append({
+                "file": rel,
+                "type": "txt",
+                "status": "carried_over",
+                "chunks": len(carried),
+                "dept": infer_dept_from_filename(rel),
+            })
 
-    # 2. Process PDF files in information/ (applying non-relevant exclusions + SHA-256 dedup)
-    # Prefer information/학과별_졸업기준/ as canonical when identical PDF exists in root
-    all_pdf_files = sorted(
-        glob.glob(os.path.join(INFO_DIR, "**", "*.pdf"), recursive=True),
-        key=lambda p: (0 if "학과별_졸업기준/" in rel_posix(p) else 1, rel_posix(p)),
-    )
+    # 2. Process ONLY whitelisted PDF files in information/
     pdf_files = []
-    seen_pdf_hashes = {}
+    whitelisted_pdf_hashes = {}
+    for rel in sorted(WHITELIST_PDF):
+        pf = os.path.join(ROOT_DIR, *rel.split("/"))
+        if not os.path.isfile(pf):
+            raise FileNotFoundError(f"Whitelisted PDF missing: {pf}")
+        pdf_files.append(pf)
+        whitelisted_pdf_hashes[file_sha256(pf)] = rel
+
+    all_pdf_files = sorted(glob.glob(os.path.join(INFO_DIR, "**", "*.pdf"), recursive=True))
     pdf_non_relevant_count = 0
     for pf in all_pdf_files:
         rel = rel_posix(pf)
+        if rel in whitelist_pdf_set:
+            continue
+        if os.path.basename(rel) in OCR_FALLBACK_MAP:
+            _, _, excl_ocr = process_pdf_file(pf, [0])
+            if excl_ocr:
+                excluded_ocr_pdfs.append(excl_ocr)
+            continue
         excl = check_non_relevant_exclusion(rel)
         if excl:
             category, reason = excl
@@ -1137,23 +1307,26 @@ def main():
             })
             continue
         digest = file_sha256(pf)
-        if digest in seen_pdf_hashes:
+        if digest in whitelisted_pdf_hashes:
             excluded_duplicate_pdfs.append({
                 "file": rel,
-                "canonical_file": seen_pdf_hashes[digest],
+                "canonical_file": whitelisted_pdf_hashes[digest],
                 "sha256": digest[:16],
                 "reason": "중복 PDF 제외(SHA-256 동일)",
             })
-            continue
-        seen_pdf_hashes[digest] = rel
-        pdf_files.append(pf)
+        else:
+            pdf_non_relevant_count += 1
+            excluded_non_relevant_files.append({
+                "file": rel,
+                "type": "pdf",
+                "category": "미허용",
+                "reason": "허용 목록(120종) 외 자료 제외",
+            })
 
-    # Sort active PDFs deterministically by relative path for clean chunk ordering
-    pdf_files.sort(key=rel_posix)
     print(
-        f"[2/3] Processing {len(pdf_files)} PDF files "
+        f"[2/3] Processing {len(pdf_files)} whitelisted PDF files "
         f"(excluded {len(excluded_duplicate_pdfs)} duplicates, "
-        f"{pdf_non_relevant_count} non-relevant)..."
+        f"{pdf_non_relevant_count} non-whitelisted)..."
     )
     for idx, pf in enumerate(pdf_files, 1):
         ch, sm, excl = process_pdf_file(pf, pdf_counter)

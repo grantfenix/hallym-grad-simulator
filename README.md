@@ -4,7 +4,7 @@
 Hallym University graduation requirement and course-planning simulator for students.
 
 > **"포털은 시간표를 시뮬레이션합니다. 우리는 졸업을 시뮬레이션합니다."**  
-> **한림대학교(한림대, Hallym University)** 전 계열(**13개 단과대·스쿨 38개 전공 · 130개 공식 트랙 · 1,706개 과목 DB · 5,162개 RAG 청크**)의 **졸업요건(graduation requirements)** 점검과 **수강 바구니** 기반 **수강 계획(course planning)**을 지원하는 클라이언트 전용(Client-side) **졸업 시뮬레이터** 웹 애플리케이션입니다.
+> **한림대학교(한림대, Hallym University)** 전 계열(**13개 단과대·스쿨 38개 전공 · 130개 공식 트랙 · 1,706개 과목 DB · 5,223개 RAG 청크**)의 **졸업요건(graduation requirements)** 점검과 **수강 바구니** 기반 **수강 계획(course planning)**을 지원하는 클라이언트 전용(Client-side) **졸업 시뮬레이터** 웹 애플리케이션입니다.
 
 > ⚠️ **면책 조항 (Disclaimer)**  
 > 본 프로젝트는 **한림대학교 공식 서비스가 아닌, 학생이 개발한 비공식 오픈소스 도구**(Unofficial open-source tool developed by a student)입니다.  
@@ -30,7 +30,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 | **지원 전공 수** | **38개** | 일반 130학점(36) + 간호대학(1) + 의과대학(1) |
 | **공식 트랙·이수안내** | **130개** | 경영학과 6대 트랙 + `data/tracks.json` 37개 전공 124개 |
 | **내장 교과목 DB** | **1,706과목** | 공식 6자리 과목코드·학점 정합성 검증 |
-| **로컬 RAG 인덱스** | **5,162청크** | `v1.2.0` (`js/rag_engine.js?v=20261217a`, TXT 42 + PDF 71 + JSON 4 = 117개 출처, 약 6.11 MB) |
+| **로컬 RAG 인덱스** | **5,223청크** | `v1.2.0` (`js/rag_engine.js?v=20261217a`, TXT 42 + PDF 78 + JSON 4 = 124개 출처, 약 6.19 MB) |
 | **자동화 테스트** | **82종 PASS** | `node tests/run_all.js` (`82 passed, 0 failed`) |
 | **마지막 업데이트** | **2026-12-17** | RAG `v1.2.0` (`js/rag_engine.js?v=20261217a`) · 테스트 82종 통과 기준 |
 
@@ -69,7 +69,7 @@ Hallym University graduation requirement and course-planning simulator for stude
    - **CSV(UTF-8 BOM)**, **JSON 스냅샷**, **TXT 상담요약서** 로컬 다운로드 지원.
    - **학번·성명 개인정보 마스킹 기본 ON**, 파일명에 학번·성명 미포함(`hallym_grad_{전공}_{날짜}.{ext}`).
 4. **로컬 하이브리드 RAG AI 학사 도우미 (KO · EN · RU · ZH)**
-   - 외부 LLM API 없이 브라우저 내에서 **5,162개 공식 청크**를 검색해 채팅형 말풍선 UI로 답변 및 원문 출처 칩·접이식 인용 제공.
+   - 외부 LLM API 없이 브라우저 내에서 **5,223개 공식 청크**를 검색해 채팅형 말풍선 UI로 답변 및 원문 출처 칩·접이식 인용 제공.
 5. **실시간 수강 바구니 시뮬레이터 & 모바일 360px / Android Chrome 최적화**
    - 재이수(최대 A0·중복 미인정)·수강 한도(일반 18학점 / 의학과 26학점) 자동 경고, 성적표 PDF/OCR 업로드.
    - 4열 언더라인 탭, 44px 터치 영역, `safe-area-inset-bottom`, `dvh` 모달, `localStorage` 손상 복구 가드레일.
@@ -98,7 +98,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 | `data/gyoyang_rules.json` / `.js` | 일반·간호·의학·유학생 교양 6대 영역 기준 |
 | `data/tracks.json` / `.js` | 37개 전공 124개 트랙 (+ 경영학과 6대 트랙 = 130개) |
 | `data/courses.json` / `.js` | 1,706개 한림대 교과목 DB |
-| `data/rag_index.js`, `js/rag_engine.js` | 5,162청크 로컬 RAG 인덱스 및 검색·응답 엔진 |
+| `data/rag_index.js`, `js/rag_engine.js` | 5,223청크 로컬 RAG 인덱스 및 검색·응답 엔진 |
 | `tests/` | 82개 자동화 회귀·무결성·RAG·UI·학과별 전용 테스트 |
 
 ---

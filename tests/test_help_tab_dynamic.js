@@ -176,7 +176,7 @@ const helpStructureChecks = [
   'min-height: 44px;',
   '38개 전공',
   '130개',
-  '5,162'
+  '5,223'
 ];
 for (const token of helpStructureChecks) {
   if (!htmlContent.includes(token)) {
