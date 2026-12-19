@@ -4432,8 +4432,8 @@
       <!-- FORM 1: 로그인 -->
       <form id="form-login" onsubmit="handleLogin(event)">
         <div class="auth-field">
-          <label class="auth-label" for="login-id">학번 (아이디)</label>
-          <input type="text" id="login-id" class="input" style="width: 100%;" placeholder="예: 20250000" autocomplete="username" inputmode="numeric" pattern="[0-9]*" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();const p=document.getElementById('login-pw');if(p)p.focus();}" />
+          <label class="auth-label" for="login-id">학번 또는 닉네임 (아이디)</label>
+          <input type="text" id="login-id" class="input" style="width: 100%;" placeholder="예: 20250000" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();const p=document.getElementById('login-pw');if(p)p.focus();}" />
         </div>
         <div class="auth-field">
           <label class="auth-label" for="login-pw">비밀번호</label>
@@ -4441,19 +4441,29 @@
         </div>
         <label for="login-remember-id" class="auth-remember-row">
           <input type="checkbox" id="login-remember-id" onchange="handleRememberIdToggle(this.checked)" />
-          <span>학번 저장 (동의 시 이 브라우저에 학번만 저장)</span>
+          <span>학번·닉네임 저장 (동의 시 이 브라우저에 아이디만 저장)</span>
         </label>
         <button id="btn-login-submit" type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
           <span>로그인</span>
         </button>
+        <div style="text-align: center; margin-top: 0.65rem;">
+          <button type="button" id="btn-forgot-pw" class="btn-link-subtle" style="background: none; border: none; color: var(--primary); font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0.25rem 0.5rem;" onclick="openForgotPasswordModal()">비밀번호를 잊으셨나요?</button>
+        </div>
       </form>
 
       <!-- FORM 2: 회원가입 -->
       <form id="form-register" style="display: none;" onsubmit="handleRegister(event)" novalidate>
         <div class="auth-field">
-          <label class="auth-label" for="reg-id">1. 학번 (아이디) <span style="color: var(--danger);">*</span></label>
-          <input type="text" id="reg-id" class="input" style="width: 100%;" placeholder="숫자 4~10자리 입력 (예: 20251234)" autocomplete="username" inputmode="numeric" oninput="handleRegIdInput(this.value); validateRegisterLive();" />
-          <div class="auth-hint">한림대학교 학번을 입력하세요. (앞 4자리 입력 시 입학연도 자동 선택)</div>
+          <label class="auth-label">1. 로그인 아이디 방식 <span style="color: var(--danger);">*</span></label>
+          <div class="auth-segmented" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem;">
+            <div id="seg-idtype-student" class="auth-seg-item active" onclick="selectRegisterIdType('studentId')">학번</div>
+            <div id="seg-idtype-nickname" class="auth-seg-item" onclick="selectRegisterIdType('nickname')">닉네임</div>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="reg-id"><span id="reg-id-label-text">학번 (아이디)</span> <span style="color: var(--danger);">*</span></label>
+          <input type="text" id="reg-id" class="input" style="width: 100%;" placeholder="숫자 4~10자리 입력 (예: 20251234)" autocomplete="username" inputmode="numeric" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="handleRegIdInput(this.value); validateRegisterLive();" />
+          <div id="reg-id-hint" class="auth-hint">한림대학교 학번을 입력하세요. (이메일 사용 불가 · 앞 4자리 입력 시 입학연도 자동 선택)</div>
           <div id="reg-id-feedback" class="auth-field-feedback" aria-live="polite"></div>
         </div>
 
@@ -4635,6 +4645,101 @@
           <button id="btn-pw-change-submit" type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.5rem 1.15rem; font-weight: 700;">비밀번호 변경</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Recovery Code Modal (복구 코드 1회 표시 · 복사 · 다운로드 · 저장 확인) -->
+  <div id="recovery-code-modal" class="modal-backdrop no-print" style="display: none; z-index: 3050;" role="dialog" aria-modal="true" aria-labelledby="recovery-code-modal-title">
+    <div class="modal-window" style="max-width: 440px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div id="recovery-code-modal-title" class="modal-title" style="font-size: 1.02rem;">복구 코드 발급 (1회 표시)</div>
+        <button type="button" class="modal-close-btn" onclick="cancelRecoveryCodeModal()" aria-label="복구 코드 창 닫기">✕</button>
+      </div>
+      <div style="padding: 1.2rem 1.4rem 1.4rem;">
+        <div style="font-size: 0.82rem; color: var(--gray-700); line-height: 1.5; margin-bottom: 0.85rem;">
+          이 코드는 지금 <strong>한 번만 표시</strong>되며, 브라우저에는 해시 값으로만 저장됩니다.
+          복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+        </div>
+        <div id="recovery-code-display" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.12em; text-align: center; padding: 0.9rem 0.75rem; background: #f8fafc; border: 1.5px dashed #3b82f6; border-radius: 10px; color: #0f172a; user-select: all; margin-bottom: 0.75rem;"></div>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.95rem;">
+          <button id="btn-copy-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 40px; font-size: 0.84rem;" onclick="copyRecoveryCode()">복사</button>
+          <button id="btn-download-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 40px; font-size: 0.84rem;" onclick="downloadRecoveryCode()">파일 다운로드(.txt)</button>
+        </div>
+        <div id="recovery-code-feedback" class="alert" style="display: none; font-size: 0.78rem; padding: 0.5rem 0.75rem; margin-bottom: 0.8rem;" role="alert"></div>
+        <label for="recovery-code-saved-check" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 600; color: #0f172a; cursor: pointer; margin-bottom: 0.95rem;">
+          <input type="checkbox" id="recovery-code-saved-check" onchange="toggleRecoveryConfirmBtn(this.checked)" />
+          <span>복구 코드를 안전한 곳에 저장했습니다.</span>
+        </label>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-outline" style="min-height: 42px; padding: 0.5rem 1rem;" onclick="cancelRecoveryCodeModal()">취소</button>
+          <button id="btn-recovery-code-confirm" type="button" class="btn btn-primary" style="min-height: 42px; padding: 0.5rem 1.15rem; font-weight: 700;" disabled onclick="confirmRecoveryCodeModal()">확인 및 완료</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password / Device Reset Modal (비밀번호 분실 대응) -->
+  <div id="forgot-pw-modal" class="modal-backdrop no-print" style="display: none; z-index: 3050;" role="dialog" aria-modal="true" aria-labelledby="forgot-pw-modal-title" onclick="handleForgotModalBackdrop(event)">
+    <div class="modal-window" style="max-width: 450px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div id="forgot-pw-modal-title" class="modal-title" style="font-size: 1.02rem;">비밀번호를 잊으셨나요?</div>
+        <button type="button" class="modal-close-btn" onclick="closeForgotPasswordModal()" aria-label="비밀번호 찾기 창 닫기">✕</button>
+      </div>
+      <div style="padding: 1.05rem 1.35rem 1.35rem;">
+        <div class="auth-segmented" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.95rem;">
+          <button type="button" id="tab-forgot-recovery" class="auth-seg-item active" style="font-size: 0.78rem; padding: 0.5rem 0.35rem;" onclick="switchForgotTab('recovery')">(a) 복구 코드로 재설정</button>
+          <button type="button" id="tab-forgot-reset" class="auth-seg-item" style="font-size: 0.78rem; padding: 0.5rem 0.35rem;" onclick="switchForgotTab('reset')">(b) 데이터 지우고 시작</button>
+        </div>
+
+        <!-- Pane (a): 복구 코드로 새 비밀번호 설정 -->
+        <form id="forgot-pane-recovery" onsubmit="handleRecoveryPasswordReset(event)" novalidate>
+          <div style="font-size: 0.76rem; color: var(--gray-600); line-height: 1.45; margin-bottom: 0.8rem;">
+            복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+          </div>
+          <div style="margin-bottom: 0.65rem;">
+            <label class="auth-label" for="forgot-id">학번 또는 닉네임 (아이디)</label>
+            <input type="text" id="forgot-id" class="input" style="width: 100%;" placeholder="가입한 학번 또는 닉네임 입력" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          </div>
+          <div style="margin-bottom: 0.65rem;">
+            <label class="auth-label" for="forgot-recovery-code">복구 코드 (12자)</label>
+            <input type="text" id="forgot-recovery-code" class="input" style="width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase;" placeholder="예: ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          </div>
+          <div style="margin-bottom: 0.65rem;">
+            <label class="auth-label" for="forgot-new-pw">새 비밀번호 (최소 8자 이상)</label>
+            <input type="password" id="forgot-new-pw" class="input" style="width: 100%;" placeholder="새 비밀번호 (영문·숫자·기호 8자 이상)" autocomplete="new-password" />
+          </div>
+          <div style="margin-bottom: 0.8rem;">
+            <label class="auth-label" for="forgot-confirm-pw">새 비밀번호 확인</label>
+            <input type="password" id="forgot-confirm-pw" class="input" style="width: 100%;" placeholder="새 비밀번호 재입력" autocomplete="new-password" />
+          </div>
+          <div id="forgot-recovery-feedback" class="alert" style="display: none; font-size: 0.78rem; padding: 0.55rem 0.75rem; margin-bottom: 0.8rem;" role="alert"></div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" class="btn btn-outline" style="min-height: 40px; padding: 0.45rem 0.95rem;" onclick="closeForgotPasswordModal()">취소</button>
+            <button id="btn-forgot-recovery-submit" type="submit" class="btn btn-primary" style="min-height: 40px; padding: 0.45rem 1.05rem; font-weight: 700;">새 비밀번호 설정</button>
+          </div>
+        </form>
+
+        <!-- Pane (b): 이 기기 데이터를 지우고 새로 시작 -->
+        <div id="forgot-pane-reset" style="display: none;">
+          <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 0.75rem 0.85rem; font-size: 0.79rem; line-height: 1.5; margin-bottom: 0.8rem;">
+            이 기기에 저장된 계정·이수 과목·바구니 데이터가 영구 삭제됩니다. 되돌릴 수 없으므로, 보관이 필요한 기록이 있다면 <strong>사전에 데이터 내보내기(JSON/CSV)로 백업</strong>하는 것을 권장합니다.<br />
+            복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+          </div>
+          <div style="margin-bottom: 0.75rem;">
+            <label class="auth-label" for="reset-device-id">삭제할 아이디 (선택 — 비워 두면 이 기기 전체 초기화)</label>
+            <input type="text" id="reset-device-id" class="input" style="width: 100%;" placeholder="특정 학번·닉네임만 삭제하려면 입력" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          </div>
+          <label for="reset-device-confirm-check" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; color: #7f1d1d; cursor: pointer; margin-bottom: 0.8rem; line-height: 1.4;">
+            <input type="checkbox" id="reset-device-confirm-check" style="margin-top: 2px;" />
+            <span>이 기기의 저장 데이터가 영구 삭제됨을 이해했으며 새로 시작하겠습니다.</span>
+          </label>
+          <div id="forgot-reset-feedback" class="alert" style="display: none; font-size: 0.78rem; padding: 0.55rem 0.75rem; margin-bottom: 0.8rem;" role="alert"></div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" class="btn btn-outline" style="min-height: 40px; padding: 0.45rem 0.95rem;" onclick="closeForgotPasswordModal()">취소</button>
+            <button id="btn-reset-device-data" type="button" class="btn btn-danger" style="min-height: 40px; padding: 0.45rem 1.05rem; font-weight: 700;" onclick="handleDeviceDataReset()">데이터 지우고 새로 시작</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4906,11 +5011,21 @@
               </div>
               <button id="btn-open-pw-change" type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.42rem 0.78rem; white-space: nowrap;" onclick="openPasswordChangeModal()" title="비밀번호 변경">비밀번호 변경</button>
             </div>
+            <div class="settings-security-row" style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px dashed var(--border);">
+              <div>
+                <div style="font-size: 0.84rem; font-weight: 600; color: #0f172a;">복구 코드 발급</div>
+                <div id="settings-recovery-status" style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">비밀번호 분실 대비 12자리 복구 코드를 발급할 수 있습니다.</div>
+              </div>
+              <button id="btn-open-recovery-issue" type="button" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.42rem 0.78rem; white-space: nowrap;" onclick="openSettingsRecoveryCodeModal()" title="복구 코드 발급">복구 코드 발급</button>
+            </div>
           </div>
 
           <details class="settings-advanced-details">
             <summary>데이터 및 기기 관리 (세부 안내)</summary>
             <div style="padding-top: 0.65rem;">
+              <div id="settings-privacy-notice" style="font-size: 0.75rem; color: var(--gray-600); line-height: 1.5; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.7rem; margin-bottom: 0.65rem;">
+                <strong>개인정보 안내:</strong> 입력 항목은 학번 또는 닉네임, 이름, 학적·전공·이수 과목이며 이메일은 받지 않습니다. 모든 정보는 현재 브라우저 내부 저장소(<code>localStorage</code>)에만 보관되며 외부로 전송되지 않습니다. 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+              </div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
                 <div style="font-size: 0.8rem; font-weight: 600;">데이터 자동저장</div>
                 <span class="badge badge-green" style="font-size: 0.72rem;">브라우저 자동 저장</span>
@@ -5898,6 +6013,10 @@
                     <tr>
                       <td data-label="항목">개인정보 처리</td>
                       <td data-label="내용">외부 서버로 학적·성적 데이터를 전송하지 않으며, CSV·JSON·TXT 내보내기 시 학번·성명 마스킹이 기본 적용됨</td>
+                    </tr>
+                    <tr>
+                      <td data-label="항목">계정·복구 코드 보관</td>
+                      <td data-label="내용">입력 항목(학번 또는 닉네임, 이름, 비밀번호 해시, 복구 코드 해시 — 이메일 미수집)은 현재 브라우저 내부 저장소(<code>localStorage</code>)에만 보관됩니다. 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -7789,8 +7908,37 @@
       }
     }
 
+    let currentRegisterIdType = 'studentId';
+
+    function selectRegisterIdType(type) {
+      currentRegisterIdType = (type === 'nickname') ? 'nickname' : 'studentId';
+      const segStu = document.getElementById('seg-idtype-student');
+      const segNick = document.getElementById('seg-idtype-nickname');
+      const labelText = document.getElementById('reg-id-label-text');
+      const idEl = document.getElementById('reg-id');
+      const hintEl = document.getElementById('reg-id-hint');
+      if (segStu && segStu.classList) segStu.classList.toggle('active', currentRegisterIdType === 'studentId');
+      if (segNick && segNick.classList) segNick.classList.toggle('active', currentRegisterIdType === 'nickname');
+      if (currentRegisterIdType === 'nickname') {
+        if (labelText) labelText.textContent = '닉네임 (아이디)';
+        if (idEl) {
+          idEl.placeholder = '한글·영문·숫자 2~20자 (예: hallym_01)';
+          idEl.inputMode = 'text';
+        }
+        if (hintEl) hintEl.textContent = '이메일 주소는 사용할 수 없으며, 한글·영문·숫자·밑줄(_)·하이픈(-) 2~20자로 입력하세요.';
+      } else {
+        if (labelText) labelText.textContent = '학번 (아이디)';
+        if (idEl) {
+          idEl.placeholder = '숫자 4~10자리 입력 (예: 20251234)';
+          idEl.inputMode = 'numeric';
+        }
+        if (hintEl) hintEl.textContent = '한림대학교 학번을 입력하세요. (이메일 사용 불가 · 앞 4자리 입력 시 입학연도 자동 선택)';
+      }
+      if (typeof validateRegisterLive === 'function') validateRegisterLive();
+    }
+
     function handleRegIdInput(val) {
-      if (val && val.length >= 4) {
+      if (val && /^\d{4}/.test(val)) {
         const y = val.substring(0, 4);
         const select = document.getElementById('reg-admission-year');
         if (select) {
@@ -7941,7 +8089,7 @@
       const idInput = sanitizeStudentId(rawId);
 
       if (!idInput) {
-        showAuthAlert('학번을 입력해주세요.', 'danger');
+        showAuthAlert('학번 또는 닉네임을 입력해주세요.', 'danger');
         setLoginButtonState('idle');
         const idEl = document.getElementById('login-id');
         if (idEl) {
@@ -7974,7 +8122,7 @@
       const user = users[idInput];
 
       if (!user) {
-        showAuthAlert('등록되지 않은 학번입니다. 회원가입 탭에서 먼저 가입해주세요.', 'danger');
+        showAuthAlert('등록되지 않은 아이디입니다. 회원가입 탭에서 먼저 가입해주세요.', 'danger');
         setLoginButtonState('idle');
         const idEl = document.getElementById('login-id');
         if (idEl) {
@@ -8125,6 +8273,14 @@
     function closeTopmostModal() {
       if (openModalStack.length === 0) return false;
       const top = openModalStack[openModalStack.length - 1];
+      if (top.id === 'recovery-code-modal') {
+        cancelRecoveryCodeModal();
+        return true;
+      }
+      if (top.id === 'forgot-pw-modal') {
+        closeForgotPasswordModal();
+        return true;
+      }
       if (top.id === 'pw-change-modal') {
         closePasswordChangeModal();
         return true;
@@ -8265,20 +8421,459 @@
       }
     }
 
+    /* =========================================================================
+       RECOVERY CODE & PASSWORD RESET (100% 브라우저 로컬 해시 처리 전용)
+       ========================================================================= */
+    const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let pendingRecoverySession = null;
+
+    function generateRecoveryCode() {
+      let bytes = new Array(12);
+      if (typeof crypto !== 'undefined' && crypto && typeof crypto.getRandomValues === 'function') {
+        const buf = new Uint8Array(12);
+        crypto.getRandomValues(buf);
+        for (let i = 0; i < 12; i++) bytes[i] = buf[i];
+      } else {
+        for (let i = 0; i < 12; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let raw = '';
+      for (let i = 0; i < 12; i++) {
+        raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length];
+      }
+      return raw.slice(0, 4) + '-' + raw.slice(4, 8) + '-' + raw.slice(8, 12);
+    }
+
+    function normalizeRecoveryCode(raw) {
+      return String(raw || '').replace(/[\s-]+/g, '').toUpperCase();
+    }
+
+    function hashRecoveryCode(raw) {
+      return sha256(normalizeRecoveryCode(raw));
+    }
+
+    function updateSettingsRecoveryStatus() {
+      const el = document.getElementById('settings-recovery-status');
+      if (!el || !currentUser) return;
+      if (currentUser.recoveryCodeHash) {
+        el.textContent = '복구 코드가 등록되어 있습니다. 재발급 시 기존 코드는 무효화됩니다.';
+      } else {
+        el.textContent = '아직 복구 코드가 없습니다. 분실 대비 12자리 코드를 발급하세요.';
+      }
+    }
+
+    function toggleRecoveryConfirmBtn(checked) {
+      const btn = document.getElementById('btn-recovery-code-confirm');
+      if (btn) btn.disabled = !checked;
+    }
+
+    function setRecoveryModalFeedback(msg, isSuccess) {
+      const fb = document.getElementById('recovery-code-feedback');
+      if (!fb) return;
+      fb.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-danger');
+      fb.textContent = msg;
+      fb.style.display = 'flex';
+    }
+
+    function openRecoveryCodeModal(mode, pendingUser) {
+      const code = generateRecoveryCode();
+      pendingRecoverySession = {
+        mode: mode === 'settings' ? 'settings' : 'register',
+        code: code,
+        newUser: pendingUser || null
+      };
+      if (pendingRecoverySession.mode === 'register' && pendingUser) {
+        const users = getUsers();
+        const id = pendingUser.studentId;
+        pendingUser.recoveryCodeHash = hashRecoveryCode(code);
+        pendingUser.recoveryCodeCreatedAt = new Date().toISOString();
+        pendingUser.recoveryConfirmed = false;
+        users[id] = pendingUser;
+        saveUsers(users);
+        safeStorageSet('hallym_courses_' + id, []);
+        safeStorageSet('hallym_basket_' + id, []);
+        safeStorageSet('hallym_custom_' + id, []);
+      }
+      const modal = document.getElementById('recovery-code-modal');
+      const titleEl = document.getElementById('recovery-code-modal-title');
+      const displayEl = document.getElementById('recovery-code-display');
+      const checkEl = document.getElementById('recovery-code-saved-check');
+      const btnEl = document.getElementById('btn-recovery-code-confirm');
+      const fbEl = document.getElementById('recovery-code-feedback');
+      if (titleEl) {
+        titleEl.textContent = mode === 'settings' ? '복구 코드 발급/재발급 (1회 표시)' : '회원가입 복구 코드 (1회 표시)';
+      }
+      if (displayEl) displayEl.textContent = code;
+      if (checkEl) checkEl.checked = false;
+      if (btnEl) btnEl.disabled = true;
+      if (fbEl) {
+        fbEl.style.display = 'none';
+        fbEl.textContent = '';
+      }
+      if (modal) {
+        if (typeof document !== 'undefined' && document.body && modal.parentNode !== document.body && typeof document.body.appendChild === 'function') {
+          document.body.appendChild(modal);
+        }
+        modal.style.display = 'flex';
+        if (typeof modal.scrollTop === 'number') modal.scrollTop = 0;
+        const trigger = mode === 'settings' ? document.getElementById('btn-open-recovery-issue') : null;
+        registerModalOpen('recovery-code-modal', trigger);
+      }
+      return code;
+    }
+
+    function openSettingsRecoveryCodeModal() {
+      if (!currentUser) return null;
+      return openRecoveryCodeModal('settings', null);
+    }
+
+    function cancelRecoveryCodeModal() {
+      if (pendingRecoverySession && pendingRecoverySession.mode === 'register' && pendingRecoverySession.newUser) {
+        const id = pendingRecoverySession.newUser.studentId;
+        const users = getUsers();
+        if (users[id] && users[id].recoveryConfirmed === false) {
+          delete users[id];
+          saveUsers(users);
+          safeStorageRemove('hallym_courses_' + id);
+          safeStorageRemove('hallym_basket_' + id);
+          safeStorageRemove('hallym_custom_' + id);
+        }
+      }
+      pendingRecoverySession = null;
+      const displayEl = document.getElementById('recovery-code-display');
+      if (displayEl) displayEl.textContent = '';
+      const modal = document.getElementById('recovery-code-modal');
+      if (modal) modal.style.display = 'none';
+      registerModalClose('recovery-code-modal');
+    }
+
+    function copyRecoveryCode() {
+      if (!pendingRecoverySession || !pendingRecoverySession.code) return false;
+      const code = pendingRecoverySession.code;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(code).then(
+            () => setRecoveryModalFeedback('복구 코드를 클립보드에 복사했습니다.', true),
+            () => setRecoveryModalFeedback('복사에 실패했습니다. 코드를 직접 선택해 복사해주세요.', false)
+          );
+          return true;
+        }
+        if (typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof document.execCommand === 'function') {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          if (ta.style) ta.style.position = 'fixed';
+          document.body.appendChild(ta);
+          if (typeof ta.select === 'function') ta.select();
+          document.execCommand('copy');
+          if (ta.parentNode && typeof ta.parentNode.removeChild === 'function') ta.parentNode.removeChild(ta);
+          setRecoveryModalFeedback('복구 코드를 클립보드에 복사했습니다.', true);
+          return true;
+        }
+      } catch (err) {}
+      setRecoveryModalFeedback('자동 복사를 지원하지 않는 환경입니다. 코드를 직접 메모하거나 다운로드하세요.', false);
+      return false;
+    }
+
+    function downloadRecoveryCode() {
+      if (!pendingRecoverySession || !pendingRecoverySession.code) return false;
+      const targetId = pendingRecoverySession.newUser
+        ? pendingRecoverySession.newUser.studentId
+        : (currentUser ? currentUser.studentId : 'account');
+      const safeId = String(targetId).replace(/[^가-힣a-zA-Z0-9_-]/g, '_');
+      const text = [
+        '한림대학교 졸업요건 시뮬레이터(비공식) 복구 코드',
+        '아이디: ' + targetId,
+        '복구 코드: ' + pendingRecoverySession.code,
+        '발급 일시: ' + new Date().toISOString(),
+        '',
+        '안내: 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.'
+      ].join('\n');
+      try {
+        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'hallym_recovery_code_' + safeId + '.txt';
+          document.body.appendChild(a);
+          if (typeof a.click === 'function') a.click();
+          if (a.parentNode && typeof a.parentNode.removeChild === 'function') a.parentNode.removeChild(a);
+          if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(url);
+          setRecoveryModalFeedback('복구 코드 파일을 내려받았습니다.', true);
+          return true;
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    function confirmRecoveryCodeModal() {
+      if (!pendingRecoverySession) return false;
+      const checkEl = document.getElementById('recovery-code-saved-check');
+      if (!checkEl || !checkEl.checked) {
+        setRecoveryModalFeedback('"복구 코드를 안전한 곳에 저장했습니다." 항목에 체크해주세요.', false);
+        return false;
+      }
+      const session = pendingRecoverySession;
+      const codeHash = hashRecoveryCode(session.code);
+      const createdAt = new Date().toISOString();
+
+      if (session.mode === 'register' && session.newUser) {
+        const users = getUsers();
+        const newUser = session.newUser;
+        const id = newUser.studentId;
+        newUser.recoveryCodeHash = codeHash;
+        newUser.recoveryCodeCreatedAt = newUser.recoveryCodeCreatedAt || createdAt;
+        newUser.recoveryConfirmed = true;
+        users[id] = newUser;
+        saveUsers(users);
+
+        pendingRecoverySession = null;
+        const displayEl = document.getElementById('recovery-code-display');
+        if (displayEl) displayEl.textContent = '';
+        const modal = document.getElementById('recovery-code-modal');
+        if (modal) modal.style.display = 'none';
+        registerModalClose('recovery-code-modal');
+
+        showAuthAlert(`회원가입 완료! [${newUser.name}]님 환영합니다. 바로 로그인합니다.`, 'success');
+        completeLogin(newUser);
+        return true;
+      }
+
+      if (session.mode === 'settings' && currentUser) {
+        const users = getUsers();
+        const record = users[currentUser.studentId];
+        if (!record) {
+          setRecoveryModalFeedback('현재 계정 정보를 찾을 수 없습니다.', false);
+          return false;
+        }
+        record.recoveryCodeHash = codeHash;
+        record.recoveryCodeCreatedAt = createdAt;
+        users[currentUser.studentId] = record;
+        saveUsers(users);
+        currentUser.recoveryCodeHash = codeHash;
+        currentUser.recoveryCodeCreatedAt = createdAt;
+        updateSettingsRecoveryStatus();
+
+        pendingRecoverySession = null;
+        const displayEl = document.getElementById('recovery-code-display');
+        if (displayEl) displayEl.textContent = '';
+        const modal = document.getElementById('recovery-code-modal');
+        if (modal) modal.style.display = 'none';
+        registerModalClose('recovery-code-modal');
+
+        if (typeof showToast === 'function') {
+          showToast('새 복구 코드가 발급되었습니다.', 'success');
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+    function openForgotPasswordModal() {
+      const modal = document.getElementById('forgot-pw-modal');
+      const idEl = document.getElementById('forgot-id');
+      const codeEl = document.getElementById('forgot-recovery-code');
+      const newPwEl = document.getElementById('forgot-new-pw');
+      const cfmPwEl = document.getElementById('forgot-confirm-pw');
+      const fbRec = document.getElementById('forgot-recovery-feedback');
+      const resetIdEl = document.getElementById('reset-device-id');
+      const resetChkEl = document.getElementById('reset-device-confirm-check');
+      const fbReset = document.getElementById('forgot-reset-feedback');
+      const loginIdVal = document.getElementById('login-id') ? document.getElementById('login-id').value.trim() : '';
+
+      if (idEl) idEl.value = loginIdVal;
+      if (codeEl) codeEl.value = '';
+      if (newPwEl) newPwEl.value = '';
+      if (cfmPwEl) cfmPwEl.value = '';
+      if (fbRec) { fbRec.style.display = 'none'; fbRec.textContent = ''; }
+      if (resetIdEl) resetIdEl.value = loginIdVal;
+      if (resetChkEl) resetChkEl.checked = false;
+      if (fbReset) { fbReset.style.display = 'none'; fbReset.textContent = ''; }
+
+      switchForgotTab('recovery');
+      if (modal) {
+        if (typeof document !== 'undefined' && document.body && modal.parentNode !== document.body && typeof document.body.appendChild === 'function') {
+          document.body.appendChild(modal);
+        }
+        modal.style.display = 'flex';
+        if (typeof modal.scrollTop === 'number') modal.scrollTop = 0;
+        registerModalOpen('forgot-pw-modal', document.getElementById('btn-forgot-pw'));
+      }
+    }
+
+    function closeForgotPasswordModal() {
+      const modal = document.getElementById('forgot-pw-modal');
+      if (modal) modal.style.display = 'none';
+      registerModalClose('forgot-pw-modal');
+    }
+
+    function handleForgotModalBackdrop(e) {
+      if (e && e.target && e.target.id === 'forgot-pw-modal') {
+        closeForgotPasswordModal();
+      }
+    }
+
+    function switchForgotTab(tab) {
+      const isReset = (tab === 'reset');
+      const tabRec = document.getElementById('tab-forgot-recovery');
+      const tabReset = document.getElementById('tab-forgot-reset');
+      const paneRec = document.getElementById('forgot-pane-recovery');
+      const paneReset = document.getElementById('forgot-pane-reset');
+      if (tabRec && tabRec.classList) tabRec.classList.toggle('active', !isReset);
+      if (tabReset && tabReset.classList) tabReset.classList.toggle('active', isReset);
+      if (paneRec && paneRec.style) paneRec.style.display = isReset ? 'none' : 'block';
+      if (paneReset && paneReset.style) paneReset.style.display = isReset ? 'block' : 'none';
+    }
+
+    function handleRecoveryPasswordReset(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const id = sanitizeStudentId(document.getElementById('forgot-id') ? document.getElementById('forgot-id').value : '');
+      const rawCode = document.getElementById('forgot-recovery-code') ? document.getElementById('forgot-recovery-code').value : '';
+      const newPw = document.getElementById('forgot-new-pw') ? document.getElementById('forgot-new-pw').value : '';
+      const confirmPw = document.getElementById('forgot-confirm-pw') ? document.getElementById('forgot-confirm-pw').value : '';
+      const fb = document.getElementById('forgot-recovery-feedback');
+      const setFb = (msg, ok) => {
+        if (!fb) return;
+        fb.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+        fb.textContent = msg;
+        fb.style.display = 'flex';
+      };
+
+      if (!id) {
+        setFb('학번 또는 닉네임을 입력해주세요.', false);
+        return false;
+      }
+      const normCode = normalizeRecoveryCode(rawCode);
+      if (normCode.length !== 12) {
+        setFb('복구 코드 12자리를 정확히 입력해주세요.', false);
+        return false;
+      }
+      if (newPw.length < 8) {
+        setFb('새 비밀번호는 최소 8자 이상 입력해주세요.', false);
+        return false;
+      }
+      if (/[^\x20-\x7E]/.test(newPw)) {
+        setFb('새 비밀번호는 영문·숫자·기본 기호만 입력해주세요.', false);
+        return false;
+      }
+      if (newPw !== confirmPw) {
+        setFb('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.', false);
+        return false;
+      }
+
+      const users = getUsers();
+      const userRecord = users[id];
+      if (!userRecord) {
+        setFb('등록되지 않은 아이디입니다.', false);
+        return false;
+      }
+      if (!userRecord.recoveryCodeHash) {
+        setFb('이 계정에 발급된 복구 코드가 없습니다. (b) 탭에서 이 기기 데이터를 지우고 새로 시작할 수 있습니다.', false);
+        return false;
+      }
+      if (hashRecoveryCode(normCode) !== userRecord.recoveryCodeHash) {
+        setFb('복구 코드가 일치하지 않습니다.', false);
+        return false;
+      }
+
+      const newHash = sha256(newPw);
+      userRecord.password = newHash;
+      userRecord.passwordUpdatedAt = new Date().toISOString();
+      users[id] = userRecord;
+      if (!saveUsers(users)) {
+        setFb('브라우저 저장소 오류로 비밀번호 재설정에 실패했습니다.', false);
+        return false;
+      }
+      const loginIdEl = document.getElementById('login-id');
+      if (loginIdEl) loginIdEl.value = id;
+      setFb('비밀번호가 재설정되었습니다. 기존 이수 과목·바구니는 유지됩니다. 새 비밀번호로 로그인해주세요.', true);
+      if (typeof showToast === 'function') {
+        showToast('복구 코드로 비밀번호가 재설정되었습니다.', 'success');
+      }
+      return true;
+    }
+
+    function handleDeviceDataReset() {
+      const checkEl = document.getElementById('reset-device-confirm-check');
+      const idEl = document.getElementById('reset-device-id');
+      const fb = document.getElementById('forgot-reset-feedback');
+      const setFb = (msg, ok) => {
+        if (!fb) return;
+        fb.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+        fb.textContent = msg;
+        fb.style.display = 'flex';
+      };
+
+      if (!checkEl || !checkEl.checked) {
+        setFb('데이터 영구 삭제 안내 확인 체크박스를 선택해주세요.', false);
+        return false;
+      }
+
+      const targetId = sanitizeStudentId(idEl ? idEl.value : '');
+      if (targetId) {
+        const users = getUsers();
+        if (users[targetId]) {
+          delete users[targetId];
+          saveUsers(users);
+        }
+        safeStorageRemove('hallym_courses_' + targetId);
+        safeStorageRemove('hallym_basket_' + targetId);
+        safeStorageRemove('hallym_custom_' + targetId);
+        safeStorageRemove('hallym_custom_courses_' + targetId);
+        if (safeStorageGet('hallym_saved_student_id', '') === targetId) {
+          safeStorageRemove('hallym_saved_student_id');
+        }
+        if (safeStorageGet('hallym_current_user_id', '') === targetId) {
+          safeStorageRemove('hallym_current_user_id');
+        }
+        setFb(`[${targetId}] 계정과 관련 데이터를 삭제했습니다. 회원가입 탭에서 새로 시작할 수 있습니다.`, true);
+      } else {
+        const keysToRemove = [
+          'hallym_users',
+          'hallym_current_user_id',
+          'hallym_saved_student_id'
+        ];
+        if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.length === 'number' && typeof localStorage.key === 'function') {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('hallym_courses_') || k.startsWith('hallym_basket_') || k.startsWith('hallym_custom_') || k.startsWith('hallym_rag_history'))) {
+              keysToRemove.push(k);
+            }
+          }
+        }
+        keysToRemove.forEach(k => safeStorageRemove(k));
+        setFb('이 기기의 계정 및 학습 데이터를 모두 초기화했습니다. 회원가입 탭에서 새로 시작할 수 있습니다.', true);
+      }
+
+      closeForgotPasswordModal();
+      switchAuthTab('register');
+      if (typeof showToast === 'function') {
+        showToast('이 기기의 데이터가 삭제되었습니다. 새로 가입해 시작하세요.', 'info');
+      }
+      return true;
+    }
+
     function validateRegisterInput(fields, usersMap) {
-      const id = String((fields && fields.id) || '').trim();
+      const id = sanitizeStudentId((fields && fields.id) || '');
+      const idType = (fields && fields.idType) || 'studentId';
       const name = String((fields && fields.name) || '').trim();
       const pw = String((fields && fields.pw) || '');
       const pwConfirm = String((fields && fields.pwConfirm) || '');
       const users = usersMap || {};
       const errors = {};
+      const idLower = id.toLowerCase();
+      const isDuplicateId = Boolean(id) && (Boolean(users[id]) || Object.keys(users).some(k => String(k).toLowerCase() === idLower));
 
       if (!id) {
-        errors.id = '학번(아이디)을 입력해주세요.';
-      } else if (!/^\d{4,10}$/.test(id)) {
+        errors.id = idType === 'nickname' ? '닉네임(아이디)을 입력해주세요.' : '학번(아이디)을 입력해주세요.';
+      } else if (/@/.test(id)) {
+        errors.id = '이메일 주소는 아이디로 사용할 수 없습니다. 학번 또는 닉네임을 입력해주세요.';
+      } else if (idType === 'nickname' && !/^[가-힣a-zA-Z0-9_-]{2,20}$/.test(id)) {
+        errors.id = '닉네임은 한글·영문·숫자·밑줄(_)·하이픈(-) 2~20자로 입력해주세요.';
+      } else if (idType !== 'nickname' && !/^\d{4,10}$/.test(id)) {
         errors.id = '학번은 숫자 4~10자리로 입력해주세요.';
-      } else if (users[id]) {
-        errors.id = `학번 [${id}]은(는) 이미 등록된 계정입니다. 로그인 탭을 이용해주세요.`;
+      } else if (isDuplicateId) {
+        errors.id = `아이디 [${id}]은(는) 이미 등록된 계정입니다. 로그인 탭을 이용해주세요.`;
       }
 
       if (!name) {
@@ -8289,6 +8884,8 @@
         errors.pw = '비밀번호를 입력해주세요.';
       } else if (pw.length < 4) {
         errors.pw = '비밀번호는 최소 4자리 이상 입력해주세요.';
+      } else if (/[^\x20-\x7E]/.test(pw)) {
+        errors.pw = '비밀번호는 영문·숫자·기본 기호만 입력해주세요.';
       }
 
       if (!pwConfirm) {
@@ -8323,10 +8920,11 @@
       const pw = pwEl ? pwEl.value : '';
       const pwConfirm = pwcEl ? pwcEl.value : '';
       const users = getUsers();
-      const res = validateRegisterInput({ id, name, pw, pwConfirm }, users);
+      const res = validateRegisterInput({ id, name, pw, pwConfirm, idType: currentRegisterIdType }, users);
 
       if (id) {
-        setFieldFeedback('reg-id-feedback', res.errors.id || '사용 가능한 학번입니다.', !!res.errors.id);
+        const okMsg = currentRegisterIdType === 'nickname' ? '사용 가능한 닉네임입니다.' : '사용 가능한 학번입니다.';
+        setFieldFeedback('reg-id-feedback', res.errors.id || okMsg, !!res.errors.id);
       } else {
         setFieldFeedback('reg-id-feedback', '', false);
       }
@@ -8348,7 +8946,7 @@
 
     function handleRegister(e) {
       if (e) e.preventDefault();
-      const id = document.getElementById('reg-id').value.trim();
+      const id = sanitizeStudentId(document.getElementById('reg-id').value);
       const name = document.getElementById('reg-name').value.trim();
       const pw = document.getElementById('reg-pw').value;
       const pwConfirm = document.getElementById('reg-pw-confirm').value;
@@ -8358,7 +8956,7 @@
       const doubleName = document.getElementById('reg-double-name').value.trim();
 
       const users = getUsers();
-      const check = validateRegisterInput({ id, name, pw, pwConfirm }, users);
+      const check = validateRegisterInput({ id, name, pw, pwConfirm, idType: currentRegisterIdType }, users);
       if (!check.valid) {
         setFieldFeedback('reg-id-feedback', check.errors.id || '', !!check.errors.id);
         setFieldFeedback('reg-name-feedback', check.errors.name || '', !!check.errors.name);
@@ -8373,6 +8971,7 @@
 
       const newUser = {
         studentId: id,
+        idType: currentRegisterIdType,
         name: name,
         password: sha256(pw),
         admissionYear: admissionYear,
@@ -8383,17 +8982,7 @@
         createdAt: new Date().toISOString()
       };
 
-      users[id] = newUser;
-      saveUsers(users);
-
-      safeStorageSet('hallym_courses_' + id, []);
-      safeStorageSet('hallym_basket_' + id, []);
-      safeStorageSet('hallym_custom_' + id, []);
-
-      showAuthAlert(`회원가입 완료! [${name}]님 환영합니다. 바로 로그인합니다.`, 'success');
-      setTimeout(() => {
-        completeLogin(newUser);
-      }, 600);
+      openRecoveryCodeModal('register', newUser);
     }
 
     function completeLogin(user) {
@@ -8605,6 +9194,7 @@
       document.getElementById('modal-has-double').checked = !!currentUser.hasDoubleMajor;
       document.getElementById('modal-double-wrap').style.display = currentUser.hasDoubleMajor ? 'block' : 'none';
       document.getElementById('modal-double-name').value = currentUser.doubleMajorName || '';
+      updateSettingsRecoveryStatus();
 
       if (typeof document !== 'undefined' && document.body && modal.parentNode !== document.body && typeof document.body.appendChild === 'function') {
         document.body.appendChild(modal);
@@ -11251,6 +11841,21 @@
     window.classifyCategory = classifyCategory;
     window.findMatchingCourse = findMatchingCourse;
     window.parseTranscriptText = parseTranscriptText;
+    window.generateRecoveryCode = generateRecoveryCode;
+    window.normalizeRecoveryCode = normalizeRecoveryCode;
+    window.hashRecoveryCode = hashRecoveryCode;
+    window.selectRegisterIdType = selectRegisterIdType;
+    window.openForgotPasswordModal = openForgotPasswordModal;
+    window.closeForgotPasswordModal = closeForgotPasswordModal;
+    window.switchForgotTab = switchForgotTab;
+    window.handleRecoveryPasswordReset = handleRecoveryPasswordReset;
+    window.handleDeviceDataReset = handleDeviceDataReset;
+    window.openSettingsRecoveryCodeModal = openSettingsRecoveryCodeModal;
+    window.confirmRecoveryCodeModal = confirmRecoveryCodeModal;
+    window.cancelRecoveryCodeModal = cancelRecoveryCodeModal;
+    window.copyRecoveryCode = copyRecoveryCode;
+    window.downloadRecoveryCode = downloadRecoveryCode;
+    window.toggleRecoveryConfirmBtn = toggleRecoveryConfirmBtn;
 
     /* =========================================================================
        4.5 GE (교양) 6대 영역 규칙 기반 세부 진단 엔진

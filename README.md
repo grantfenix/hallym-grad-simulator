@@ -31,8 +31,8 @@ Hallym University graduation requirement and course-planning simulator for stude
 | **공식 트랙·이수안내** | **130개** | 경영학과 6대 트랙 + `data/tracks.json` 37개 전공 124개 |
 | **내장 교과목 DB** | **1,706과목** | 공식 6자리 과목코드·학점 정합성 검증 |
 | **로컬 RAG 인덱스** | **5,223청크** | `v1.2.0` (`js/rag_engine.js?v=20261217a`, TXT 42 + PDF 78 + JSON 4 = 124개 출처, 약 6.19 MB) |
-| **자동화 테스트** | **82종 PASS** | `node tests/run_all.js` (`82 passed, 0 failed`) |
-| **마지막 업데이트** | **2026-12-17** | RAG `v1.2.0` (`js/rag_engine.js?v=20261217a`) · 테스트 82종 통과 기준 |
+| **자동화 테스트** | **83종 PASS** | `node tests/run_all.js` (`83 passed, 0 failed`) |
+| **마지막 업데이트** | **2026-12-19** | RAG `v1.2.0` (`js/rag_engine.js?v=20261217a`) · 테스트 83종 통과 기준 |
 
 <details>
 <summary>📋 단과대별 지원 전공 목록 (13개 단과대·스쿨 38개 전공 펼치기)</summary>
@@ -89,7 +89,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 - **Frontend:** Vanilla HTML5 / CSS3 / JavaScript (단일 SPA `index.html`, 외부 프레임워크·차트 라이브러리 미사용)
 - **Local Engines:** Local Hybrid RAG (`js/rag_engine.js`, `data/rag_index.js`), `PDF.js` + `Tesseract.js` (오프라인 성적표 OCR)
 - **Storage & Privacy:** 브라우저 `localStorage` 전용 저장 (외부 서버 전송 없음, 브라우저 내 로컬 보호용 해시 저장)
-- **Tests & Build:** Node.js 자동화 테스트(`tests/`, 82종), Python RAG 인덱스 빌더(`scripts/build_rag_index.py`)
+- **Tests & Build:** Node.js 자동화 테스트(`tests/`, 83종), Python RAG 인덱스 빌더(`scripts/build_rag_index.py`)
 
 | 경로 | 설명 |
 | :--- | :--- |
@@ -99,7 +99,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 | `data/tracks.json` / `.js` | 37개 전공 124개 트랙 (+ 경영학과 6대 트랙 = 130개) |
 | `data/courses.json` / `.js` | 1,706개 한림대 교과목 DB |
 | `data/rag_index.js`, `js/rag_engine.js` | 5,223청크 로컬 RAG 인덱스 및 검색·응답 엔진 |
-| `tests/` | 82개 자동화 회귀·무결성·RAG·UI·학과별 전용 테스트 |
+| `tests/` | 83개 자동화 회귀·무결성·RAG·UI·학과별 전용 테스트 |
 
 ---
 
@@ -108,7 +108,7 @@ Hallym University graduation requirement and course-planning simulator for stude
 ```bash
 # 1. 브라우저에서 index.html 열기 (별도 서버·빌드 없이 즉시 실행)
 
-# 2. 전체 82개 자동화 테스트 실행 (Node.js 필요)
+# 2. 전체 83개 자동화 테스트 실행 (Node.js 필요)
 node tests/run_all.js
 ```
 
