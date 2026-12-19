@@ -4657,12 +4657,15 @@
       </div>
       <div style="padding: 1.2rem 1.4rem 1.4rem;">
         <div id="recovery-code-simple-guide" style="font-size: 0.85rem; color: #0f172a; line-height: 1.5; margin-bottom: 0.9rem;">
-          <div style="font-weight: 700; margin-bottom: 0.35rem;">비밀번호를 잊었을 때 쓰는 비상 열쇠입니다. 지금 한 번만 보이니 스크린샷을 찍거나 파일로 저장하세요.</div>
-          <div style="font-size: 0.76rem; color: #475569; line-height: 1.45;">
-            <div><strong>EN:</strong> This is your emergency key if you forget your password. It is shown only once—take a screenshot or download the file.</div>
-            <div style="margin-top: 2px;"><strong>RU:</strong> Это запасной ключ на случай, если вы забудете пароль. Он показывается один раз — сделайте скриншот или скачайте файл.</div>
-            <div style="margin-top: 2px;"><strong>ZH:</strong> 这是忘记密码时的应急钥匙。仅显示一次，请截图或下载保存文件。</div>
-          </div>
+          <div id="recovery-code-guide-primary" style="font-weight: 700; margin-bottom: 0.35rem;">비밀번호를 잊었을 때 쓰는 비상 열쇠입니다. 지금 한 번만 보이니 스크린샷을 찍거나 파일로 저장하세요.</div>
+          <details id="recovery-code-other-langs" style="margin-top: 0.25rem;">
+            <summary style="font-size: 0.76rem; color: var(--gray-500); cursor: pointer;">Other languages (EN · RU · ZH)</summary>
+            <div style="font-size: 0.76rem; color: #475569; line-height: 1.45; margin-top: 0.3rem; padding: 0.45rem 0.6rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;">
+              <div><strong>EN:</strong> This is your emergency key if you forget your password. It is shown only once—take a screenshot or download the file.</div>
+              <div style="margin-top: 2px;"><strong>RU:</strong> Это запасной ключ на случай, если вы забудете пароль. Он показывается один раз — сделайте скриншот или скачайте файл.</div>
+              <div style="margin-top: 2px;"><strong>ZH:</strong> 这是忘记密码时的应急钥匙。仅显示一次，请截图或下载保存文件。</div>
+            </div>
+          </details>
         </div>
         <div id="recovery-code-display" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.65rem; font-weight: 800; letter-spacing: 0.16em; text-align: center; padding: 1.15rem 0.9rem; background: #eff6ff; border: 2px solid #2563eb; border-radius: 12px; color: #0f172a; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); user-select: all; margin-bottom: 0.85rem;"></div>
         <div style="display: flex; gap: 0.55rem; margin-bottom: 0.85rem;">
@@ -5064,6 +5067,12 @@
                   <input type="checkbox" id="logout-clear-device-data" />
                   <span>로그아웃 시 이 기기의 수강·성적 데이터 삭제</span>
                 </label>
+                <div id="logout-clear-device-warning" style="margin-top: 0.32rem; margin-left: 1.35rem; font-size: 0.73rem; color: #b91c1c; line-height: 1.45;">
+                  <div><strong>주의:</strong> 켜면 복구 코드를 써도 데이터를 되살릴 수 없습니다.</div>
+                  <div><strong>EN:</strong> Warning: If enabled, your data cannot be restored even with a recovery code.</div>
+                  <div><strong>RU:</strong> Внимание: при включении данные нельзя будет восстановить даже с помощью кода восстановления.</div>
+                  <div><strong>ZH:</strong> 注意：开启后，即使使用恢复码也无法找回数据。</div>
+                </div>
               </div>
             </div>
           </details>
@@ -7617,6 +7626,15 @@
       return {};
     }
 
+    function formatPublicSourceLabel(raw) {
+      if (!raw) return '공식 기준';
+      return String(raw)
+        .split(',')
+        .map(part => part.trim().replace(/^information\/(?:[^\/]+\/)*/i, ''))
+        .filter(Boolean)
+        .join(', ');
+    }
+
     function getDepartmentTrackMeta(major) {
       if (!major) return null;
       if (major === '경영학과') {
@@ -7625,7 +7643,7 @@
           college: '경영대학',
           model: 'biz_legacy',
           isMandatory: false,
-          sourceRef: 'information/경영학과.pdf [p.6-7], information/[한림대학교] 2026학년도 대학안내책자.pdf [p.124-127]',
+          sourceRef: '한림대 경영학과 공식 안내 기준, [한림대학교] 2026학년도 대학안내책자 [p.124-127]',
           sourceQuote: '경영학과가 주 전공인 학생들은 학과에 개설된 6개 전공트랙 중 1개 이상의 전공트랙 이수를 선택할 수 있다.',
           tracks: TRACK_DEFINITIONS
         };
@@ -7695,7 +7713,7 @@
       if (trackHint) {
         const meta = getDepartmentTrackMeta(major);
         const cnt = Object.keys(tracksMap).length;
-        trackHint.textContent = `※ 한림대 ${major} 공식 ${cnt}개 전공트랙 중 희망 트랙을 선택하면 맞춤형 이수 현황을 제공합니다. (${meta && meta.sourceRef ? meta.sourceRef.split(',')[0] : '공식 기준'})`;
+        trackHint.textContent = `※ 한림대 ${major} 공식 ${cnt}개 전공트랙 중 희망 트랙을 선택하면 맞춤형 이수 현황을 제공합니다. (${meta && meta.sourceRef ? formatPublicSourceLabel(meta.sourceRef.split(',')[0]) : '공식 기준'})`;
       }
     }
 
@@ -11870,6 +11888,7 @@
     window.normalizeGrade = normalizeGrade;
     window.classifyCategory = classifyCategory;
     window.findMatchingCourse = findMatchingCourse;
+    window.formatPublicSourceLabel = formatPublicSourceLabel;
     window.parseTranscriptText = parseTranscriptText;
     window.generateRecoveryCode = generateRecoveryCode;
     window.normalizeRecoveryCode = normalizeRecoveryCode;
@@ -13005,7 +13024,7 @@
               <div><strong>주요 진출 분야:</strong> ${tDef.careers}</div>
               <div><strong>추천 연계전공:</strong> ${tDef.recommendedDoubleMajors}</div>
               <div><strong>연계 자격증:</strong> ${tDef.certifications}</div>
-              <div><strong>공식 출처:</strong> ${tDef.sourceRef}</div>
+              <div><strong>공식 출처:</strong> ${formatPublicSourceLabel(tDef.sourceRef)}</div>
             </div>
           </div>
 
@@ -13132,7 +13151,7 @@
             <div><strong>주요 진출 분야:</strong> ${tDef.careers || '미확인'}</div>
             <div><strong>추천 연계전공:</strong> ${tDef.recommendedDoubleMajors || '미확인'}</div>
             <div><strong>연계 자격증:</strong> ${tDef.certifications || '미확인'}</div>
-            <div><strong>공식 출처:</strong> ${tDef.sourceRef || deptMeta.sourceRef || '미확인'}</div>
+            <div><strong>공식 출처:</strong> ${formatPublicSourceLabel(tDef.sourceRef || deptMeta.sourceRef || '미확인')}</div>
           </div>
           ${tDef.sourceQuote ? `<div style="margin-top:0.5rem; padding:0.45rem 0.65rem; background:#f8fafc; border-left:3px solid #0284c7; font-size:0.72rem; color:#475569;"><strong>원문 인용:</strong> "${tDef.sourceQuote}"</div>` : ''}
         </div>
@@ -14145,10 +14164,10 @@
           isDuplicate: Boolean(b.isDuplicate)
         })),
         sources: [
-          'information/[한림대학교] 2026학년도 대학안내책자.pdf [p.11, p.326, p.333]',
-          'information/졸업.txt [L89-L99]',
-          'information/수강신청.txt [L39-L42]',
-          'information/재이수 및 대체재이수.txt [L7-L72]'
+          '[한림대학교] 2026학년도 대학안내책자.pdf [p.11, p.326, p.333]',
+          '한림대학교 졸업 안내 [L89-L99]',
+          '한림대학교 수강신청 안내 [L39-L42]',
+          '한림대학교 재이수 및 대체재이수 안내 [L7-L72]'
         ]
       };
     }
@@ -15968,21 +15987,23 @@
       if (srcs.length > 0 && srcListEl) {
         if (srcHeadingEl) srcHeadingEl.textContent = `${lbl.sourcesHeading} (${srcs.length})`;
         if (srcChipsEl) {
-          srcChipsEl.innerHTML = srcs.slice(0, 3).map((s) =>
-            `<button type="button" class="rag-source-chip" onclick="toggleRagSources()" title="${escapeRagHtml(s.source)} (${escapeRagHtml(s.loc)})">` +
-              `${escapeRagHtml(s.source)} · ${escapeRagHtml(s.loc)}` +
-            `</button>`
-          ).join('');
+          srcChipsEl.innerHTML = srcs.slice(0, 3).map((s) => {
+            const label = formatPublicSourceLabel(s.source);
+            return `<button type="button" class="rag-source-chip" onclick="toggleRagSources()" title="${escapeRagHtml(label)} (${escapeRagHtml(s.loc)})">` +
+              `${escapeRagHtml(label)} · ${escapeRagHtml(s.loc)}` +
+            `</button>`;
+          }).join('');
         }
-        srcListEl.innerHTML = srcs.map((s, idx) =>
-          `<div class="rag-source-item">` +
+        srcListEl.innerHTML = srcs.map((s, idx) => {
+          const label = formatPublicSourceLabel(s.source);
+          return `<div class="rag-source-item">` +
             `<div class="rag-source-head">` +
-              `<span>${idx + 1}. ${escapeRagHtml(s.source)}</span>` +
+              `<span>${idx + 1}. ${escapeRagHtml(label)}</span>` +
               `<span class="rag-source-loc">${escapeRagHtml(s.loc)}</span>` +
             `</div>` +
             `<blockquote class="rag-source-quote">"${escapeRagHtml(s.quote)}"</blockquote>` +
-          `</div>`
-        ).join('');
+          `</div>`;
+        }).join('');
         if (toggleWrapEl) toggleWrapEl.style.display = 'flex';
         if (toggleBtnEl) {
           toggleBtnEl.textContent = `${lbl.viewSources} (${srcs.length})`;

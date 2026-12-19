@@ -44,6 +44,20 @@ for (const [lang, sentence] of Object.entries(EXPECTED_SIMPLE_GUIDE)) {
   assert(simpleGuideHtml.includes(sentence), `복구 코드 모달 쉬운 안내(${lang}) 문구 필수`);
 }
 assert(!simpleGuideHtml.includes('해시') && !simpleGuideHtml.includes('서버'), '상단 쉬운 안내에는 기술 용어(해시·서버) 미포함');
+assert(simpleGuideHtml.includes('id="recovery-code-guide-primary"') && simpleGuideHtml.indexOf(EXPECTED_SIMPLE_GUIDE.ko) < simpleGuideHtml.indexOf('id="recovery-code-other-langs"'), '기본 언어(ko)만 상단에 먼저 표시');
+assert(/<details id="recovery-code-other-langs"(?![^>]*\bopen\b)[^>]*>/.test(simpleGuideHtml), '나머지 언어(EN/RU/ZH)는 기본 접힘 details 영역에 배치');
+assert(!html.includes('information/경영학과.pdf') && !html.includes('information/졸업.txt'), 'index.html 사용자 노출 영역에 information/ 내부 경로 미포함');
+assert(/<input type="checkbox" id="logout-clear-device-data"\s*\/>/.test(html), '로그아웃 시 데이터 삭제 옵션 기본값 꺼짐(unchecked) 필수');
+const logoutWarnStart = html.indexOf('id="logout-clear-device-warning"');
+const logoutWarnHtml = html.slice(logoutWarnStart, html.indexOf('</div>\r\n              </div>', logoutWarnStart) > -1 ? html.indexOf('</div>\r\n              </div>', logoutWarnStart) : html.indexOf('</details>', logoutWarnStart));
+for (const msg of [
+  '켜면 복구 코드를 써도 데이터를 되살릴 수 없습니다.',
+  'If enabled, your data cannot be restored even with a recovery code.',
+  'данные нельзя будет восстановить даже с помощью кода восстановления.',
+  '即使使用恢复码也无法找回数据。'
+]) {
+  assert(logoutWarnHtml.includes(msg), `로그아웃 데이터 삭제 경고 누락: ${msg}`);
+}
 assert(html.includes('id="recovery-code-tech-details"') && html.includes('<summary style="font-size: 0.76rem; color: var(--gray-500); cursor: pointer;">자세히</summary>'), '기술 설명 자세히 접이식 영역 필수');
 
 const recoveryModalHtml = html.slice(html.indexOf('id="recovery-code-modal"'), html.indexOf('id="forgot-pw-modal"'));
@@ -296,8 +310,15 @@ assert.strictEqual(storageMap['hallym_users'], undefined, '전체 초기화 시 
 assert.strictEqual(storageMap['hallym_courses_hallym_test'], undefined, '전체 초기화 시 과목 키 삭제');
 assert.strictEqual(storageMap['hallym_basket_hallym_test'], undefined, '전체 초기화 시 바구니 키 삭제');
 
-// 9. Zero external fetch calls throughout
+// 9. Track hint & source label cleanup (no internal information/ prefix)
+sandbox.populateModalTrackSelect('경영학과', 'none');
+const bizTrackHint = domMock.getElementById('modal-track-hint').textContent;
+assert(bizTrackHint.includes('한림대 경영학과 공식 안내 기준'), `경영학과 트랙 안내문 불일치: ${bizTrackHint}`);
+assert(!bizTrackHint.includes('information/'), `트랙 안내문에 information/ 노출 금지: ${bizTrackHint}`);
+assert.strictEqual(sandbox.formatPublicSourceLabel('information/학과별_졸업기준/졸업기준_소프트웨어학부.pdf'), '졸업기준_소프트웨어학부.pdf');
+
+// 10. Zero external fetch calls throughout
 assert.strictEqual(fetchCallCount, 0, '외부 fetch 호출은 0건이어야 함');
-console.log('[PASS] 7. 기기 데이터 초기화 체크 게이트 및 외부 요청 0건 검증');
+console.log('[PASS] 7. 기기 데이터 초기화·내부 경로 제거·외부 요청 0건 검증');
 
 console.log('\nALL RECOVERY CODE & ID MODE TESTS PASSED (100%)!');
