@@ -4656,15 +4656,25 @@
         <button type="button" class="modal-close-btn" onclick="cancelRecoveryCodeModal()" aria-label="복구 코드 창 닫기">✕</button>
       </div>
       <div style="padding: 1.2rem 1.4rem 1.4rem;">
-        <div style="font-size: 0.82rem; color: var(--gray-700); line-height: 1.5; margin-bottom: 0.85rem;">
-          이 코드는 지금 <strong>한 번만 표시</strong>되며, 브라우저에는 해시 값으로만 저장됩니다.
-          복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+        <div id="recovery-code-simple-guide" style="font-size: 0.85rem; color: #0f172a; line-height: 1.5; margin-bottom: 0.9rem;">
+          <div style="font-weight: 700; margin-bottom: 0.35rem;">비밀번호를 잊었을 때 쓰는 비상 열쇠입니다. 지금 한 번만 보이니 스크린샷을 찍거나 파일로 저장하세요.</div>
+          <div style="font-size: 0.76rem; color: #475569; line-height: 1.45;">
+            <div><strong>EN:</strong> This is your emergency key if you forget your password. It is shown only once—take a screenshot or download the file.</div>
+            <div style="margin-top: 2px;"><strong>RU:</strong> Это запасной ключ на случай, если вы забудете пароль. Он показывается один раз — сделайте скриншот или скачайте файл.</div>
+            <div style="margin-top: 2px;"><strong>ZH:</strong> 这是忘记密码时的应急钥匙。仅显示一次，请截图或下载保存文件。</div>
+          </div>
         </div>
-        <div id="recovery-code-display" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.12em; text-align: center; padding: 0.9rem 0.75rem; background: #f8fafc; border: 1.5px dashed #3b82f6; border-radius: 10px; color: #0f172a; user-select: all; margin-bottom: 0.75rem;"></div>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.95rem;">
-          <button id="btn-copy-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 40px; font-size: 0.84rem;" onclick="copyRecoveryCode()">복사</button>
-          <button id="btn-download-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 40px; font-size: 0.84rem;" onclick="downloadRecoveryCode()">파일 다운로드(.txt)</button>
+        <div id="recovery-code-display" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.65rem; font-weight: 800; letter-spacing: 0.16em; text-align: center; padding: 1.15rem 0.9rem; background: #eff6ff; border: 2px solid #2563eb; border-radius: 12px; color: #0f172a; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); user-select: all; margin-bottom: 0.85rem;"></div>
+        <div style="display: flex; gap: 0.55rem; margin-bottom: 0.85rem;">
+          <button id="btn-copy-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 44px; font-size: 0.88rem; font-weight: 700; border-radius: 8px; background: #eff6ff; border: 1.5px solid #2563eb; color: #1d4ed8;" onclick="copyRecoveryCode()">복사</button>
+          <button id="btn-download-recovery-code" type="button" class="btn btn-outline" style="flex: 1; min-height: 44px; font-size: 0.88rem; font-weight: 700; border-radius: 8px; background: #2563eb; border: 1.5px solid #2563eb; color: #ffffff;" onclick="downloadRecoveryCode()">파일 다운로드(.txt)</button>
         </div>
+        <details id="recovery-code-tech-details" style="margin-bottom: 0.85rem;">
+          <summary style="font-size: 0.76rem; color: var(--gray-500); cursor: pointer;">자세히</summary>
+          <div style="font-size: 0.74rem; color: var(--gray-600); line-height: 1.45; margin-top: 0.35rem; padding: 0.5rem 0.65rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;">
+            이 코드는 브라우저에 해시 값으로만 저장됩니다. 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+          </div>
+        </details>
         <div id="recovery-code-feedback" class="alert" style="display: none; font-size: 0.78rem; padding: 0.5rem 0.75rem; margin-bottom: 0.8rem;" role="alert"></div>
         <label for="recovery-code-saved-check" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 600; color: #0f172a; cursor: pointer; margin-bottom: 0.95rem;">
           <input type="checkbox" id="recovery-code-saved-check" onchange="toggleRecoveryConfirmBtn(this.checked)" />
@@ -4686,16 +4696,26 @@
         <button type="button" class="modal-close-btn" onclick="closeForgotPasswordModal()" aria-label="비밀번호 찾기 창 닫기">✕</button>
       </div>
       <div style="padding: 1.05rem 1.35rem 1.35rem;">
-        <div class="auth-segmented" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.95rem;">
+        <div class="auth-segmented" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.7rem;">
           <button type="button" id="tab-forgot-recovery" class="auth-seg-item active" style="font-size: 0.78rem; padding: 0.5rem 0.35rem;" onclick="switchForgotTab('recovery')">(a) 복구 코드로 재설정</button>
           <button type="button" id="tab-forgot-reset" class="auth-seg-item" style="font-size: 0.78rem; padding: 0.5rem 0.35rem;" onclick="switchForgotTab('reset')">(b) 데이터 지우고 시작</button>
+        </div>
+        <div id="forgot-choice-summary" style="font-size: 0.76rem; color: #475569; line-height: 1.48; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.7rem; margin-bottom: 0.85rem;">
+          <div><strong>(a)</strong> 코드를 알면 기존 데이터를 지키고 새 비밀번호를 설정합니다.</div>
+          <div style="margin-top: 2px;"><strong>(b)</strong> 코드를 모르면 이 기기 데이터를 지우고 새로 시작합니다(성적표 PDF를 다시 올리면 이수 과목을 다시 불러올 수 있으며, 지우기 전 내보내기를 권장합니다).</div>
         </div>
 
         <!-- Pane (a): 복구 코드로 새 비밀번호 설정 -->
         <form id="forgot-pane-recovery" onsubmit="handleRecoveryPasswordReset(event)" novalidate>
-          <div style="font-size: 0.76rem; color: var(--gray-600); line-height: 1.45; margin-bottom: 0.8rem;">
-            복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+          <div style="font-size: 0.78rem; color: #334155; line-height: 1.45; margin-bottom: 0.5rem;">
+            복구 코드를 알면 기존 이수 과목과 바구니 데이터를 지키고 새 비밀번호를 설정할 수 있습니다.
           </div>
+          <details style="margin-bottom: 0.75rem;">
+            <summary style="font-size: 0.74rem; color: var(--gray-500); cursor: pointer;">자세히</summary>
+            <div style="font-size: 0.73rem; color: var(--gray-600); line-height: 1.45; margin-top: 0.25rem;">
+              복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+            </div>
+          </details>
           <div style="margin-bottom: 0.65rem;">
             <label class="auth-label" for="forgot-id">학번 또는 닉네임 (아이디)</label>
             <input type="text" id="forgot-id" class="input" style="width: 100%;" placeholder="가입한 학번 또는 닉네임 입력" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
@@ -4721,10 +4741,15 @@
 
         <!-- Pane (b): 이 기기 데이터를 지우고 새로 시작 -->
         <div id="forgot-pane-reset" style="display: none;">
-          <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 0.75rem 0.85rem; font-size: 0.79rem; line-height: 1.5; margin-bottom: 0.8rem;">
-            이 기기에 저장된 계정·이수 과목·바구니 데이터가 영구 삭제됩니다. 되돌릴 수 없으므로, 보관이 필요한 기록이 있다면 <strong>사전에 데이터 내보내기(JSON/CSV)로 백업</strong>하는 것을 권장합니다.<br />
-            복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+          <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 0.75rem 0.85rem; font-size: 0.79rem; line-height: 1.5; margin-bottom: 0.55rem;">
+            코드를 모르면 이 기기에 저장된 계정·이수 과목·바구니 데이터를 지우고 새로 시작할 수 있습니다. 성적표 PDF를 다시 올리면 이수 과목을 다시 불러올 수 있으며, 기록 보관이 필요하다면 <strong>사전에 데이터 내보내기(JSON/CSV)</strong>로 백업하는 것을 권장합니다.
           </div>
+          <details style="margin-bottom: 0.75rem;">
+            <summary style="font-size: 0.74rem; color: var(--gray-500); cursor: pointer;">자세히</summary>
+            <div style="font-size: 0.73rem; color: var(--gray-600); line-height: 1.45; margin-top: 0.25rem;">
+              복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.
+            </div>
+          </details>
           <div style="margin-bottom: 0.75rem;">
             <label class="auth-label" for="reset-device-id">삭제할 아이디 (선택 — 비워 두면 이 기기 전체 초기화)</label>
             <input type="text" id="reset-device-id" class="input" style="width: 100%;" placeholder="특정 학번·닉네임만 삭제하려면 입력" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
@@ -6016,7 +6041,12 @@
                     </tr>
                     <tr>
                       <td data-label="항목">계정·복구 코드 보관</td>
-                      <td data-label="내용">입력 항목(학번 또는 닉네임, 이름, 비밀번호 해시, 복구 코드 해시 — 이메일 미수집)은 현재 브라우저 내부 저장소(<code>localStorage</code>)에만 보관됩니다. 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.</td>
+                      <td data-label="내용">
+                        <div>1) 코드 받기: 회원가입 시(또는 설정 → 보안) 12자리 비상 열쇠가 한 번 표시됩니다.</div>
+                        <div>2) 저장하기: 스크린샷을 찍거나 파일로 저장해 안전하게 보관하세요.</div>
+                        <div>3) 잊었을 때 쓰기: 로그인 화면 '비밀번호를 잊으셨나요?'에서 코드를 입력해 새 비밀번호를 설정합니다.</div>
+                        <div style="margin-top: 0.35rem; font-size: 0.76rem; color: var(--gray-600);">※ 학번·닉네임, 이름, 비밀번호·복구 코드 해시(이메일 미수집)는 현재 브라우저에만 보관됩니다. 복구 코드는 이 기기에만 저장된 비밀번호를 되살리는 용도이며 서버에서 복구할 수 없습니다.</div>
+                      </td>
                     </tr>
                   </tbody>
                 </table>

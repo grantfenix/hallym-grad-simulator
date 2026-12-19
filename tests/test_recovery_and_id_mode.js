@@ -29,7 +29,35 @@ assert(helpSection.includes('이메일 미수집'), '도움말 탭에 입력 항
 
 const forgotPaneReset = html.slice(html.indexOf('id="forgot-pane-reset"'), html.indexOf('id="rag-mobile-backdrop"'));
 assert(forgotPaneReset.includes('사전에 데이터 내보내기'), '데이터 초기화 전 내보내기 권장 안내 필수');
-console.log('[PASS] 1. 정적 UI, 복구 코드 모달, 개인정보 안내·도움말 문구 및 이메일 미수집 확인');
+
+// 1-b. 4개 언어 쉬운 안내 문구, 자세히 접기, 분실 모달 한 줄 설명, 도움말 3단계 점검
+const guideStart = html.indexOf('id="recovery-code-simple-guide"');
+const guideEnd = html.indexOf('id="recovery-code-display"');
+const simpleGuideHtml = html.slice(guideStart, guideEnd);
+const EXPECTED_SIMPLE_GUIDE = {
+  ko: '비밀번호를 잊었을 때 쓰는 비상 열쇠입니다. 지금 한 번만 보이니 스크린샷을 찍거나 파일로 저장하세요.',
+  en: 'This is your emergency key if you forget your password. It is shown only once—take a screenshot or download the file.',
+  ru: 'Это запасной ключ на случай, если вы забудете пароль. Он показывается один раз — сделайте скриншот или скачайте файл.',
+  zh: '这是忘记密码时的应急钥匙。仅显示一次，请截图或下载保存文件。'
+};
+for (const [lang, sentence] of Object.entries(EXPECTED_SIMPLE_GUIDE)) {
+  assert(simpleGuideHtml.includes(sentence), `복구 코드 모달 쉬운 안내(${lang}) 문구 필수`);
+}
+assert(!simpleGuideHtml.includes('해시') && !simpleGuideHtml.includes('서버'), '상단 쉬운 안내에는 기술 용어(해시·서버) 미포함');
+assert(html.includes('id="recovery-code-tech-details"') && html.includes('<summary style="font-size: 0.76rem; color: var(--gray-500); cursor: pointer;">자세히</summary>'), '기술 설명 자세히 접이식 영역 필수');
+
+const recoveryModalHtml = html.slice(html.indexOf('id="recovery-code-modal"'), html.indexOf('id="forgot-pw-modal"'));
+assert(recoveryModalHtml.includes('id="recovery-code-tech-details"') && recoveryModalHtml.includes(RECOVERY_NOTICE), '복구 코드 모달 자세히 영역에 기술 안내 포함 필수');
+
+const forgotModalHtml = html.slice(html.indexOf('id="forgot-pw-modal"'), html.indexOf('id="rag-mobile-backdrop"'));
+assert(forgotModalHtml.includes('코드를 알면 기존 데이터를 지키고 새 비밀번호를 설정합니다.'), '(a) 선택지 한 줄 설명 필수');
+assert(forgotModalHtml.includes('성적표 PDF를 다시 올리면 이수 과목을 다시 불러올 수 있으며'), '(b) 성적표 PDF 재업로드 안내 필수');
+
+const helpRowStart = helpSection.indexOf('계정·복구 코드 보관');
+const helpRowHtml = helpSection.slice(helpRowStart, helpSection.indexOf('</tr>', helpRowStart));
+assert(helpRowHtml.includes('1) 코드 받기:') && helpRowHtml.includes('2) 저장하기:') && helpRowHtml.includes('3) 잊었을 때 쓰기:'), '도움말 3단계 문구 필수');
+assert(!/<img\b|<svg\b/i.test(helpRowHtml), '도움말 3단계 영역에는 그림(img/svg) 미포함');
+console.log('[PASS] 1. 정적 UI, 4개 언어 쉬운 안내·자세히 접기·도움말 3단계 및 이메일 미수집 확인');
 
 // 2. Runtime VM setup (zero external fetch)
 const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/g);
